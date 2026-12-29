@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Cards</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:white;font-family:Arial;padding:20px}
+h1{text-align:center;color:#65f0a0}
+.balance{background:#202737;padding:15px;border-radius:14px;text-align:center}
+button{width:100%;padding:16px;margin-top:12px;border:0;border-radius:12px;background:#65e99b;color:#10131c;font-weight:bold;font-size:16px}
+.card{margin:20px auto;background:linear-gradient(145deg,#d9a83b,#76521b);color:white;border-radius:18px;width:190px;padding:20px;text-align:center;border:3px solid #ffe49a}
+.rating{font-size:38px;font-weight:bold}
+.player{font-size:22px;font-weight:bold;margin:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>⚽ FOOTBALL CARDS</h1>
+<div class="balance">💰 Монеты: <span id="coins">1000</span></div>
+
+<h2>Главное меню</h2>
+<button onclick="openPack()">🎁 Открыть пак</button>
+<button onclick="showTeam()">👥 Мой состав</button>
+<button onclick="showCollection()">🃏 Коллекция</button>
+
+<div id="result" class="hidden">
+<div class="card">
+<div class="rating" id="rating">90</div>
+<div class="player" id="player">MESSI</div>
+<div id="position">RW</div>
+</div>
+<button onclick="closeResult()">Продолжить</button>
+</div>
+
+<script>
+let coins=1000;
+let players=["MESSI","RONALDO","MBAPPE","HAALAND","BELLINGHAM"];
+
+function openPack(){
+if(coins<100){alert("Недостаточно монет!");return;}
+coins-=100;
+document.getElementById("coins").textContent=coins;
+let p=players[Math.floor(Math.random()*players.length)];
+let r=80+Math.floor(Math.random()*20);
+document.getElementById("player").textContent=p;
+document.getElementById("rating").textContent=r;
+document.getElementById("position").textContent="SPECIAL PLAYER";
+document.getElementById("result").classList.remove("hidden");
+}
+
+function closeResult(){
+document.getElementById("result").classList.add("hidden");
+}
+
+function showTeam(){
+alert("Твой состав 4-3-3 появится здесь!");
+}
+
+function showCollection(){
+alert("Твоя коллекция появится здесь!");
+}
+</script>
+</body>
+</html>
+
