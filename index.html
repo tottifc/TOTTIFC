@@ -246,7 +246,7 @@ async function findSportsDBPhoto(name){
  const task=(async()=>{
   try{
    const query=encodeURIComponent(name.replace(/\s+/g,"_"));
-   const url="https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p="+query;
+   const url="https://qbanisrbwhrdldeunrmu.supabase.co/functions/v1/player-photos?name="+query;
    const response=await fetch(url,{mode:"cors",cache:"no-store"});
    if(!response.ok){
     photoStats.apiErrors++;
@@ -256,11 +256,13 @@ async function findSportsDBPhoto(name){
     return "";
    }
    const data=await response.json();
-   const players=Array.isArray(data.player)?data.player:(Array.isArray(data.players)?data.players:[]);
-   const wanted=normalizePlayerName(name);
-   const exact=players.find(p=>normalizePlayerName(p.strPlayer)===wanted);
-   const player=exact||(players.length===1&&normalizePlayerName(players[0].strPlayer).includes(wanted)?players[0]:null);
-   const photo=player?(player.strThumb||player.strCutout||player.strRender||player.strFanart||""):"";
+   if(data.error){
+    photoStats.apiErrors++;
+    photoStats.lastError=String(data.error).slice(0,70);
+    updatePhotoStatus();
+    return "";
+   }
+   const photo=typeof data.photo==="string"?data.photo:"";
    if(photo){
     savedSportsPhotos[name]=photo;
     saveSportsPhotoCache(savedSportsPhotos);
@@ -268,7 +270,7 @@ async function findSportsDBPhoto(name){
    return photo;
   }catch(error){
    photoStats.apiErrors++;
-   photoStats.lastError=(error&&error.name==="TypeError")?"Network/CORS":String(error&&error.message||error).slice(0,70);
+   photoStats.lastError=(error&&error.name==="TypeError")?"Proxy network error":String(error&&error.message||error).slice(0,70);
    setSportsPhotoCooldown(120000);
    console.warn("TheSportsDB photo lookup failed:",name,error);
    updatePhotoStatus();
