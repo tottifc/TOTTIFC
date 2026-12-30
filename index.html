@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-27"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-28"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -226,7 +226,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  </div>
  <div class="match-live" id="matchLive" hidden>
   <div class="match-progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon">♧</span><b>ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon">♜</span><b id="matchAiName">ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
+  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon">♧</span><b id="matchUserName">ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon">♜</span><b id="matchAiName">ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
   <div class="match-powerline"><span>Баланс</span><i><b id="matchPowerBar"></b></i><span>Контратака</span></div>
   <div class="match-scene"><div class="match-scene-label" id="matchSceneLabel">ВАША ЗАЩИТА · ПОСТРОЕНИЕ</div><div class="match-scene-pitch"><div class="match-pitch-box"></div><div class="match-pitch-circle"></div><div class="match-card-slot keeper" id="matchCard0"></div><div class="match-card-slot left" id="matchCard1"></div><div class="match-card-slot right" id="matchCard2"></div><div class="match-card-slot lower" id="matchCard3"></div><div class="match-danger" id="matchDanger">Опасность: средняя</div></div><div class="match-scene-footer"><span id="matchFormation">Построение 4-3-3</span><span>Опасность: <b id="matchDangerText">Средняя</b></span></div></div>
   <div class="match-event" id="matchEvent">Соперник начинает атаку. Выбери действие в защите.</div><div class="match-actions" id="matchActions"></div><div class="match-next"><span id="matchNext">Выберите действие</span><b id="matchTurnCount">8 эпизодов</b></div><div class="match-log" id="matchLog"></div><button type="button" class="match-exit" id="matchExit">ЗАВЕРШИТЬ МАТЧ</button>
@@ -285,7 +285,13 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
       <button id="signUpButton" type="button" class="secondary">РЕГИСТРАЦИЯ</button>
     </div>
     <div class="auth-actions"><button id="resetPasswordButton" type="button" class="secondary">ЗАБЫЛИ ПАРОЛЬ?</button><button id="saveNewPasswordButton" type="button" class="secondary" style="display:none">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button></div>
-    <div class="auth-actions"><button id="closeAuthButton" type="button" class="secondary">ЗАКРЫТЬ</button></div>
+    <div id="nicknamePanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff18">
+    <label for="nicknameInput" style="display:block;color:#9eafbf;font-size:12px">Твой ник в онлайн-матчах (2–20 символов)</label>
+    <input id="nicknameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="Например, Totti10">
+    <div class="auth-actions"><button id="saveNicknameButton" type="button">СОХРАНИТЬ НИК</button></div>
+    <div class="auth-actions"><button id="logoutButton" type="button" class="secondary">ВЫЙТИ ИЗ АККАУНТА</button></div>
+  </div>
+  <div class="auth-actions"><button id="closeAuthButton" type="button" class="secondary">ЗАКРЫТЬ</button></div>
     <div class="auth-status" id="authStatus"></div>
   </div>
 </div>
@@ -301,7 +307,7 @@ const SUPABASE_URL="https://qbanisrbwhrdldeunrmu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_BAFTGiARTRJXrdnPdlZSLA_wXDhbr75";
 const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null,cloudWriteQueue=Promise.resolve();
+let currentUser=null,cloudWriteQueue=Promise.resolve(),rankedNickname="";
 let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,rankedMatchPollTimer=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
 let rankedLastHeartbeatAt=0;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
@@ -366,9 +372,18 @@ $("dailyQuests").addEventListener("click",e=>{
  state.claimed[id]=true;save.coins=(Number(save.coins)||0)+quest.reward;persist();notify("Награда за задание: +"+quest.reward+" FC");
 });
 function setAuthStatus(message){$("authStatus").textContent=message}
-function openAuth(){ $("authOverlay").classList.add("open"); setAuthStatus(currentUser?"Вы вошли в аккаунт.":"Войди или создай аккаунт."); }
+function openAuth(){
+ $("authOverlay").classList.add("open");
+ const signedIn=!!currentUser;
+ ["authEmail","authPassword"].forEach(id=>$(id).style.display=signedIn?"none":"block");
+ ["signInButton","signUpButton","resetPasswordButton","saveNewPasswordButton"].forEach(id=>{const el=$(id);if(el)el.parentElement.style.display=signedIn?"none":"flex"});
+ $("nicknamePanel").style.display=signedIn?"block":"none";
+ $("closeAuthButton").parentElement.style.display=signedIn?"flex":"none";
+ if(signedIn)$("nicknameInput").value=rankedNickname||"";
+ setAuthStatus(signedIn?"Измени ник, который будут видеть соперники.":"Войди или создай аккаунт.");
+}
 function closeAuth(){ if(!currentUser){setAuthStatus("Сначала войди или создай аккаунт.");return} $("authOverlay").classList.remove("open"); }
-function updateAccountButton(){ $("accountButton").textContent=currentUser?"Выйти":"Войти"; }
+function updateAccountButton(){ $("accountButton").textContent=currentUser?(rankedNickname||"Профиль"):"Войти"; }
 function mergeUniquePlayerCards(primary,secondary){
   const cards=[],seen=new Map(),primaryMap=[],secondaryMap=[];
   const add=(list,indexMap,prefix)=>{
@@ -435,6 +450,10 @@ async function syncUser(user){
   }else{
     save.rankedRating=Math.max(0,Math.round(Number(accountRankedRating)||0));
   }
+  const {data:nicknameData,error:nicknameError}=await supabaseClient.rpc("get_my_ranked_nickname");
+  if(nicknameError){notify("Не удалось загрузить ник: "+nicknameError.message);rankedNickname="Игрок"}
+  else rankedNickname=String(nicknameData||"Игрок").slice(0,20);
+  updateAccountButton();
   if(!save.testUpgradeBonusGranted){
     save.coins=(Number(save.coins)||0)+3000;
     save.testUpgradeBonusGranted=true;
@@ -501,16 +520,27 @@ supabaseClient.auth.onAuthStateChange((event)=>{
     showPasswordRecoveryForm();
   }
 });
-$("accountButton").onclick=async()=>{
-  if(currentUser){
-    const {error}=await supabaseClient.auth.signOut();
-    if(error){notify("Не удалось выйти: "+error.message);return}
-    currentUser=null;updateAccountButton();lockApp();openAuth();notify("Вы вышли из аккаунта.");
-  }else openAuth();
-};
+$("accountButton").onclick=()=>openAuth();
 $("signInButton").onclick=()=>authAction("signin");
 $("signUpButton").onclick=()=>authAction("signup");
 $("closeAuthButton").onclick=closeAuth;
+$("saveNicknameButton").onclick=async()=>{
+ if(!currentUser){setAuthStatus("Сначала войди в аккаунт.");return}
+ const nickname=$("nicknameInput").value.trim();
+ $("saveNicknameButton").disabled=true;
+ const {data,error}=await supabaseClient.rpc("set_my_ranked_nickname",{p_nickname:nickname});
+ $("saveNicknameButton").disabled=false;
+ if(error){setAuthStatus(error.message);return}
+ rankedNickname=String(data||nickname).slice(0,20);
+ updateAccountButton();
+ setAuthStatus("Ник сохранён. В онлайне теперь отображается: "+rankedNickname);
+};
+$("logoutButton").onclick=async()=>{
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){setAuthStatus("Не удалось выйти: "+error.message);return}
+ currentUser=null;rankedNickname="";updateAccountButton();lockApp();
+ $("nicknamePanel").style.display="none";openAuth();notify("Вы вышли из аккаунта.");
+};
 $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
 (async()=>{
   const {data}=await supabaseClient.auth.getSession();
@@ -1113,7 +1143,7 @@ function renderMatch(){
  const myTurn=!m.online||m.currentTurn===m.playerId;
  const attacking=m.online?m.attacker===m.playerId:false;
  $("matchUserGoals").textContent=m.userGoals;$("matchAiGoals").textContent=m.aiGoals;$("matchMinute").textContent=m.minute+"′";$("matchEpisode").textContent="Эпизод "+m.episode+"/8";
- $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchAiName").textContent=m.ai.name;$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
+ $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchUserName").textContent=m.userName||"Ты";$("matchAiName").textContent=m.opponentName||m.ai.name||"Соперник";$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
  const phaseLabel=m.online?(m.phase==="attack"?(attacking?"ВАША АТАКА":"АТАКА СОПЕРНИКА"):(attacking?"ЗАЩИТА СОПЕРНИКА":"ВАША ЗАЩИТА")):(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
  $("matchSceneLabel").textContent=phaseLabel;
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
@@ -1177,11 +1207,7 @@ function normalizedRankedLineup(value){
  const cleanList=list=>Array.isArray(list)?list.map(safeRankedPlayer).filter(Boolean):[];
  return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att)};
 }
-function rankedDisplayName(){
- const meta=currentUser?.user_metadata||{};
- const raw=meta.display_name||meta.full_name||currentUser?.email?.split("@")[0]||"Игрок";
- return String(raw).replace(/[<>]/g,"").slice(0,24)||"Игрок";
-}
+function rankedDisplayName(){return rankedNickname||"Игрок";}
 async function rankedRpcWithTimeout(name,args){
  let timer;
  try{
@@ -1299,10 +1325,12 @@ function applyRankedMatchRow(row){
  const ownLineup=normalizedRankedLineup(isP1?row.player1_lineup:row.player2_lineup);
  const opponentLineup=normalizedRankedLineup(isP1?row.player2_lineup:row.player1_lineup);
  const ownPower=Number(isP1?row.player1_power:row.player2_power)||60;
+ const ownName=isP1?row.player1_name:row.player2_name;
+ const opponentName=isP1?row.player2_name:row.player1_name;
  const opponentPower=Number(isP1?row.player2_power:row.player1_power)||60;
  activeMatch={
   online:true,id:row.id,playerId:currentUser.id,player1:row.player1,player2:row.player2,
-  user:ownLineup,ai:{...opponentLineup,name:isP1?row.player2_name:row.player1_name},
+  user:ownLineup,ai:{...opponentLineup,name:opponentName},userName:ownName||"Игрок",opponentName:opponentName||"Игрок",
   userPower:ownPower,aiPower:opponentPower,
   userGoals:isP1?row.score1:row.score2,aiGoals:isP1?row.score2:row.score1,
   episode:Math.min(8,Number(row.episode)||1),minute:Math.min(90,Math.max(1,(Number(row.episode)||1)*11)),
