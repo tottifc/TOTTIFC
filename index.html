@@ -225,7 +225,41 @@ $("openPack").onclick=openPack;
 $("dailyReward").onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
 function renderClub(){let arr=save.cards.filter(p=>clubFilter==="All"||p.rarity===clubFilter).slice().reverse();$("clubCards").innerHTML=arr.length?arr.map(makeCard).join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';$("clubCount").textContent=save.cards.length+" КАРТОЧЕК"}
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{clubFilter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));renderClub()});
-function renderDB(){let q=$("search").value.trim().toLowerCase(),pos=$("positionFilter").value;let arr=DB.filter(p=>(dbFilter==="All"||p.rarity===dbFilter)&&(pos==="All"||p.pos===pos)&&[p.name,p.club,p.nation,p.pos].some(v=>String(v||"").toLowerCase().includes(q)));$("dbCards").innerHTML=arr.map(makeCard).join("")||'<div class="empty">Ничего не найдено.</div>';$("dbSub").textContent=arr.length+" из "+DB.length+" футболистов · постоянные ID и характеристики"}
+let dbRenderToken=0;
+function renderDB(){
+  const token=++dbRenderToken;
+  const q=$("search").value.trim().toLowerCase();
+  const pos=$("positionFilter").value;
+  const arr=DB.filter(p=>(dbFilter==="All"||p.rarity===dbFilter)&&(pos==="All"||p.pos===pos)&&[p.name,p.club,p.nation,p.pos].some(v=>String(v||"").toLowerCase().includes(q)));
+  const target=$("dbCards");
+  target.innerHTML="";
+  if(!arr.length){
+    target.innerHTML='<div class="empty">Ничего не найдено.</div>';
+    $("dbSub").textContent="0 из "+DB.length+" футболистов";
+    return;
+  }
+  let index=0;
+  const batchSize=12;
+  $("dbSub").textContent="Загружено 0 из "+arr.length+" · всего в базе "+DB.length;
+  function appendBatch(){
+    if(token!==dbRenderToken)return;
+    const end=Math.min(index+batchSize,arr.length);
+    let html="";
+    for(;index<end;index++){
+      try{html+=makeCard(arr[index]);}
+      catch(error){
+        const p=arr[index];
+        const safeName=String(p.name||"Неизвестный игрок").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        html+='<article class="fc-card common"><div class="fc-top"><div><div class="fc-ovr">'+(Number(p.ovr)||"—")+'</div><div class="fc-pos">'+String(p.pos||"")+'</div></div></div><div class="fc-name">'+safeName+'</div><div class="fc-club">'+String(p.club||"")+'</div><div class="fc-rarity">PLAYER</div></article>';
+        console.error("Не удалось отрисовать карточку:",p,error);
+      }
+    }
+    target.insertAdjacentHTML("beforeend",html);
+    $("dbSub").textContent="Показано "+index+" из "+arr.length+" футболистов · всего в базе "+DB.length;
+    if(index<arr.length)setTimeout(appendBatch,0);
+  }
+  appendBatch();
+}
 document.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{dbFilter=b.dataset.db;document.querySelectorAll("[data-db]").forEach(x=>x.classList.toggle("active",x===b));renderDB()});$("search").oninput=renderDB;$("positionFilter").onchange=renderDB;
 const slots=[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]];
 const squadSeen=new Set();
