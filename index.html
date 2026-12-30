@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-40"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-41"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -585,11 +585,10 @@ $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
   else{updateAccountButton();openAuth();}
 })();
 function notify(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2200)}
-function showTab(id){const target=$(id);if(!target||!target.classList.contains("section"))return false;document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s===target));document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="database")renderDB();if(id==="squad")loadClubRanking();target.scrollIntoView({behavior:"smooth",block:"start"});return true}
+function showTab(id){const target=document.getElementById(id);if(!target||!target.classList.contains("section"))return false;document.querySelectorAll(".section").forEach(section=>{const active=section===target;section.classList.toggle("active",active);section.style.display=active?"block":"none"});document.querySelectorAll(".navbtn").forEach(button=>button.classList.toggle("active",button.dataset.tab===id));if(id==="database")renderDB();if(id==="squad")loadClubRanking();window.scrollTo(0,0);return true}
 window.showTab=showTab;
-document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-const homeStoreButton=document.querySelector("#home .hero-banner button");if(homeStoreButton)homeStoreButton.addEventListener("click",e=>{e.preventDefault();showTab("store")});
-document.querySelectorAll("#home .quick").forEach(b=>{if(/Магазин паков/.test(b.textContent))b.addEventListener("click",e=>{e.preventDefault();showTab("store")})});
+document.addEventListener("click",event=>{const button=event.target.closest("button");if(!button)return;const inHome=button.closest("#home");if(!inHome)return;if(button.matches(".hero-banner button")||button.matches(".quick")&&/Магазин паков/.test(button.textContent)){event.preventDefault();event.stopPropagation();showTab("store")}},true);
+document.querySelectorAll(".navbtn").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
 async function loadClubRanking(){
  const root=$("rankingList");
  if(!root)return;
