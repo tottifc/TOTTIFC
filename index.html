@@ -134,7 +134,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <div class="daily-quests-panel"><div class="daily-quests-heading"><div><div class="kicker">DAILY CHALLENGES</div><h2>Ежедневные задания</h2></div><small>Обновляются каждый день</small></div><div id="dailyQuests" class="daily-quests-list"></div></div><div class="section-title"><h2>Последнее приобретение</h2><small>ТВОЯ НОВАЯ КАРТОЧКА</small></div><div id="lastCard" class="lastcard"><div class="empty">Здесь появится твой последний футболист.<br>Открой набор в магазине.</div></div></section>
 <section class="section" id="store"><div class="welcome"><div><div class="kicker">TRANSFER MARKET</div><h1>Магазин наборов</h1><p>Каждый игрок имеет постоянный рейтинг из базы данных.</p></div></div><div class="packlayout"><div class="packfeature"><div class="pack-stage"><div class="packvisual"><b>FC</b><span>ULTIMATE PACK</span></div><div id="packReveal" class="pack-reveal-stage" aria-live="polite"></div></div><h3>ULTIMATE PLAYER PACK</h3><p>1 футболист · рейтинг и редкость определены базой</p><button class="mainbtn" id="openPack">ОТКРЫТЬ НАБОР · 100 FC</button><button class="secondary" id="dailyReward" style="margin-top:10px;width:100%;padding:11px;border:1px solid #53677a;border-radius:9px;background:#253746;color:#eef6ff;font-weight:900">ПОЛУЧИТЬ ЕЖЕДНЕВНЫЕ 100 FC</button><p id="rewardStatus" style="font-size:11px;color:#aab8c5;margin:8px 0 0">Бесплатная награда раз в сутки.</p></div><aside class="odds"><h3>Вероятность редкости</h3><div class="odd"><span><i class="dot gold"></i>Legendary</span>3%</div><div class="odd"><span><i class="dot purple"></i>Elite</span>12%</div><div class="odd"><span><i class="dot blue"></i>Rare</span>30%</div><div class="odd"><span><i class="dot gray"></i>Common</span>55%</div><p style="color:#8193a5;font-size:11px">Рейтинг не генерируется случайно. У каждого игрока фиксированный OVR в базе.</p></aside></div><div class="section-title"><h2>Последний выпавший игрок</h2></div><div id="storeLast" class="lastcard"><div class="empty">Пока наборы не открывались.</div></div></section>
 <section class="section" id="club"><div class="welcome"><div><div class="kicker">PLAYER COLLECTION</div><h1>Мой клуб</h1><p>Твои карточки и футбольная коллекция.</p></div></div><div class="filterbar" id="filters"><button class="active" data-filter="All">Все</button><button data-filter="Legendary">Legendary</button><button data-filter="Elite">Elite</button><button data-filter="Rare">Rare</button><button data-filter="Common">Common</button></div><div class="section-title"><h2>Коллекция игроков</h2><small id="clubCount">0 КАРТОЧЕК</small></div><div class="cardgrid" id="clubCards"></div></section>
-<section class="section" id="squad"><div class="welcome"><div><div class="kicker">SQUAD BUILDER</div><h1>Твой состав</h1><p>Собери стартовые 11 игроков в схеме 4-3-3.</p></div></div><div class="chem-panel"><div class="chem-head"><b>ХИМИЯ СОСТАВА</b><strong id="teamChemistry">0 / 100</strong></div><div class="chem-track"><span id="teamChemistryBar"></span></div><p id="chemistryLinks">Связи игроков появятся после сборки состава.</p><div class="chem-bonus" id="chemistryBonus">Бонус химии: +0</div></div><div class="team-modal"><div class="team-modal-head"><div><b>КОМАНДА</b><small>4-3-3 · Баланс</small></div><span class="team-ready" id="teamCount">0 / 11</span></div><div class="teamgrid"><div class="pitch" id="pitch"></div></div><div class="team-powerline"><span>⚡ Сила <b id="teamRating">—</b></span><span>◉ Сыгранность <b id="teamChemistrySummary">0 / 100</b></span></div><div class="team-actions"><button id="autoTeam">⟳ Автосбор</button><button id="clearTeam" class="secondary">⚙ Тактика</button></div><p class="team-instruction">Состав готов · нажми на карточку, чтобы заменить игрока</p></div><div class="squad-ranking"><div class="section-title"><h2>🏆 Рейтинг клубов</h2><small>ТОП-100 · СРЕДНИЙ OVR 11 ИГРОКОВ</small></div><div class="ranking-summary"><div><strong>Глобальный рейтинг</strong><span>Сравнение полных составов TOTTIFC, как в режиме клуба FIFA.</span></div><button type="button" class="secondary" id="refreshRanking">ОБНОВИТЬ</button></div><div id="rankingList" class="ranking-list"><div class="ranking-empty">Загружаем рейтинг клубов...</div></div></div></section>
+<section class="section" id="squad"><div class="welcome"><div><div class="kicker">SQUAD BUILDER</div><h1>Твой состав</h1><p>Собери стартовые 11 игроков в схеме 4-3-3.</p></div></div><div class="chem-panel"><div class="chem-head"><b>ХИМИЯ СОСТАВА</b><strong id="teamChemistry">0 / 100</strong></div><div class="chem-track"><span id="teamChemistryBar"></span></div><p id="chemistryLinks">Связи игроков появятся после сборки состава.</p><div class="chem-bonus" id="chemistryBonus">Бонус химии: +0</div></div><div class="team-modal"><div class="team-modal-head"><div><b>КОМАНДА</b><small>4-3-3 · Баланс</small></div><span class="team-ready" id="teamCount">0 / 11</span></div><div class="teamgrid"><div class="pitch" id="pitch"></div></div><div class="team-powerline"><span>⚡ Сила <b id="teamRating">—</b></span><span>◉ Сыгранность <b id="teamChemistrySummary">0 / 100</b></span></div><div class="team-actions"><button id="autoTeam">⟳ Автосбор</button><button id="clearTeam" class="secondary">Очистить состав</button></div><p class="team-instruction">Состав готов · нажми на карточку, чтобы заменить игрока</p></div><div class="squad-ranking"><div class="section-title"><h2>🏆 Рейтинг клубов</h2><small>ТОП-100 · СРЕДНИЙ OVR 11 ИГРОКОВ</small></div><div class="ranking-summary"><div><strong>Глобальный рейтинг</strong><span>Сравнение полных составов TOTTIFC, как в режиме клуба FIFA.</span></div><button type="button" class="secondary" id="refreshRanking">ОБНОВИТЬ</button></div><div id="rankingList" class="ranking-list"><div class="ranking-empty">Загружаем рейтинг клубов...</div></div></div></section>
 <section class="section" id="minigames">
 <div class="welcome"><div><div class="kicker">SKILL CHALLENGE</div><h1>Мини-игры</h1><p>Футбольные испытания TOTTIFC.</p></div></div>
 <div class="penalty-panel">
@@ -921,7 +921,7 @@ $("minigames")?.addEventListener("click",e=>{
 
 /* FootCard memory-pairs game */
 let memoryDeck=[],memoryFirst=null,memoryLock=false,memoryMatched=0,memoryMoves=36,memorySeconds=0,memoryClock=null,memoryStarted=false;
-function memoryTimeText(){return String(Math.floor(memorySeconds/60)).padStart(2,"0")+":"+String(memorySeconds%60).padStart(2,"0")}
+function memoryTimeText(){return "00:"+String(Math.floor(memorySeconds/60)).padStart(2,"0")+":"+String(memorySeconds%60).padStart(2,"0")}
 function startMemoryGame(){
  if(memoryClock){clearInterval(memoryClock);memoryClock=null}
  const pool=(Array.isArray(DB)?DB:[]).filter(p=>p&&p.name).slice(0,12);
@@ -939,15 +939,20 @@ function renderMemoryGame(){
 function flipMemoryCard(index){
  if(memoryLock||!memoryDeck[index]||memoryDeck[index].flipped||memoryDeck[index].matched||memoryMoves<=0)return;
  if(!memoryStarted){memoryStarted=true;memoryClock=setInterval(()=>{memorySeconds++;$("memoryTime").textContent=memoryTimeText()},1000)}
- const card=memoryDeck[index];card.flipped=true;renderMemoryGame();
- if(memoryFirst===null){memoryFirst=index;return}
- memoryMoves--;const first=memoryDeck[memoryFirst];
+ const card=memoryDeck[index];card.flipped=true;memoryMoves--;renderMemoryGame();
+ if(memoryFirst===null){
+  memoryFirst=index;
+  if(memoryMoves===0){memoryFirst=null;if(memoryClock){clearInterval(memoryClock);memoryClock=null}$("memoryStatus").textContent="Ходы закончились. Начни новую игру."}
+  return;
+ }
+ const previous=memoryFirst,first=memoryDeck[previous];memoryFirst=null;
  if(first.pair===card.pair){
-  first.matched=true;card.matched=true;memoryMatched++;memoryFirst=null;renderMemoryGame();
+  first.matched=true;card.matched=true;memoryMatched++;renderMemoryGame();
   if(memoryMatched===12&&memoryClock){clearInterval(memoryClock);memoryClock=null;$("memoryStatus").textContent="Серия завершена! Все 12 пар найдены."}
+  else if(memoryMoves===0&&memoryClock){clearInterval(memoryClock);memoryClock=null;$("memoryStatus").textContent="Ходы закончились. Начни новую игру."}
  }else{
-  memoryLock=true;const previous=memoryFirst;memoryFirst=null;renderMemoryGame();
-  setTimeout(()=>{memoryDeck[previous].flipped=false;memoryDeck[index].flipped=false;memoryLock=false;renderMemoryGame()},750);
+  memoryLock=true;renderMemoryGame();
+  setTimeout(()=>{memoryDeck[previous].flipped=false;memoryDeck[index].flipped=false;memoryLock=false;renderMemoryGame();if(memoryMoves===0&&memoryClock){clearInterval(memoryClock);memoryClock=null;$("memoryStatus").textContent="Ходы закончились. Начни новую игру."}},750);
  }
 }
 $("memoryBoard")?.addEventListener("click",e=>{const card=e.target.closest("[data-memory-card]");if(card)flipMemoryCard(Number(card.dataset.memoryCard))});
