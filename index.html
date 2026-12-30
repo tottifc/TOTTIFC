@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-14"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-15"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1171,33 +1171,11 @@ $("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("match
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-14";
+// Автоматическая перезагрузка отключена: она мешала стабильной работе игры.
 if("serviceWorker" in navigator){
-  let autoReloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(autoReloaded)return;
-    autoReloaded=true;
-    window.location.reload();
-  });
-  async function checkPageVersion(){
-    if(autoReloaded||document.visibilityState==="hidden")return;
-    try{
-      const checkUrl=new URL("./",window.location.href);
-      checkUrl.searchParams.set("_tottifc_check",String(Date.now()));
-      const response=await fetch(checkUrl.href,{cache:"no-store",credentials:"same-origin"});
-      if(!response.ok)return;
-      const html=await response.text();
-      const remoteDoc=new DOMParser().parseFromString(html,"text/html");
-      const remoteVersion=remoteDoc.querySelector('meta[name="app-version"]')?.content;
-      if(remoteVersion&&remoteVersion!==TOTTIFC_BUILD){autoReloaded=true;window.location.reload();}
-    }catch(error){console.warn("Page update check unavailable:",error);}
-  }
-  window.addEventListener("load",async()=>{
-    try{await navigator.serviceWorker.register("/TOTTIFC/sw.js",{scope:"/TOTTIFC/",updateViaCache:"none"});}catch(error){console.warn("Service worker unavailable:",error);}
-    checkPageVersion();
-    window.setInterval(checkPageVersion,20000);
-    document.addEventListener("visibilitychange",checkPageVersion);
-    window.addEventListener("focus",checkPageVersion);
-  });
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.getRegistrations().then(registrations=>Promise.all(registrations.map(registration=>registration.unregister()))).catch(error=>console.warn("Не удалось отключить Service Worker:",error));
+  if("caches" in window)caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("tottifc-")).map(key=>caches.delete(key)))).catch(error=>console.warn("Не удалось очистить кэш игры:",error));
+ });
 }
 </script></body></html>
