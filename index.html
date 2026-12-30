@@ -165,7 +165,8 @@ async function syncUser(user){
       packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
       cards:merged.cards,
       squad:remoteSquad.length?remoteSquad:localSquad,
-      lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null
+      lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null,
+      testUpgradeBonusGranted:!!(remote.testUpgradeBonusGranted||local.testUpgradeBonusGranted)
     };
     notify("Сохранение синхронизировано без повторов игроков");
   }else{
@@ -174,6 +175,11 @@ async function syncUser(user){
     save.cards=merged.cards;
     save.squad=remapSquadCardIndexes(save.squad,merged.primaryMap);
     notify("Переносим текущее сохранение в облако");
+  }
+  if(!save.testUpgradeBonusGranted){
+    save.coins=(Number(save.coins)||0)+3000;
+    save.testUpgradeBonusGranted=true;
+    notify("Тестовый бонус +3000 FC зачислен один раз");
   }
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
   localStorage.setItem("fc_ultimate_save_owner",user.id);
