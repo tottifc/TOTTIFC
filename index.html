@@ -55,6 +55,7 @@ const DB=[{"name": "Lionel Messi", "pos": "RW", "ovr": 93, "nation": "Argentina"
 const $=id=>document.getElementById(id);
 const SUPABASE_URL="https://qbanisrbwhrdldeunrmu.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFiYW5pc3Jid2hyZGxkZXVucm11Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MTc5ODgsImV4cCI6MjExNDE5Mzk4OH0.4D2sNVkILRfcZKr5otIQnD_f2hLl83v0ZW0dKsz4y-I";
+const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[]}');
@@ -145,14 +146,17 @@ $("saveNewPasswordButton").onclick=async()=>{
   $("saveNewPasswordButton").style.display="none";
   setAuthStatus("Пароль изменён. Теперь нажми «Войти».");
 };
+function showPasswordRecoveryForm(){
+  passwordRecoveryMode=true;
+  $("authOverlay").classList.add("open");
+  $("authPassword").value="";
+  $("authPassword").placeholder="Новый пароль (не менее 6 символов)";
+  $("saveNewPasswordButton").style.display="block";
+  setAuthStatus("Ссылка подтверждена. Введи новый пароль и нажми «Сохранить новый пароль».");
+}
 supabaseClient.auth.onAuthStateChange((event)=>{
-  if(event==="PASSWORD_RECOVERY"){
-    passwordRecoveryMode=true;
-    $("authOverlay").classList.add("open");
-    $("authPassword").value="";
-    $("authPassword").placeholder="Новый пароль (не менее 6 символов)";
-    $("saveNewPasswordButton").style.display="block";
-    setAuthStatus("Введи новый пароль и нажми «Сохранить новый пароль».");
+  if(event==="PASSWORD_RECOVERY"||(recoveryRedirectDetected&&(event==="INITIAL_SESSION"||event==="SIGNED_IN"))){
+    showPasswordRecoveryForm();
   }
 });
 $("accountButton").onclick=async()=>{
