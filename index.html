@@ -44,6 +44,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
       <button id="signInButton" type="button">ВОЙТИ</button>
       <button id="signUpButton" type="button" class="secondary">РЕГИСТРАЦИЯ</button>
     </div>
+    <div class="auth-actions"><button id="resetPasswordButton" type="button" class="secondary">ЗАБЫЛИ ПАРОЛЬ?</button><button id="saveNewPasswordButton" type="button" class="secondary" style="display:none">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button></div>
     <div class="auth-actions"><button id="closeAuthButton" type="button" class="secondary">ЗАКРЫТЬ</button></div>
     <div class="auth-status" id="authStatus"></div>
   </div>
@@ -107,6 +108,7 @@ async function syncUser(user){
   render();
   persist();
 }
+let passwordRecoveryMode=false;
 async function authAction(mode){
   const email=$("authEmail").value.trim(),password=$("authPassword").value;
   if(!email||password.length<6){setAuthStatus("Укажи почту и пароль не короче 6 символов.");return}
@@ -114,13 +116,45 @@ async function authAction(mode){
   const result=mode==="signup"
     ?await supabaseClient.auth.signUp({email,password})
     :await supabaseClient.auth.signInWithPassword({email,password});
-  if(result.error){setAuthStatus(result.error.message);return}
+  if(result.error){
+    const msg=result.error.message||"Не удалось выполнить вход.";
+    setAuthStatus(msg.includes("Invalid login credentials")
+      ?"Почта или пароль не совпадают. Если пароль забыт — нажми «Забыли пароль?»."
+      :msg);
+    return;
+  }
   if(result.data.user&&!result.data.session&&mode==="signup"){
-    setAuthStatus("Аккаунт создан. Проверь почту и подтверди регистрацию, затем войди.");
+    setAuthStatus("Аккаунт создан. Подтверди почту по письму, затем войди.");
     return;
   }
   if(result.data.user){await syncUser(result.data.user);setAuthStatus("Вход выполнен. Сохранение синхронизировано.");setTimeout(closeAuth,900)}
 }
+$("resetPasswordButton").onclick=async()=>{
+  const email=$("authEmail").value.trim();
+  if(!email){setAuthStatus("Сначала введи адрес почты.");return}
+  setAuthStatus("Отправляем ссылку для сброса пароля...");
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://tottifc.github.io/TOTTIFC/"});
+  setAuthStatus(error?"Не удалось отправить письмо: "+error.message:"Если адрес зарегистрирован, на него придёт ссылка для сброса пароля. Проверь также папку «Спам».");
+};
+$("saveNewPasswordButton").onclick=async()=>{
+  const password=$("authPassword").value;
+  if(password.length<6){setAuthStatus("Новый пароль должен содержать минимум 6 символов.");return}
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error){setAuthStatus("Не удалось изменить пароль: "+error.message);return}
+  passwordRecoveryMode=false;
+  $("saveNewPasswordButton").style.display="none";
+  setAuthStatus("Пароль изменён. Теперь нажми «Войти».");
+};
+supabaseClient.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    passwordRecoveryMode=true;
+    $("authOverlay").classList.add("open");
+    $("authPassword").value="";
+    $("authPassword").placeholder="Новый пароль (не менее 6 символов)";
+    $("saveNewPasswordButton").style.display="block";
+    setAuthStatus("Введи новый пароль и нажми «Сохранить новый пароль».");
+  }
+});
 $("accountButton").onclick=async()=>{
   if(currentUser){
     const {error}=await supabaseClient.auth.signOut();
