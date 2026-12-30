@@ -675,7 +675,7 @@ function renderSquad(){
 $("autoTeam").onclick=()=>{let used=new Set(),usedNames=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&!usedNames.has(normalizePlayerName(x.p.name))&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.ovr)[0];if(c){used.add(c.i);usedNames.add(normalizePlayerName(c.p.name));arr.push({li,si,i:c.i})}}));save.squad=arr;persist();notify("Состав собран по родным позициям")};
 $("clearTeam").onclick=()=>{save.squad=[];persist();notify("Состав очищен")};
 
-const PENALTY_LEVELS={easy:{label:"Лёгкая",perGoal:20,max:100,keeperChance:.30,reach:0.58,reaction:520},medium:{label:"Средняя",perGoal:40,max:200,keeperChance:.62,reach:0.84,reaction:410},hard:{label:"Тяжёлая",perGoal:70,max:350,keeperChance:.90,reach:1.05,reaction:300}};
+const PENALTY_LEVELS={easy:{label:"Лёгкая",reward:20,keeperChance:.30,reach:0.58,reaction:520},medium:{label:"Средняя",reward:40,keeperChance:.62,reach:0.84,reaction:410},hard:{label:"Тяжёлая",reward:80,keeperChance:.90,reach:1.05,reaction:300}};
 let activePenaltyDifficulty=null;
 function ensurePenaltyGame(){
  const today=new Date().toISOString().slice(0,10);
@@ -703,8 +703,8 @@ function renderPenaltyGame(){
  document.querySelectorAll("[data-penalty-level]").forEach(btn=>{
   const k=btn.dataset.penaltyLevel,m=state.modes[k];
   btn.classList.toggle("active",activePenaltyDifficulty===k);
-  btn.disabled=!!(m&&m.completed);
-  btn.querySelector("span").textContent=m&&m.completed?"Пройдено сегодня":"До "+PENALTY_LEVELS[k].max+" FC";
+  btn.disabled=false;
+  btn.querySelector("span").textContent=m&&m.completed?"Ещё раз · +"+PENALTY_LEVELS[k].reward+" FC":"Награда: "+PENALTY_LEVELS[k].reward+" FC";
  });
  if(!activePenaltyDifficulty){root.innerHTML='<div class="penalty-placeholder">Выбери сложность, чтобы начать серию.</div>';return}
  const k=activePenaltyDifficulty,level=PENALTY_LEVELS[k],mode=state.modes[k];
@@ -715,8 +715,8 @@ function renderPenaltyGame(){
 }
 function startPenaltyGame(level){
  const state=ensurePenaltyGame(),old=state.modes[level];
- if(old&&old.completed){notify("Эта сложность уже пройдена сегодня");return}
  if(!old)state.modes[level]={started:true,completed:false,shots:0,goals:0,reward:0};
+ else if(old.completed){old.started=true;old.completed=false;old.shots=0;old.goals=0;old.reward=0;}
  activePenaltyDifficulty=level;penaltyShotBusy=false;persist();renderPenaltyGame();
 }
 function clampPenalty(v,min,max){return Math.max(min,Math.min(max,v))}
@@ -745,18 +745,22 @@ function launchPenaltyShot(x,y,power){
  const effectiveReach=level.reach-powerFactor*.12;
  const highShotReach=targetY>=58?1:targetY>=44?.82:targetY>=36?.68:0;
  const saved=keeperDirection===direction&&!heightPenalty&&targetDistance<=effectiveReach&&verticalReach&&Math.random()<highShotReach;
- const scored=!saved&&!heightPenalty;
+ const netLeft=w*.07,netRight=w*.93;
+ const crossbarHit=targetY<=31&&targetX>=netLeft+4&&targetX<=netRight-4;
+ const postHit=(targetX<=netLeft+19||targetX>=netRight-19)&&targetY>=16&&targetY<=147;
+ const frameHit=crossbarHit||postHit;
+ const scored=!saved&&!heightPenalty&&!frameHit;
  keeper.classList.add("dive-"+keeperDirection);
  ball.classList.remove("dragging");ball.classList.add("flying");
  ball.style.transitionDuration=level.reaction+"ms";
  ball.style.left=targetX+"px";ball.style.top=targetY+"px";
  ball.style.transform="translate(-50%,-50%) scale("+(.72+power/250)+")";
- message.textContent=heightPenalty?"МЯЧ ВЫШЕ ПЕРЕКЛАДИНЫ!":saved?"ВРАТАРЬ ОТБИЛ УДАР!":"УДАР — ГОЛ!";
+ message.textContent=heightPenalty?"МЯЧ ВЫШЕ ПЕРЕКЛАДИНЫ!":frameHit?"ПОПАДАНИЕ В ШТАНГУ!":saved?"ВРАТАРЬ ОТБИЛ УДАР!":"УДАР — ГОЛ!";
  message.style.color=scored?"#d9f38d":"#ffbd83";
  setTimeout(()=>{
   mode.shots++;if(scored)mode.goals++;
   if(mode.shots>=5){
-   mode.completed=true;mode.reward=mode.goals*level.perGoal;
+   mode.completed=true;mode.reward=level.reward;
    save.coins=(Number(save.coins)||0)+mode.reward;
    persist();penaltyShotBusy=false;renderPenaltyGame();
    $("coins").textContent=save.coins;
