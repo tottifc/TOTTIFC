@@ -208,11 +208,11 @@ let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" l
 return '<article class="fc-card '+p.rarity.toLowerCase()+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
 
-// Портреты игроков загружаются из TheSportsDB вместо Wikipedia.
+// Портреты игроков загружаются из TheSportsDB.
 const sportsPhotoCache=new Map();
 const sportsPhotoQueue=[];
 let sportsPhotoBusy=false;
-const sportsPhotoStorageKey="tottifc_player_photos_v1";
+const sportsPhotoStorageKey="tottifc_player_photos_v2";
 function readSportsPhotoCache(){
  try{return JSON.parse(localStorage.getItem(sportsPhotoStorageKey)||"{}")}catch(e){return {}}
 }
@@ -224,27 +224,34 @@ function normalizePlayerName(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 async function findSportsDBPhoto(name){
- if(Object.prototype.hasOwnProperty.call(savedSportsPhotos,name))return savedSportsPhotos[name]||"";
+ if(savedSportsPhotos[name])return savedSportsPhotos[name];
  if(sportsPhotoCache.has(name))return sportsPhotoCache.get(name);
  const task=(async()=>{
   try{
-   const url="https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p="+encodeURIComponent(name);
-   const response=await fetch(url,{mode:"cors",cache:"force-cache"});
+   const query=encodeURIComponent(name.replace(/\s+/g,"_"));
+   const url="https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p="+query;
+   const response=await fetch(url,{mode:"cors",cache:"no-store"});
    if(!response.ok)return "";
    const data=await response.json();
-   const players=Array.isArray(data.player)?data.player:[];
+   const players=Array.isArray(data.player)?data.player:(Array.isArray(data.players)?data.players:[]);
    const wanted=normalizePlayerName(name);
-   const player=players.find(p=>normalizePlayerName(p.strPlayer)===wanted)||players.find(p=>normalizePlayerName(p.strPlayer).includes(wanted)||wanted.includes(normalizePlayerName(p.strPlayer)));
-   const photo=player&&(player.strCutout||player.strThumb||player.strRender||player.strFanart)||"";
-   savedSportsPhotos[name]=photo;
-   saveSportsPhotoCache(savedSportsPhotos);
+   const exact=players.find(p=>normalizePlayerName(p.strPlayer)===wanted);
+   const player=exact||(players.length===1&&normalizePlayerName(players[0].strPlayer).includes(wanted)?players[0]:null);
+   const photo=player?(player.strCutout||player.strThumb||player.strRender||player.strFanart||""):"";
+   if(photo){
+    savedSportsPhotos[name]=photo;
+    saveSportsPhotoCache(savedSportsPhotos);
+   }
    return photo;
-  }catch(error){return ""}
+  }catch(error){
+   console.warn("TheSportsDB photo lookup failed:",name,error);
+   return "";
+  }
  })();
  sportsPhotoCache.set(name,task);
  return task;
 }
-function enqueueSportsPhotos(root=document){
+async function enqueueSportsPhotos(root=document){
  root.querySelectorAll("img.wiki-player-photo:not([data-tried])").forEach(img=>{
   img.dataset.tried="1";
   sportsPhotoQueue.push(img);
