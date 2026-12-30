@@ -312,14 +312,17 @@ async function runSportsPhotoQueue(){
  if(sportsPhotoBusy)return;
  sportsPhotoBusy=true;
  while(sportsPhotoQueue.length){
-  const cooldown=getSportsPhotoCooldown()-Date.now();
-  if(cooldown>0)await new Promise(resolve=>setTimeout(resolve,cooldown));
   const img=sportsPhotoQueue.shift();
   if(!img||!img.isConnected)continue;
   const name=img.dataset.player||"";
   const missAt=Number(savedSportsMisses[name]||0);
   const cached=!!savedSportsPhotos[name]||sportsPhotoCache.has(name)||(missAt&&Date.now()-missAt<30*24*60*60*1000);
-  if(!cached)photoStats.requested++;
+  if(!cached){
+   const cooldown=getSportsPhotoCooldown()-Date.now();
+   if(cooldown>0)await new Promise(resolve=>setTimeout(resolve,cooldown));
+   if(!img.isConnected)continue;
+   photoStats.requested++;
+  }
   const photo=await findSportsDBPhoto(name);
   if(photo&&img.isConnected){
    photoStats.found++;
