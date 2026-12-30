@@ -204,7 +204,7 @@ function makeCard(p){
 let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.ovr+1,a.def??p.ovr-2,a.phy??p.ovr-1];
 let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=PLAYER_PHOTOS[p.name]||"";
-let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="lazy" onerror="this.insertAdjacentHTML(\'beforebegin\',\'<span class=&quot;initials&quot;>'+initials+'</span>\');this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" loading="lazy" style="display:none">';
+let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="lazy" onerror="this.insertAdjacentHTML(\'beforebegin\',\'<span class=&quot;initials&quot;>'+initials+'</span>\');this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
 return '<article class="fc-card '+p.rarity.toLowerCase()+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
 
@@ -213,6 +213,7 @@ const sportsPhotoCache=new Map();
 const sportsPhotoQueue=[];
 let sportsPhotoBusy=false;
 const sportsPhotoStorageKey="tottifc_player_photos_v2";
+const sportsPhotoMissStorageKey="tottifc_player_photo_misses_v1";
 const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
 const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,apiErrors:0,lastError:""};
 function updatePhotoStatus(){
@@ -227,8 +228,14 @@ function updatePhotoStatus(){
 function readSportsPhotoCache(){
  try{return JSON.parse(localStorage.getItem(sportsPhotoStorageKey)||"{}")}catch(e){return {}}
 }
+function readSportsPhotoMisses(){
+ try{return JSON.parse(localStorage.getItem(sportsPhotoMissStorageKey)||"{}")}catch(e){return {}}
+}
 function saveSportsPhotoCache(cache){
  try{localStorage.setItem(sportsPhotoStorageKey,JSON.stringify(cache))}catch(e){}
+}
+function saveSportsPhotoMisses(cache){
+ try{localStorage.setItem(sportsPhotoMissStorageKey,JSON.stringify(cache))}catch(e){}
 }
 function setSportsPhotoCooldown(ms=120000){
  try{localStorage.setItem(sportsPhotoCooldownKey,String(Date.now()+ms))}catch(e){}
@@ -237,11 +244,15 @@ function getSportsPhotoCooldown(){
  try{return Number(localStorage.getItem(sportsPhotoCooldownKey)||0)}catch(e){return 0}
 }
 const savedSportsPhotos=readSportsPhotoCache();
+const savedSportsMisses=readSportsPhotoMisses();
 function normalizePlayerName(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 async function findSportsDBPhoto(name){
  if(savedSportsPhotos[name])return savedSportsPhotos[name];
+ const missAt=Number(savedSportsMisses[name]||0);
+ if(missAt&&Date.now()-missAt<30*24*60*60*1000)return "";
+ if(missAt){delete savedSportsMisses[name];saveSportsPhotoMisses(savedSportsMisses)}
  if(sportsPhotoCache.has(name))return sportsPhotoCache.get(name);
  const task=(async()=>{
   try{
@@ -251,7 +262,10 @@ async function findSportsDBPhoto(name){
    if(!response.ok){
     photoStats.apiErrors++;
     photoStats.lastError="HTTP "+response.status;
-    if(response.status===429)setSportsPhotoCooldown(120000);else if(response.status>=500)setSportsPhotoCooldown(30000);
+    if(response.status===429){
+     const retrySeconds=Math.max(60,Number(response.headers.get("Retry-After")||60));
+     setSportsPhotoCooldown(retrySeconds*1000);
+    }else if(response.status>=500)setSportsPhotoCooldown(30000);
     updatePhotoStatus();
     return "";
    }
@@ -265,7 +279,12 @@ async function findSportsDBPhoto(name){
    const photo=typeof data.photo==="string"?data.photo:"";
    if(photo){
     savedSportsPhotos[name]=photo;
+    delete savedSportsMisses[name];
     saveSportsPhotoCache(savedSportsPhotos);
+    saveSportsPhotoMisses(savedSportsMisses);
+   }else{
+    savedSportsMisses[name]=Date.now();
+    saveSportsPhotoMisses(savedSportsMisses);
    }
    return photo;
   }catch(error){
@@ -302,7 +321,9 @@ async function runSportsPhotoQueue(){
   const photo=await findSportsDBPhoto(name);
   if(photo&&img.isConnected){
    photoStats.found++;
-   img.onload=()=>{img.style.display="block";img.parentElement.classList.add("has-photo");photoStats.loaded++;updatePhotoStatus()};
+   img.style.display="block";
+   img.style.opacity="0";
+   img.onload=()=>{img.style.opacity="1";img.parentElement.classList.add("has-photo");photoStats.loaded++;updatePhotoStatus()};
    img.onerror=()=>{photoStats.loadFailed++;img.remove();updatePhotoStatus()};
    img.src="https://qbanisrbwhrdldeunrmu.supabase.co/functions/v1/player-photos?image="+encodeURIComponent(photo);
   }else if(!photo){
@@ -310,7 +331,7 @@ async function runSportsPhotoQueue(){
    img.remove();
   }
   updatePhotoStatus();
-  if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,4500));
+  if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,2500));
  }
  sportsPhotoBusy=false;
  updatePhotoStatus();
