@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-24"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-25"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1329,6 +1329,25 @@ async function submitOnlineAction(action){
  onlineActionPending=true;
  document.querySelectorAll("#matchActions button").forEach(b=>b.disabled=true);
  try{
+  // Сверяем реального пользователя и актуальный ход с сервером перед отправкой действия.
+  const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+  if(authError)throw new Error("Не удалось проверить аккаунт: "+authError.message);
+  if(!authData?.user)throw new Error("Сессия истекла. Войди в аккаунт заново.");
+  if(authData.user.id!==m.playerId){
+   await syncUser(authData.user);
+   const {data:accountRow,error:accountReadError}=await supabaseClient.from("ranked_matches").select("*").eq("id",m.id).single();
+   if(accountReadError||!accountRow)throw new Error(accountReadError?.message||"Не удалось обновить матч после смены аккаунта.");
+   onlineActionPending=false;applyRankedMatchRow(accountRow);
+   notify("Аккаунт обновился. Проверь, чей сейчас ход.");
+   return;
+  }
+  const {data:freshRow,error:freshError}=await supabaseClient.from("ranked_matches").select("*").eq("id",m.id).single();
+  if(freshError||!freshRow)throw new Error(freshError?.message||"Не удалось проверить актуальный ход.");
+  if(freshRow.updated_at!==m.updatedAt||freshRow.current_turn!==authData.user.id){
+   onlineActionPending=false;applyRankedMatchRow(freshRow);
+   notify(freshRow.current_turn===authData.user.id?"Состояние матча обновилось. Нажми действие ещё раз.":"Ход уже перешёл сопернику.");
+   return;
+  }
   const {data,error}=await supabaseClient.rpc("submit_ranked_action",{p_match_id:m.id,p_action:action});
   if(error)throw new Error(error.message);
   if(data?.message)m.log=[...(m.log||[]),data.message].slice(-8);
