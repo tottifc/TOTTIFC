@@ -213,11 +213,18 @@ const sportsPhotoCache=new Map();
 const sportsPhotoQueue=[];
 let sportsPhotoBusy=false;
 const sportsPhotoStorageKey="tottifc_player_photos_v2";
+const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
 function readSportsPhotoCache(){
  try{return JSON.parse(localStorage.getItem(sportsPhotoStorageKey)||"{}")}catch(e){return {}}
 }
 function saveSportsPhotoCache(cache){
  try{localStorage.setItem(sportsPhotoStorageKey,JSON.stringify(cache))}catch(e){}
+}
+function setSportsPhotoCooldown(ms=120000){
+ try{localStorage.setItem(sportsPhotoCooldownKey,String(Date.now()+ms))}catch(e){}
+}
+function getSportsPhotoCooldown(){
+ try{return Number(localStorage.getItem(sportsPhotoCooldownKey)||0)}catch(e){return 0}
 }
 const savedSportsPhotos=readSportsPhotoCache();
 function normalizePlayerName(value){
@@ -231,7 +238,10 @@ async function findSportsDBPhoto(name){
    const query=encodeURIComponent(name.replace(/\s+/g,"_"));
    const url="https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p="+query;
    const response=await fetch(url,{mode:"cors",cache:"no-store"});
-   if(!response.ok)return "";
+   if(!response.ok){
+    if(response.status===429)setSportsPhotoCooldown(120000);
+    return "";
+   }
    const data=await response.json();
    const players=Array.isArray(data.player)?data.player:(Array.isArray(data.players)?data.players:[]);
    const wanted=normalizePlayerName(name);
@@ -244,6 +254,7 @@ async function findSportsDBPhoto(name){
    }
    return photo;
   }catch(error){
+   setSportsPhotoCooldown(120000);
    console.warn("TheSportsDB photo lookup failed:",name,error);
    return "";
   }
@@ -262,8 +273,10 @@ async function runSportsPhotoQueue(){
  if(sportsPhotoBusy)return;
  sportsPhotoBusy=true;
  while(sportsPhotoQueue.length){
+  const cooldown=getSportsPhotoCooldown()-Date.now();
+  if(cooldown>0)await new Promise(resolve=>setTimeout(resolve,cooldown));
   const img=sportsPhotoQueue.shift();
-  if(!img.isConnected)continue;
+  if(!img||!img.isConnected)continue;
   const name=img.dataset.player||"";
   const photo=await findSportsDBPhoto(name);
   if(photo&&img.isConnected){
