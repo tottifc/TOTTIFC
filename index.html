@@ -219,7 +219,7 @@ const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,
 function updatePhotoStatus(){
  const el=$("photoStatus");
  if(!el)return;
- const pending=Math.max(0,photoStats.queued-photoStats.requested);
+ const pending=sportsPhotoQueue.length;
  const parts=["В очереди: "+pending,"запросов: "+photoStats.requested,"найдено: "+photoStats.found,"показано: "+photoStats.loaded,"не найдено: "+photoStats.notFound,"ошибок API: "+photoStats.apiErrors];
  if(photoStats.loadFailed)parts.push("ошибок изображений: "+photoStats.loadFailed);
  if(photoStats.lastError)parts.push("последняя ошибка: "+photoStats.lastError);
@@ -362,7 +362,7 @@ function renderDB(){
     return;
   }
   let index=0;
-  const batchSize=12;
+  const batchSize=24;
   $("dbSub").textContent="Загружено 0 из "+arr.length+" · всего в базе "+DB.length;
   function appendBatch(){
     if(token!==dbRenderToken)return;
