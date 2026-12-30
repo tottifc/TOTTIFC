@@ -416,7 +416,7 @@ async function syncUser(user){
       testUpgradeBonusGranted:!!(remote.testUpgradeBonusGranted||local.testUpgradeBonusGranted),
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
-      rankedRating:Math.max(0,Math.round(Number.isFinite(Number(localStorage.getItem("fc_ultimate_save_owner")===user.id?local.rankedRating:remote.rankedRating))?Number(localStorage.getItem("fc_ultimate_save_owner")===user.id?local.rankedRating:remote.rankedRating):1000)),
+      rankedRating:Math.max(0,Math.round(Number.isFinite(Number(remote.rankedRating))?Number(remote.rankedRating):Number(local.rankedRating)||1000)),
       penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame)
     };
     notify("Сохранение синхронизировано");
