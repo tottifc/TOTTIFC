@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-19"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-20"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -302,7 +302,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_BAFTGiARTRJXrdnPdlZSLA_wXDhbr75";
 const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
-let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
+let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,rankedMatchPollTimer=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
 save.rankedRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
 let clubFilter="All",dbFilter="All";
@@ -1250,6 +1250,7 @@ async function cancelRankedQueue(){
  if(error)notify("Не удалось отменить поиск: "+error.message);
 }
 function stopRankedMatchChannel(){
+ if(rankedMatchPollTimer){clearInterval(rankedMatchPollTimer);rankedMatchPollTimer=null}
  if(rankedMatchChannel){supabaseClient.removeChannel(rankedMatchChannel);rankedMatchChannel=null}
 }
 async function loadRankedMatch(matchId){
@@ -1260,7 +1261,13 @@ async function loadRankedMatch(matchId){
  stopRankedMatchChannel();
  rankedMatchChannel=supabaseClient.channel("ranked-match-"+matchId)
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"ranked_matches",filter:"id=eq."+matchId},payload=>applyRankedMatchRow(payload.new))
-  .subscribe(status=>{if(status==="CHANNEL_ERROR")notify("Связь с матчем потеряна. Проверь интернет.")});
+  .subscribe(status=>{if(status==="CHANNEL_ERROR")notify("Связь с матчем потеряна. Проверяю состояние через сервер.")});
+ // Realtime может не доставить финальное событие второму игроку. Проверяем запись напрямую.
+ rankedMatchPollTimer=setInterval(async()=>{
+  if(!activeMatch?.online||activeMatch.id!==matchId){stopRankedMatchChannel();return}
+  const {data:latest,error:pollError}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
+  if(!pollError&&latest&&latest.status==="finished")applyRankedMatchRow(latest);
+ },1800);
 }
 function applyRankedMatchRow(row){
  if(!row||!currentUser)return;
