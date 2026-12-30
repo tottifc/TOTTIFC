@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <section class="section" id="store"><div class="welcome"><div><div class="kicker">TRANSFER MARKET</div><h1>Магазин наборов</h1><p>Каждый игрок имеет постоянный рейтинг из базы данных.</p></div></div><div class="packlayout"><div class="packfeature"><div class="packvisual"><b>FC</b><span>ULTIMATE PACK</span></div><h3>ULTIMATE PLAYER PACK</h3><p>1 футболист · рейтинг и редкость определены базой</p><button class="mainbtn" id="openPack">ОТКРЫТЬ НАБОР · 100 FC</button><button class="secondary" id="dailyReward" style="margin-top:10px;width:100%;padding:11px;border:1px solid #53677a;border-radius:9px;background:#253746;color:#eef6ff;font-weight:900">ПОЛУЧИТЬ ЕЖЕДНЕВНЫЕ 100 FC</button><p id="rewardStatus" style="font-size:11px;color:#aab8c5;margin:8px 0 0">Бесплатная награда раз в сутки.</p></div><aside class="odds"><h3>Вероятность редкости</h3><div class="odd"><span><i class="dot gold"></i>Legendary</span>3%</div><div class="odd"><span><i class="dot purple"></i>Elite</span>12%</div><div class="odd"><span><i class="dot blue"></i>Rare</span>30%</div><div class="odd"><span><i class="dot gray"></i>Common</span>55%</div><p style="color:#8193a5;font-size:11px">Рейтинг не генерируется случайно. У каждого игрока фиксированный OVR в базе.</p></aside></div><div class="section-title"><h2>Последний выпавший игрок</h2></div><div id="storeLast" class="lastcard"><div class="empty">Пока наборы не открывались.</div></div></section>
 <section class="section" id="club"><div class="welcome"><div><div class="kicker">PLAYER COLLECTION</div><h1>Мой клуб</h1><p>Твои карточки и футбольная коллекция.</p></div></div><div class="filterbar" id="filters"><button class="active" data-filter="All">Все</button><button data-filter="Legendary">Legendary</button><button data-filter="Elite">Elite</button><button data-filter="Rare">Rare</button><button data-filter="Common">Common</button></div><div class="section-title"><h2>Коллекция игроков</h2><small id="clubCount">0 КАРТОЧЕК</small></div><div class="cardgrid" id="clubCards"></div></section>
 <section class="section" id="squad"><div class="welcome"><div><div class="kicker">SQUAD BUILDER</div><h1>Твой состав</h1><p>Собери стартовые 11 игроков в схеме 4-3-3.</p></div></div><div class="teamgrid"><div class="pitch" id="pitch"></div><aside class="teamtools"><h3>Управление составом</h3><p>Выбирай игроков из своей коллекции или используй автосборку по максимальному рейтингу.</p><button id="autoTeam">АВТОСОСТАВ</button><button class="secondary" id="clearTeam">ОЧИСТИТЬ СОСТАВ</button><div class="section-title"><h2 id="teamRating">Рейтинг: —</h2></div><p id="teamCount">0 / 11 игроков</p></aside></div></section>
-<section class="section" id="database"><div class="welcome"><div><div class="kicker">PLAYER DATABASE</div><h1>База футболистов</h1><p id="dbSub">Игроки с фиксированными рейтингами и позициями.</p></div></div><div class="filterbar"><input id="search" placeholder="Имя, клуб, страна..." style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px;min-width:180px"><select id="positionFilter" style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px"><option value="All">Все позиции</option><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>CDM</option><option>CM</option><option>CAM</option><option>LM</option><option>RM</option><option>LW</option><option>RW</option><option>CF</option><option>ST</option></select><button class="active" data-db="All">Все игроки</button><button data-db="Legendary">Legendary</button><button data-db="Elite">Elite</button><button data-db="Rare">Rare</button><button data-db="Common">Common</button></div><div class="cardgrid" id="dbCards"></div><div class="photo-credits" style="margin:22px 0;padding:14px;border:1px solid #293b4b;border-radius:12px;background:#111b25;color:#9eafbf;font-size:11px;line-height:1.7"><b style="color:#e6edf4">Фото и лицензии</b><br>Большинство портретов: Bryan Berlin / WikiPortraits, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — <a href="https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg" target="_blank" rel="noopener">Messi</a>, <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg" target="_blank" rel="noopener">Ronaldo</a>, <a href="https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg" target="_blank" rel="noopener">Mbappé</a>, <a href="https://commons.wikimedia.org/wiki/File:Erling_Haaland_Morocco_v_Norway_7_June_2026-51.jpg" target="_blank" rel="noopener">Haaland</a>, <a href="https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Panama_27_June_26-160_(cropped).jpg" target="_blank" rel="noopener">Bellingham</a>, <a href="https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg" target="_blank" rel="noopener">Vinícius</a>, <a href="https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg" target="_blank" rel="noopener">De Bruyne</a>, <a href="https://commons.wikimedia.org/wiki/File:Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg" target="_blank" rel="noopener">Kane</a>, <a href="https://commons.wikimedia.org/wiki/File:Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_(cropped).jpg" target="_blank" rel="noopener">Alisson</a>, <a href="https://commons.wikimedia.org/wiki/File:Pedri_Argentina_v_Spain_19_July_2026-197_(cropped).jpg" target="_blank" rel="noopener">Pedri</a> и <a href="https://commons.wikimedia.org/wiki/File:Lamine_Yamal_France_v_Spain_7.24.26-142.jpg" target="_blank" rel="noopener">Lamine Yamal</a>. <a href="https://commons.wikimedia.org/wiki/File:Iker-Casillas-SportsTrade-2021-cropped.jpg" target="_blank" rel="noopener">Iker Casillas</a>: Web Summit, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. <a href="https://commons.wikimedia.org/wiki/File:Cole_Palmer_2025_FIFA_Club_World_Cup_Final.jpg" target="_blank" rel="noopener">Cole Palmer</a>: The White House, public domain. <a href="https://commons.wikimedia.org/wiki/File:Radja_Nainggolan01.jpg" target="_blank" rel="noopener">Radja Nainggolan</a>: Rapallo80, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Изображения кадрированы для карточек.</div></section>
+<section class="section" id="database"><div class="welcome"><div><div class="kicker">PLAYER DATABASE</div><h1>База футболистов</h1><p id="dbSub">Игроки с фиксированными рейтингами и позициями.</p></div></div><div class="filterbar"><input id="search" placeholder="Имя, клуб, страна..." style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px;min-width:180px"><select id="positionFilter" style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px"><option value="All">Все позиции</option><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>CDM</option><option>CM</option><option>CAM</option><option>LM</option><option>RM</option><option>LW</option><option>RW</option><option>CF</option><option>ST</option></select><button class="active" data-db="All">Все игроки</button><button data-db="Legendary">Legendary</button><button data-db="Elite">Elite</button><button data-db="Rare">Rare</button><button data-db="Common">Common</button></div><div id="photoStatus" style="margin:0 0 12px;padding:10px 12px;border:1px solid #293b4b;border-radius:10px;background:#111b25;color:#9eafbf;font-size:12px">Фото игроков: ожидание загрузки…</div><div class="cardgrid" id="dbCards"></div><div class="photo-credits" style="margin:22px 0;padding:14px;border:1px solid #293b4b;border-radius:12px;background:#111b25;color:#9eafbf;font-size:11px;line-height:1.7"><b style="color:#e6edf4">Фото и лицензии</b><br>Большинство портретов: Bryan Berlin / WikiPortraits, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — <a href="https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg" target="_blank" rel="noopener">Messi</a>, <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg" target="_blank" rel="noopener">Ronaldo</a>, <a href="https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg" target="_blank" rel="noopener">Mbappé</a>, <a href="https://commons.wikimedia.org/wiki/File:Erling_Haaland_Morocco_v_Norway_7_June_2026-51.jpg" target="_blank" rel="noopener">Haaland</a>, <a href="https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Panama_27_June_26-160_(cropped).jpg" target="_blank" rel="noopener">Bellingham</a>, <a href="https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg" target="_blank" rel="noopener">Vinícius</a>, <a href="https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg" target="_blank" rel="noopener">De Bruyne</a>, <a href="https://commons.wikimedia.org/wiki/File:Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg" target="_blank" rel="noopener">Kane</a>, <a href="https://commons.wikimedia.org/wiki/File:Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_(cropped).jpg" target="_blank" rel="noopener">Alisson</a>, <a href="https://commons.wikimedia.org/wiki/File:Pedri_Argentina_v_Spain_19_July_2026-197_(cropped).jpg" target="_blank" rel="noopener">Pedri</a> и <a href="https://commons.wikimedia.org/wiki/File:Lamine_Yamal_France_v_Spain_7.24.26-142.jpg" target="_blank" rel="noopener">Lamine Yamal</a>. <a href="https://commons.wikimedia.org/wiki/File:Iker-Casillas-SportsTrade-2021-cropped.jpg" target="_blank" rel="noopener">Iker Casillas</a>: Web Summit, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. <a href="https://commons.wikimedia.org/wiki/File:Cole_Palmer_2025_FIFA_Club_World_Cup_Final.jpg" target="_blank" rel="noopener">Cole Palmer</a>: The White House, public domain. <a href="https://commons.wikimedia.org/wiki/File:Radja_Nainggolan01.jpg" target="_blank" rel="noopener">Radja Nainggolan</a>: Rapallo80, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Изображения кадрированы для карточек.</div></section>
 </main></div></div><div class="toast" id="toast"></div>
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-box">
@@ -214,6 +214,16 @@ const sportsPhotoQueue=[];
 let sportsPhotoBusy=false;
 const sportsPhotoStorageKey="tottifc_player_photos_v2";
 const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
+const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,apiErrors:0,lastError:""};
+function updatePhotoStatus(){
+ const el=$("photoStatus");
+ if(!el)return;
+ const pending=Math.max(0,photoStats.queued-photoStats.requested);
+ const parts=["В очереди: "+pending,"запросов: "+photoStats.requested,"найдено: "+photoStats.found,"показано: "+photoStats.loaded,"не найдено: "+photoStats.notFound,"ошибок API: "+photoStats.apiErrors];
+ if(photoStats.loadFailed)parts.push("ошибок изображений: "+photoStats.loadFailed);
+ if(photoStats.lastError)parts.push("последняя ошибка: "+photoStats.lastError);
+ el.textContent="Фото игроков — "+parts.join(" · ");
+}
 function readSportsPhotoCache(){
  try{return JSON.parse(localStorage.getItem(sportsPhotoStorageKey)||"{}")}catch(e){return {}}
 }
@@ -239,7 +249,10 @@ async function findSportsDBPhoto(name){
    const url="https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p="+query;
    const response=await fetch(url,{mode:"cors",cache:"no-store"});
    if(!response.ok){
+    photoStats.apiErrors++;
+    photoStats.lastError="HTTP "+response.status;
     if(response.status===429)setSportsPhotoCooldown(120000);
+    updatePhotoStatus();
     return "";
    }
    const data=await response.json();
@@ -254,8 +267,11 @@ async function findSportsDBPhoto(name){
    }
    return photo;
   }catch(error){
+   photoStats.apiErrors++;
+   photoStats.lastError=(error&&error.name==="TypeError")?"Network/CORS":String(error&&error.message||error).slice(0,70);
    setSportsPhotoCooldown(120000);
    console.warn("TheSportsDB photo lookup failed:",name,error);
+   updatePhotoStatus();
    return "";
   }
  })();
@@ -266,7 +282,9 @@ async function enqueueSportsPhotos(root=document){
  root.querySelectorAll("img.wiki-player-photo:not([data-tried])").forEach(img=>{
   img.dataset.tried="1";
   sportsPhotoQueue.push(img);
+  photoStats.queued++;
  });
+ updatePhotoStatus();
  runSportsPhotoQueue();
 }
 async function runSportsPhotoQueue(){
@@ -278,15 +296,22 @@ async function runSportsPhotoQueue(){
   const img=sportsPhotoQueue.shift();
   if(!img||!img.isConnected)continue;
   const name=img.dataset.player||"";
+  photoStats.requested++;
   const photo=await findSportsDBPhoto(name);
   if(photo&&img.isConnected){
-   img.onload=()=>{img.style.display="block";img.parentElement.classList.add("has-photo")};
-   img.onerror=()=>{img.remove()};
+   photoStats.found++;
+   img.onload=()=>{img.style.display="block";img.parentElement.classList.add("has-photo");photoStats.loaded++;updatePhotoStatus()};
+   img.onerror=()=>{photoStats.loadFailed++;img.remove();updatePhotoStatus()};
    img.src=photo;
+  }else if(!photo){
+   photoStats.notFound++;
+   img.remove();
   }
+  updatePhotoStatus();
   if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,2200));
  }
  sportsPhotoBusy=false;
+ updatePhotoStatus();
 }
 const playerPhotoObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
  if(node.nodeType===1){if(node.matches&&node.matches("img.wiki-player-photo"))enqueueSportsPhotos(node.parentElement);else if(node.querySelectorAll)enqueueSportsPhotos(node)}
