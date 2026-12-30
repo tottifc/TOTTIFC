@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-29"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-30"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -413,7 +413,15 @@ async function syncUser(user){
   updateAccountButton();
   const saveOwner=localStorage.getItem("fc_ultimate_save_owner");
   if(saveOwner&&saveOwner!==user.id)save={coins:1000,packs:0,cards:[],squad:[],lastDailyReward:null,dailyQuests:null,penaltyGame:null,rankedRating:1000};
-  const {data,error}=await supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
+
+  // Загружаем облачное сохранение, рейтинг и ник параллельно вместо трёх последовательных запросов.
+  const [saveResult,ratingResult,nicknameResult]=await Promise.all([
+    supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle(),
+    supabaseClient.rpc("get_my_ranked_rating"),
+    supabaseClient.rpc("get_my_ranked_nickname")
+  ]);
+
+  const {data,error}=saveResult;
   if(error){notify("Не удалось загрузить облако: "+error.message);return}
   if(data&&data.save_data){
     const remote=data.save_data;
@@ -443,17 +451,19 @@ async function syncUser(user){
     save.squad=remapSquadCardIndexes(save.squad,merged.primaryMap);
     notify("Переносим текущее сохранение в облако");
   }
-  const {data:accountRankedRating,error:accountRankedRatingError}=await supabaseClient.rpc("get_my_ranked_rating");
-  if(accountRankedRatingError){
-    notify("Не удалось загрузить личный рейтинг: "+accountRankedRatingError.message);
+
+  if(ratingResult.error){
+    notify("Не удалось загрузить личный рейтинг: "+ratingResult.error.message);
     save.rankedRating=1000;
   }else{
-    save.rankedRating=Math.max(0,Math.round(Number(accountRankedRating)||0));
+    save.rankedRating=Math.max(0,Math.round(Number(ratingResult.data)||0));
   }
-  const {data:nicknameData,error:nicknameError}=await supabaseClient.rpc("get_my_ranked_nickname");
-  if(nicknameError){notify("Не удалось загрузить ник: "+nicknameError.message);rankedNickname="Игрок"}
-  else rankedNickname=String(nicknameData||"Игрок").slice(0,20);
+  if(nicknameResult.error){
+    notify("Не удалось загрузить ник: "+nicknameResult.error.message);
+    rankedNickname="Игрок";
+  }else rankedNickname=String(nicknameResult.data||"Игрок").slice(0,20);
   updateAccountButton();
+
   if(!save.testUpgradeBonusGranted){
     save.coins=(Number(save.coins)||0)+3000;
     save.testUpgradeBonusGranted=true;
