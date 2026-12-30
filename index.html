@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-43"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-44"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -334,7 +334,8 @@ function playersForRarity(rarity){
   const ids=SPECIAL_RARITY_IDS[rarity];
   return ids.map(id=>DB.find(player=>player.id===id)).filter(Boolean);
  }
- return DB.filter(player=>player.rarity===rarity);
+ const specialIds=new Set([...SPECIAL_RARITY_IDS.Icon,...SPECIAL_RARITY_IDS.Ultimate]);
+ return DB.filter(player=>player.rarity===rarity&&!specialIds.has(player.id));
 }
 const $=id=>document.getElementById(id);
 const appShell=document.querySelector(".shell");
@@ -892,11 +893,13 @@ function renderDB(){
   const token=++dbRenderToken;
   const q=$("search").value.trim().toLowerCase();
   const pos=$("positionFilter").value;
+  const specialIds=new Set([...SPECIAL_RARITY_IDS.Icon,...SPECIAL_RARITY_IDS.Ultimate]);
+  const regularPlayers=DB.filter(p=>!specialIds.has(p.id));
   const specialPlayers=[
     ...playersForRarity("Icon").map(p=>({...p,rarity:"Icon",databaseSpecial:true})),
     ...playersForRarity("Ultimate").map(p=>({...p,rarity:"Ultimate",databaseSpecial:true}))
   ];
-  const databasePlayers=[...DB,...specialPlayers];
+  const databasePlayers=[...regularPlayers,...specialPlayers];
   const arr=databasePlayers.filter(p=>(dbFilter==="All"||p.rarity===dbFilter)&&(pos==="All"||p.pos===pos)&&[p.name,p.club,p.nation,p.pos].some(v=>String(v||"").toLowerCase().includes(q)));
   const target=$("dbCards");
   target.innerHTML="";
