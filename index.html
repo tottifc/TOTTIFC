@@ -1,68 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Football Cards</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101812"><title>FOOTBALL CARDS</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#10131c;color:white;font-family:Arial;padding:20px}
-h1{text-align:center;color:#65f0a0}
-.balance{background:#202737;padding:15px;border-radius:14px;text-align:center}
-button{width:100%;padding:16px;margin-top:12px;border:0;border-radius:12px;background:#65e99b;color:#10131c;font-weight:bold;font-size:16px}
-.card{margin:20px auto;background:linear-gradient(145deg,#d9a83b,#76521b);color:white;border-radius:18px;width:190px;padding:20px;text-align:center;border:3px solid #ffe49a}
-.rating{font-size:38px;font-weight:bold}
-.player{font-size:22px;font-weight:bold;margin:12px}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<h1>⚽ FOOTBALL CARDS</h1>
-<div class="balance">💰 Монеты: <span id="coins">1000</span></div>
-
-<h2>Главное меню</h2>
-<button onclick="openPack()">🎁 Открыть пак</button>
-<button onclick="showTeam()">👥 Мой состав</button>
-<button onclick="showCollection()">🃏 Коллекция</button>
-
-<div id="result" class="hidden">
-<div class="card">
-<div class="rating" id="rating">90</div>
-<div class="player" id="player">MESSI</div>
-<div id="position">RW</div>
-</div>
-<button onclick="closeResult()">Продолжить</button>
-</div>
-
+:root{--bg:#0b100d;--panel:#151e18;--panel2:#1d2a20;--line:#304334;--lime:#c8f169;--muted:#9aa99b;--white:#f4f8f2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#29442b 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}.app{max-width:1120px;margin:auto;padding:20px 22px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:8px 0 24px}.brand{font-weight:1000;letter-spacing:1.6px;font-size:23px}.brand span{color:var(--lime)}.tag{color:var(--muted);font-size:12px;letter-spacing:1.4px}.wallet{background:#1b281d;border:1px solid var(--line);border-radius:14px;padding:10px 15px;color:var(--lime);font-weight:800}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-bottom:20px}.hero-main{background:linear-gradient(120deg,#223d28,#16231a 65%);border:1px solid #3c5a3e;border-radius:22px;padding:28px;position:relative;overflow:hidden;min-height:205px}.hero-main:after{content:"FC";position:absolute;right:12px;bottom:-46px;font-size:170px;font-weight:1000;color:#ffffff0b;letter-spacing:-15px}.eyebrow{color:var(--lime);font-size:11px;letter-spacing:2px;font-weight:900}.hero h1{font-size:clamp(28px,5vw,47px);line-height:1.03;margin:12px 0 10px;max-width:500px}.hero p{color:#c0cec1;margin:0;max-width:430px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px;display:flex;flex-direction:column;justify-content:center}.stat b{font-size:28px;color:var(--lime)}.stat small{color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.nav button{background:#172119;color:#aab8ab;padding:11px 17px;border-radius:11px;border:1px solid var(--line);font-weight:800}.nav button.active{background:var(--lime);color:#15200f;border-color:var(--lime)}
+.section{display:none}.section.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:12px 0 16px}.section-head h2{margin:0;font-size:23px}.muted{color:var(--muted)}.pack-area{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pack-box{background:linear-gradient(145deg,#283d2b,#141d17);border:1px solid #3c5940;border-radius:20px;padding:24px;text-align:center}.pack-art{width:min(190px,65%);aspect-ratio:3/4;margin:0 auto 18px;border-radius:15px;background:linear-gradient(155deg,#d4f47b,#6b9b3c 48%,#263d2a 49%,#101812);border:3px solid #d5f78b;box-shadow:0 12px 40px #9dd64a25;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14200f;transform:rotate(-3deg)}.pack-art strong{font-size:38px;font-weight:1000}.pack-art span{font-size:10px;font-weight:900;letter-spacing:2px}.primary{background:var(--lime);color:#14200f;padding:14px 20px;border-radius:12px;font-weight:950;width:100%;max-width:300px}.primary:disabled{opacity:.45;cursor:not-allowed}.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.player-card{min-height:190px;padding:14px;border-radius:15px;border:1px solid #52634d;background:linear-gradient(145deg,#293b2b,#172019);position:relative;overflow:hidden}.player-card:after{content:"";position:absolute;width:110px;height:110px;border:1px solid #ffffff12;border-radius:50%;right:-30px;bottom:-35px}.ovr{font-size:30px;font-weight:1000;line-height:1}.pos{font-size:11px;color:#c5d3c4;font-weight:900}.player-name{font-weight:900;margin-top:24px;font-size:15px}.club{font-size:11px;color:#b1c0b1;margin-top:3px}.rarity{display:inline-block;margin-top:10px;font-size:9px;letter-spacing:1px;font-weight:1000;padding:4px 7px;border-radius:5px;background:#ffffff19}.Legendary{border-color:#d5b65d;background:linear-gradient(145deg,#5a4921,#1b2017)}.Elite{border-color:#9c80d6;background:linear-gradient(145deg,#3b2d5a,#171d21)}.Rare{border-color:#6e9ed4;background:linear-gradient(145deg,#24476a,#17201d)}.Common{border-color:#657566}.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.team-layout{display:grid;grid-template-columns:1fr 300px;gap:18px}.pitch{border:1px solid #4d754b;border-radius:18px;padding:20px;background:repeating-linear-gradient(0deg,#174322 0,#174322 49px,#1b4c27 50px,#1b4c27 100px);min-height:500px;display:flex;flex-direction:column;justify-content:space-around;position:relative}.pitch:before{content:"";position:absolute;inset:10px;border:1px solid #ffffff35;border-radius:12px;pointer-events:none}.lineup{display:flex;justify-content:space-around;gap:8px;position:relative;z-index:1}.slot{width:88px;min-height:78px;border:1px dashed #d9f3d577;background:#102719b8;border-radius:10px;padding:7px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.slot b{font-size:18px;color:var(--lime)}.slot span{font-size:10px}.slot select{max-width:100%;font-size:10px;background:#203d29;color:white;border:0;margin-top:5px}.side{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.side h3{margin-top:0}.side button{margin:5px 0}.notice{font-size:12px;color:var(--muted);margin-top:14px}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#e5f7c5;color:#182314;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 30px #0008;display:none;z-index:5}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero-main{min-height:180px}.pack-area,.team-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.app{padding:14px}.pitch{min-height:430px;padding:12px}.slot{width:74px}.brand{font-size:19px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div><div class="brand">FOOTBALL <span>CARDS</span></div><div class="tag">BUILD YOUR LEGACY</div></div><div class="wallet">FC <span id="coins">1000</span></div></header>
+<div class="hero"><div class="hero-main"><div class="eyebrow">ULTIMATE COLLECTION</div><h1>Собери команду мечты.</h1><p>Открывай паки, находи звёзд мирового футбола и собирай свой состав.</p></div><div class="stats"><div class="stat"><b id="total">0</b><small>Карточек</small></div><div class="stat"><b id="best">—</b><small>Лучший OVR</small></div><div class="stat"><b id="packs">0</b><small>Открыто паков</small></div><div class="stat"><b>4</b><small>Уровня редкости</small></div></div></div>
+<nav class="nav"><button class="active" data-tab="packs">ПАКИ</button><button data-tab="collection">КОЛЛЕКЦИЯ</button><button data-tab="team">СОСТАВ 4-3-3</button></nav>
+<section id="packs" class="section active"><div class="section-head"><h2>Премиум-пак</h2><span class="muted">3 карточки? Нет — 1 игрок за пак</span></div><div class="pack-area"><div class="pack-box"><div class="pack-art"><strong>FC</strong><span>PLAYER PACK</span></div><h3>PLAYER PACK</h3><p class="muted">Один случайный футболист. Удача решает всё.</p><button class="primary" id="openPack">ОТКРЫТЬ ЗА 100 FC</button></div><div><h3>Шансы редкости</h3><div class="player-card Common"><b>55%</b><div class="player-name">COMMON</div><div class="club">Обычная карточка</div></div><div class="player-card Rare"><b>30%</b><div class="player-name">RARE</div><div class="club">Редкая карточка</div></div><div class="player-card Elite"><b>12%</b><div class="player-name">ELITE</div><div class="club">Элитная карточка</div></div><div class="player-card Legendary"><b>3%</b><div class="player-name">LEGENDARY</div><div class="club">Легендарная карточка</div></div></div></div><div class="section-head"><h2>Последняя карточка</h2></div><div id="last" class="empty">Открой первый пак, чтобы получить футболиста.</div></section>
+<section id="collection" class="section"><div class="section-head"><h2>Моя коллекция</h2><span class="muted" id="collectionCount">0 карточек</span></div><div id="cards" class="card-grid"></div></section>
+<section id="team" class="section"><div class="section-head"><h2>Мой состав</h2><span class="muted">Формация 4-3-3</span></div><div class="team-layout"><div class="pitch" id="pitch"></div><aside class="side"><h3>Управление составом</h3><p class="muted">Выбери футболиста для каждой позиции. Если подходящих игроков нет, можно поставить любого.</p><button class="primary" id="autoTeam">АВТОСОСТАВ</button><button class="primary" style="background:#344a38;color:white" id="clearTeam">СБРОСИТЬ</button><div class="notice" id="teamRating">Рейтинг состава: —</div></aside></div></section>
+<div class="toast" id="toast"></div></main>
 <script>
-let coins=1000;
-let players=["MESSI","RONALDO","MBAPPE","HAALAND","BELLINGHAM"];
-
-function openPack(){
-if(coins<100){alert("Недостаточно монет!");return;}
-coins-=100;
-document.getElementById("coins").textContent=coins;
-let p=players[Math.floor(Math.random()*players.length)];
-let r=80+Math.floor(Math.random()*20);
-document.getElementById("player").textContent=p;
-document.getElementById("rating").textContent=r;
-document.getElementById("position").textContent="SPECIAL PLAYER";
-document.getElementById("result").classList.remove("hidden");
-}
-
-function closeResult(){
-document.getElementById("result").classList.add("hidden");
-}
-
-function showTeam(){
-alert("Твой состав 4-3-3 появится здесь!");
-}
-
-function showCollection(){
-alert("Твоя коллекция появится здесь!");
-}
-</script>
-</body>
-</html>
-
+const players=[
+["Lionel Messi","RW",93,"Argentina","Inter Miami","Legendary"],["Cristiano Ronaldo","ST",91,"Portugal","Al Nassr","Legendary"],["Kylian Mbappe","ST",92,"France","Real Madrid","Legendary"],["Erling Haaland","ST",91,"Norway","Man City","Legendary"],["Jude Bellingham","CAM",90,"England","Real Madrid","Elite"],["Vinicius Junior","LW",90,"Brazil","Real Madrid","Elite"],["Kevin De Bruyne","CM",90,"Belgium","Man City","Elite"],["Mohamed Salah","RW",89,"Egypt","Liverpool","Elite"],["Harry Kane","ST",90,"England","Bayern","Elite"],["Rodri","CDM",89,"Spain","Man City","Elite"],["Luka Modric","CM",87,"Croatia","Real Madrid","Rare"],["Virgil van Dijk","CB",89,"Netherlands","Liverpool","Elite"],["Bukayo Saka","RW",87,"England","Arsenal","Rare"],["Phil Foden","CAM",88,"England","Man City","Elite"],["Robert Lewandowski","ST",88,"Poland","Barcelona","Elite"],["Antoine Griezmann","CF",88,"France","Atletico Madrid","Elite"],["Son Heung-min","LW",87,"South Korea","Tottenham","Rare"],["Federico Valverde","CM",88,"Uruguay","Real Madrid","Elite"],["Declan Rice","CDM",87,"England","Arsenal","Rare"],["Alisson","GK",89,"Brazil","Liverpool","Elite"],["Thibaut Courtois","GK",89,"Belgium","Real Madrid","Elite"],["Ederson","GK",88,"Brazil","Man City","Elite"],["William Saliba","CB",87,"France","Arsenal","Rare"],["Ruben Dias","CB",88,"Portugal","Man City","Elite"],["Achraf Hakimi","RB",87,"Morocco","PSG","Rare"],["Theo Hernandez","LB",87,"France","Milan","Rare"],["Lamine Yamal","RW",86,"Spain","Barcelona","Rare"],["Pedri","CM",87,"Spain","Barcelona","Rare"],["Florian Wirtz","CAM",88,"Germany","Leverkusen","Elite"],["Cole Palmer","CAM",86,"England","Chelsea","Rare"],["Darwin Nunez","ST",82,"Uruguay","Liverpool","Common"],["Kai Havertz","ST",84,"Germany","Arsenal","Common"],["Mason Mount","CAM",80,"England","Man United","Common"],["Joao Felix","CF",82,"Portugal","Chelsea","Common"],["Rasmus Hojlund","ST",81,"Denmark","Man United","Common"],["Jack Grealish","LW",84,"England","Man City","Common"],["Mikel Merino","CM",83,"Spain","Arsenal","Common"],["Gabriel Jesus","ST",84,"Brazil","Arsenal","Common"],["Andre Onana","GK",83,"Cameroon","Man United","Common"],["Marquinhos","CB",87,"Brazil","PSG","Rare"],["Bruno Fernandes","CAM",87,"Portugal","Man United","Rare"],["Lautaro Martinez","ST",89,"Argentina","Inter","Elite"],["Rafael Leao","LW",86,"Portugal","Milan","Rare"],["Neymar Jr","LW",88,"Brazil","Al Hilal","Elite"],["Gianluigi Donnarumma","GK",89,"Italy","PSG","Elite"]
+];
+const $=id=>document.getElementById(id);let state=JSON.parse(localStorage.getItem("fc_save")||'{"coins":1000,"packs":0,"cards":[],"team":[]}');
+function save(){localStorage.setItem("fc_save",JSON.stringify(state));render()}
+function weighted(){let r=Math.random()*100;return r<3?"Legendary":r<15?"Elite":r<45?"Rare":"Common"}
+function notify(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)}
+function cardHTML(p){return `<article class="player-card ${p[5]}"><div class="ovr">${p[2]}</div><div class="pos">${p[1]}</div><div class="player-name">${p[0]}</div><div class="club">${p[4]} · ${p[3]}</div><span class="rarity">${p[5].toUpperCase()}</span></article>`}
+function render(){ $("coins").textContent=state.coins;$("total").textContent=state.cards.length;$("packs").textContent=state.packs;$("best").textContent=state.cards.length?Math.max(...state.cards.map(x=>x[2])):"—";$("collectionCount").textContent=state.cards.length+" карточек";$("cards").innerHTML=state.cards.length?state.cards.slice().reverse().map(cardHTML).join(""):'<div class="empty">Коллекция пуста. Открой пак!</div>';renderTeam()}
+function openPack(){if(state.coins<100){notify("Недостаточно FC");return}state.coins-=100;state.packs++;let rarity=weighted(),pool=players.filter(p=>p[5]===rarity);let p=pool[Math.floor(Math.random()*pool.length)];state.cards.push(p);$("last").innerHTML=cardHTML(p);save();notify("Новая карточка: "+p[0])}
+const positions=[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]];
+function renderTeam(){let html="";positions.forEach(line=>{html+='<div class="lineup">'+line.map(pos=>{let chosen=state.team.find(x=>x.pos===pos&&x.slot===line.indexOf(pos));let opts=state.cards.map((p,i)=>`<option value="${i}" ${chosen&&chosen.i===i?"selected":""}>${p[0]} (${p[2]})</option>`).join("");return `<div class="slot"><b>${chosen?state.cards[chosen.i]?.[2]||"—":"—"}</b><span>${pos}</span><select data-pos="${pos}" data-slot="${line.indexOf(pos)}"><option value="">Пусто</option>${opts}</select></div>`}).join("")+'</div>'});$("pitch").innerHTML=html;document.querySelectorAll(".slot select").forEach(s=>s.onchange=()=>{let pos=s.dataset.pos,slot=+s.dataset.slot;state.team=state.team.filter(x=>!(x.pos===pos&&x.slot===slot));if(s.value!=="")state.team.push({pos,slot,i:+s.value});save()});let picked=state.team.map(x=>state.cards[x.i]).filter(Boolean);$("teamRating").textContent="Рейтинг состава: "+(picked.length?Math.round(picked.reduce((a,p)=>a+p[2],0)/picked.length):"—")+" · "+picked.length+"/11"}
+$("openPack").onclick=openPack;
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+$("autoTeam").onclick=()=>{let slots=positions.flatMap((line,li)=>line.map((pos,si)=>({pos,slot:si})));let used=new Set();state.team=[];slots.forEach(s=>{let candidates=state.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&x.p[1]===s.pos).sort((a,b)=>b.p[2]-a.p[2]);let pick=candidates[0]||state.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)).sort((a,b)=>b.p[2]-a.p[2])[0];if(pick){used.add(pick.i);state.team.push({...s,i:pick.i})}});save();notify("Состав собран")};
+$("clearTeam").onclick=()=>{state.team=[];save();notify("Состав сброшен")};
+render();
+</script></body></html>
