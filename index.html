@@ -200,7 +200,7 @@ function clubBadge(club){
 if(club==="Icon")return '<span class="fc-clublogo icon-crest">★</span>';
 const src=CLUB_BADGE_URLS[club];
 const initials=club.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
-return src?'<img class="fc-clublogo" src="'+src+'" alt="'+club+'" loading="eager" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}else{this.dataset.fallback=\'1\';this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Nassr_FC_Logo.svg\'}">':'<span class="fc-clublogo club-fallback">'+initials+'</span>';
+return src?'<img class="fc-clublogo" src="'+src+'" alt="'+club+'" loading="eager" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}else if(this.alt===\'Al Nassr\'){this.dataset.fallback=\'1\';this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Nassr_FC_Logo.svg\'}else{this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}">':'<span class="fc-clublogo club-fallback">'+initials+'</span>';
 }
 function makeCard(p){
 let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.ovr+1,a.def??p.ovr-2,a.phy??p.ovr-1];
