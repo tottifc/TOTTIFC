@@ -55,7 +55,7 @@ const PLAYER_PHOTOS={
 };
 function makeCard(p){
 let stats=p.pos==="GK"?[p.ovr-4,p.ovr-2,p.ovr-1,p.ovr-3,p.ovr-2,p.ovr+1]:[p.ovr-3,p.ovr-2,p.ovr-1,p.ovr+1,p.ovr-2,p.ovr-1];
-let initials=p.name.split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=PLAYER_PHOTOS[p.name]||"";
 let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="lazy">':'<span class="initials">'+initials+'</span>';
 return '<article class="fc-card '+p.rarity.toLowerCase()+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-flag">'+p.flag+'</div></div><div style="font-size:9px;font-weight:1000;writing-mode:vertical-rl;letter-spacing:2px">TOTTIFC</div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club">'+p.club+'</div><div class="fc-rarity">'+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
