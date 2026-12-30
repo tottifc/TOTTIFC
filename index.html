@@ -1115,13 +1115,43 @@ function rankedReward(result,points){const ranges={"Бронза":{win:[20,30],d
 function renderRankedRating(){const points=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));if($("matchRankPoints"))$("matchRankPoints").textContent=points;if($("matchDivision"))$("matchDivision").textContent=rankedDivision(points)}
 renderRankedRating();
 function matchLog(t){activeMatch.log.push(activeMatch.minute+"′ · "+t);if(activeMatch.log.length>12)activeMatch.log.shift()}
-function finishMatch(){const m=activeMatch;if(!m||m.done)return;m.done=true;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";let ratingChange=0;const oldRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));if(!m.training){ratingChange=rankedReward(result,oldRating);save.rankedRating=Math.max(0,oldRating+ratingChange);persist();renderRankedRating()}$("matchLive").hidden=true;$("matchFinish").hidden=false;const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating+' · Дивизион: '+rankedDivision(save.rankedRating);$("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").textContent="В МЕНЮ МАТЧЕЙ";$("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()}}
+function finishMatch(){
+ const m=activeMatch;if(!m||m.done)return;
+ m.done=true;
+ const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";
+ let ratingChange=0;
+ const oldRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
+ if(!m.training){
+  ratingChange=rankedReward(result,oldRating);
+  save.rankedRating=Math.max(0,oldRating+ratingChange);
+  localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
+  if(currentUser){
+   localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
+   const snapshot=JSON.parse(JSON.stringify(save));
+   cloudWriteQueue=cloudWriteQueue.then(async()=>{
+    const {error}=await supabaseClient.from("player_saves").upsert({user_id:currentUser.id,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error)notify("Ошибка сохранения рейтинга: "+error.message);
+   }).catch(e=>notify("Ошибка синхронизации рейтинга: "+e.message));
+  }
+  renderRankedRating();
+ }
+ $("matchLobby").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=false;
+ const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating+' · Дивизион: '+rankedDivision(save.rankedRating);
+ $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
+}
 function startMatch(training=false){
  const user=matchLineup(training);if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для обычного матча выставь полный состав 11/11. Тренировка автоматически дополнит недостающие позиции.";notify("Не удалось собрать 11 игроков для матча");return}
  const userPower=matchPower(user);const ai=buildAiLineup(userPower);activeMatch={user,ai,userPower,aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
  $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;$("matchEvent").textContent="Соперник атакует. Выбери защитное действие.";renderMatch();
 }
-function endEpisode(message){const m=activeMatch;matchLog(message);$("matchEvent").textContent=message;if(m.episode>=8){finishMatch();return}m.episode++;m.minute=Math.min(90,m.minute+Math.floor(8+Math.random()*5));m.phase="defense";m.progress=0;m.danger=Math.random()<.25?2:1;$("matchEvent").textContent+=" Следующий эпизод: соперник начинает атаку.";renderMatch()}
+function endEpisode(message){
+ const m=activeMatch;if(!m||m.done)return;
+ matchLog(message);$("matchEvent").textContent=message;
+ if(m.episode>=8){finishMatch();return}
+ m.episode++;m.minute=Math.min(90,m.minute+Math.floor(8+Math.random()*5));m.phase="defense";m.progress=0;m.danger=Math.random()<.25?2:1;
+ $("matchEvent").textContent+=" Следующий эпизод: соперник начинает атаку.";renderMatch();
+}
 function resolveUserAction(action){
  const m=activeMatch;if(!m||m.done)return;const edge=Math.max(-8,Math.min(8,m.userPower-m.aiPower));
  if(m.phase==="defense"){
@@ -1141,7 +1171,7 @@ $("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("match
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-13";
+const TOTTIFC_BUILD="20261230-14";
 if("serviceWorker" in navigator){
   let autoReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
