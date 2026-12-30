@@ -741,9 +741,9 @@ function launchPenaltyShot(x,y,power){
  const keeper=root.querySelector("[data-penalty-keeper]");
  const message=root.querySelector("[data-penalty-message]");
  const targetDistance=Math.abs(targetX-w/2)/(w/2);
- const verticalReach=targetY>=44;
+ const verticalReach=targetY>=36;
  const effectiveReach=level.reach-powerFactor*.12;
- const highShotReach=targetY>=58?1:targetY>=44?.62:0;
+ const highShotReach=targetY>=58?1:targetY>=44?.82:targetY>=36?.68:0;
  const saved=keeperDirection===direction&&!heightPenalty&&targetDistance<=effectiveReach&&verticalReach&&Math.random()<highShotReach;
  const scored=!saved&&!heightPenalty;
  keeper.classList.add("dive-"+keeperDirection);
