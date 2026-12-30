@@ -251,7 +251,7 @@ async function findSportsDBPhoto(name){
    if(!response.ok){
     photoStats.apiErrors++;
     photoStats.lastError="HTTP "+response.status;
-    if(response.status===429)setSportsPhotoCooldown(120000);
+    if(response.status===429)setSportsPhotoCooldown(120000);else if(response.status>=500)setSportsPhotoCooldown(30000);
     updatePhotoStatus();
     return "";
    }
@@ -310,7 +310,7 @@ async function runSportsPhotoQueue(){
    img.remove();
   }
   updatePhotoStatus();
-  if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,2200));
+  if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,4500));
  }
  sportsPhotoBusy=false;
  updatePhotoStatus();
