@@ -675,7 +675,7 @@ function renderSquad(){
 $("autoTeam").onclick=()=>{let used=new Set(),usedNames=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&!usedNames.has(normalizePlayerName(x.p.name))&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.ovr)[0];if(c){used.add(c.i);usedNames.add(normalizePlayerName(c.p.name));arr.push({li,si,i:c.i})}}));save.squad=arr;persist();notify("Состав собран по родным позициям")};
 $("clearTeam").onclick=()=>{save.squad=[];persist();notify("Состав очищен")};
 
-const PENALTY_LEVELS={easy:{label:"Лёгкая",perGoal:20,max:100,keeperChance:.18},medium:{label:"Средняя",perGoal:40,max:200,keeperChance:.34},hard:{label:"Тяжёлая",perGoal:70,max:350,keeperChance:.52}};
+const PENALTY_LEVELS={easy:{label:"Лёгкая",perGoal:20,max:100,keeperChance:.14,reach:0.18,reaction:560},medium:{label:"Средняя",perGoal:40,max:200,keeperChance:.38,reach:0.27,reaction:430},hard:{label:"Тяжёлая",perGoal:70,max:350,keeperChance:.66,reach:0.36,reaction:310}};
 let activePenaltyDifficulty=null;
 function ensurePenaltyGame(){
  const today=new Date().toISOString().slice(0,10);
@@ -732,14 +732,21 @@ function launchPenaltyShot(x,y,power){
  const direction=targetX<w*.36?"left":targetX>w*.64?"right":"center";
  const heightPenalty=targetY<36;
  const powerFactor=(power-20)/80;
- const keeperChance=clampPenalty(level.keeperChance*(1.15-powerFactor*.55),.08,.7);
- const keeperDirection=Math.random()<keeperChance?direction:["left","center","right"].filter(v=>v!==direction)[Math.floor(Math.random()*2)];
- const saved=keeperDirection===direction&&!heightPenalty;
- const scored=!saved&&!heightPenalty;
+ const keeperChance=clampPenalty(level.keeperChance*(1.2-powerFactor*.42),.08,.78);
+ let keeperDirection;
+ if(Math.random()<keeperChance)keeperDirection=direction;
+ else if(direction==="left")keeperDirection=Math.random()<.72?"right":"center";
+ else if(direction==="right")keeperDirection=Math.random()<.72?"left":"center";
+ else keeperDirection=Math.random()<.5?"left":"right";
  const keeper=root.querySelector("[data-penalty-keeper]");
  const message=root.querySelector("[data-penalty-message]");
+ const targetDistance=Math.abs(targetX-w/2)/(w/2);
+ const verticalReach=targetY>=48;
+ const saved=keeperDirection===direction&&!heightPenalty&&targetDistance<=level.reach&&verticalReach;
+ const scored=!saved&&!heightPenalty;
  keeper.classList.add("dive-"+keeperDirection);
  ball.classList.remove("dragging");ball.classList.add("flying");
+ ball.style.transitionDuration=level.reaction+"ms";
  ball.style.left=targetX+"px";ball.style.top=targetY+"px";
  ball.style.transform="translate(-50%,-50%) scale("+(.72+power/250)+")";
  message.textContent=heightPenalty?"МЯЧ ВЫШЕ ПЕРЕКЛАДИНЫ!":saved?"ВРАТАРЬ ОТБИЛ УДАР!":"УДАР — ГОЛ!";
@@ -756,7 +763,7 @@ function launchPenaltyShot(x,y,power){
    notify("Пенальти завершены: +"+mode.reward+" FC");return;
   }
   persist();penaltyShotBusy=false;renderPenaltyGame();
- },850);
+ },level.reaction+180);
 }
 $("minigames")?.addEventListener("input",e=>{
  if(e.target.matches("[data-penalty-power]")){const label=$("penaltyGame")?.querySelector("[data-penalty-power-label]");if(label)label.textContent=e.target.value+"%"}
