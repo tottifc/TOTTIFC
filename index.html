@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-21"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-22"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -540,10 +540,12 @@ const NATION_FLAG_CODES={"Argentina":"ar","Portugal":"pt","France":"fr","Norway"
 function nationFlag(nation){const code=NATION_FLAG_CODES[nation];return code?'<img class="fc-flag-img" src="https://flagcdn.com/w40/'+code+'.png?v=2" alt="'+nation+'" title="'+nation+'" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.textContent="🌍";">':'<span class="fc-flag-missing">🌍</span>';}
 const CLUB_BADGE_URLS={"Real Madrid":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/real-madrid.png","Barcelona":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/fc-barcelona.png","Atletico Madrid":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/atletico-de-madrid.png","Real Betis":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/real-betis-balompie.png","Athletic Club":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/athletic-bilbao.png","Roma":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/as-roma.png","Inter":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/inter-milan.png","AC Milan":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/ac-milan.png","Juventus":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/juventus-fc.png","Como":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/como-1907.png","Manchester City":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/manchester-city.png","Liverpool":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/liverpool-fc.png","Arsenal":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/arsenal-fc.png","Chelsea":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/chelsea-fc.png","Tottenham":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/tottenham-hotspur.png","Manchester United":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/manchester-united.png","Newcastle":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/newcastle-united.png","Crystal Palace":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/crystal-palace.png","Aston Villa":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/aston-villa.png","Bayern Munich":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/bayern-munich.png","Leverkusen":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/bayer-04-leverkusen.png","Leipzig":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/rb-leipzig.png","PSG":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/france/paris-saint-germain.png","Galatasaray":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/turkiye/galatasaray.png","Inter Miami":"https://cdn.sportmonks.com/images/soccer/teams/3/239235.png","Al Nassr":"https://brandlogos.net/wp-content/uploads/2025/05/al_nassr_fc_2025-logo_brandlogos.net_5kv0c.png?v=20261230","Al Hilal":"https://media.api-sports.io/football/teams/2932.png?v=2","Santos":"https://upload.wikimedia.org/wikipedia/commons/3/35/Santos_logo.svg","Monterrey":"https://media.api-sports.io/football/teams/2283.png","Al Ahli":"https://media.api-sports.io/football/teams/2934.png","Al Ittihad":"https://media.api-sports.io/football/teams/2933.png"};
 function clubBadge(club){
-if(club==="Icon")return '<span class="fc-clublogo icon-crest">★</span>';
-const src=CLUB_BADGE_URLS[club];
-const initials=club.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
-return src?'<img class="fc-clublogo" src="'+src+'" alt="'+club+'" loading="eager" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}else if(this.alt===\'Al Nassr\'){this.dataset.fallback=\'1\';this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Nassr_FC_Logo.svg\'}else{this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}">':'<span class="fc-clublogo club-fallback">'+initials+'</span>';
+const name=String(club??"");
+if(name==="Icon")return '<span class="fc-clublogo icon-crest">★</span>';
+const src=CLUB_BADGE_URLS[name];
+const initials=escapeHtml(name.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase());
+const safeName=escapeHtml(name);
+return src?'<img class="fc-clublogo" src="'+src+'" alt="'+safeName+'" loading="eager" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}else if(this.alt===\'Al Nassr\'){this.dataset.fallback=\'1\';this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Nassr_FC_Logo.svg\'}else{this.outerHTML=\'<span class=&quot;fc-clublogo club-fallback&quot;>'+initials+'</span>\'}">':'<span class="fc-clublogo club-fallback">'+initials+'</span>';
 }
 function makeCard(p){
 let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.ovr+1,a.def??p.ovr-2,a.phy??p.ovr-1];
@@ -1157,9 +1159,22 @@ function finishMatch(){
 function rankedLineupPayload(team){
  return {gk:team.gk,def:team.def,mid:team.mid,att:team.att};
 }
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safeRankedPlayer(player){
+ if(!player||typeof player!=="object")return null;
+ const base=DB.find(item=>item.id&&item.id===player.id);
+ if(!base)return null;
+ const bounded=(value,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.max(1,Math.min(99,Math.round(n))):fallback};
+ const stats={};
+ for(const key of ["pac","sho","pas","dri","def","phy"])stats[key]=bounded(player.stats?.[key],base.stats?.[key]??base.ovr);
+ return {...base,ovr:bounded(player.ovr,base.ovr),stats,evolved:!!player.evolved};
+}
 function normalizedRankedLineup(value){
  const x=value&&typeof value==="object"?value:{};
- return {gk:x.gk||null,def:Array.isArray(x.def)?x.def:[],mid:Array.isArray(x.mid)?x.mid:[],att:Array.isArray(x.att)?x.att:[]};
+ const cleanList=list=>Array.isArray(list)?list.map(safeRankedPlayer).filter(Boolean):[];
+ return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att)};
 }
 function rankedDisplayName(){
  const meta=currentUser?.user_metadata||{};
@@ -1306,7 +1321,7 @@ function finishOnlineMatch(row){
  const myScore=isP1?row.score1:row.score2,oppScore=isP1?row.score2:row.score1;
  const result=row.winner===null?"НИЧЬЯ":row.winner===currentUser.id?"ПОБЕДА":"ПОРАЖЕНИЕ";
  $("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
- $("matchFinish").innerHTML='<div class="kicker">РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+(isP1?row.player2_name:row.player1_name)+'</p><p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").innerHTML='<div class="kicker">РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p><p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
  $("matchAgain").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
 }
 async function submitOnlineAction(action){
