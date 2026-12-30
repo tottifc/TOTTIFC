@@ -219,9 +219,41 @@ function makeCard(p){
 let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.ovr+1,a.def??p.ovr-2,a.phy??p.ovr-1];
 let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=PLAYER_PHOTOS[p.name]||"";
-let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="lazy">':'<span class="initials">'+initials+'</span>';
+let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="lazy" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" loading="lazy" hidden>';
 return '<article class="fc-card '+p.rarity.toLowerCase()+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
+
+// Автоматически подгружаем недостающие портреты из карточек Wikipedia.
+const wikiPhotoCache=new Map();
+async function resolveWikiPlayerPhoto(name){
+ if(wikiPhotoCache.has(name))return wikiPhotoCache.get(name);
+ const task=(async()=>{
+  try{
+   const title=name.normalize("NFC").replace(/ /g,"_");
+   const response=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title),{headers:{"Accept":"application/json"}});
+   if(!response.ok)return "";
+   const data=await response.json();
+   return data.thumbnail&&data.thumbnail.source?data.thumbnail.source.replace(/\\/g,""): "";
+  }catch(e){return ""}
+ })();
+ wikiPhotoCache.set(name,task);return task;
+}
+async function hydratePlayerPhotos(root=document){
+ const pending=[...root.querySelectorAll("img.wiki-player-photo:not([data-tried])")];
+ for(const img of pending){
+  img.dataset.tried="1";
+  const url=await resolveWikiPlayerPhoto(img.dataset.player||"");
+  if(!url||!img.isConnected)continue;
+  img.onload=()=>{img.hidden=false;img.parentElement.classList.add("has-photo")};
+  img.onerror=()=>{img.remove()};
+  img.src=url;
+ }
+}
+const playerPhotoObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+ if(node.nodeType===1){if(node.matches&&node.matches("img.wiki-player-photo"))hydratePlayerPhotos(node.parentElement);else if(node.querySelectorAll)hydratePlayerPhotos(node)}
+})));
+playerPhotoObserver.observe(document.body,{childList:true,subtree:true});
+setTimeout(()=>hydratePlayerPhotos(),500);
 function openPack(){if(save.coins<100){notify("Недостаточно монет");return}let p=drawPlayer();save.coins-=100;save.packs++;save.cards.push(p);persist();$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);notify("Получен "+p.name+" · "+p.ovr+" OVR")}
 $("openPack").onclick=openPack;
 $("dailyReward").onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
