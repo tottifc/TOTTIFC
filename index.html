@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-9"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-10"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -226,7 +226,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  </div>
  <div class="match-live" id="matchLive" hidden>
   <div class="match-progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon">♧</span><b>ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon">♜</span><b>ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
+  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon">♧</span><b>ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon">♜</span><b id="matchAiName">ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
   <div class="match-powerline"><span>Баланс</span><i><b id="matchPowerBar"></b></i><span>Контратака</span></div>
   <div class="match-scene"><div class="match-scene-label" id="matchSceneLabel">ВАША ЗАЩИТА · ПОСТРОЕНИЕ</div><div class="match-scene-pitch"><div class="match-pitch-box"></div><div class="match-pitch-circle"></div><div class="match-card-slot keeper" id="matchCard0"></div><div class="match-card-slot left" id="matchCard1"></div><div class="match-card-slot right" id="matchCard2"></div><div class="match-card-slot lower" id="matchCard3"></div><div class="match-danger" id="matchDanger">Опасность: средняя</div></div><div class="match-scene-footer"><span id="matchFormation">Построение 4-3-3</span><span>Опасность: <b id="matchDangerText">Средняя</b></span></div></div>
   <div class="match-event" id="matchEvent">Соперник начинает атаку. Выбери действие в защите.</div><div class="match-actions" id="matchActions"></div><div class="match-next"><span id="matchNext">Выберите действие</span><b id="matchTurnCount">8 эпизодов</b></div><div class="match-log" id="matchLog"></div><button type="button" class="match-exit" id="matchExit">ЗАВЕРШИТЬ МАТЧ</button>
@@ -1076,17 +1076,28 @@ function matchLineup(training=false){
  const gk=pick("GK",3,0);
  return {all:[...att,...mid,...def,gk].filter(Boolean),att,mid,def,gk};
 }
-function buildAiLineup(){
- const choose=pos=>{const a=DB.filter(x=>x.pos===pos).sort((x,y)=>(y.ovr||0)-(x.ovr||0));return a[Math.floor(Math.random()*Math.min(10,a.length))]||a[0]||DB[Math.floor(Math.random()*DB.length)]};
- return {gk:choose("GK"),def:[choose("LB"),choose("CB"),choose("CB"),choose("RB")],mid:[choose("CM"),choose("CDM"),choose("CAM")],att:[choose("LW"),choose("ST"),choose("RW")]};
+const matchBotNames=["IronFalcon","BlueStorm","ShadowFC","RapidWolf","NeonUnited","KingTactics","FrostByte","RedComet","TurboEagle","NightRider","Vortex11","GoldenBoot","SilentPress","NovaAthletic","PixelStriker","ThunderXI","WildOrbit","PrimeKeeper","AeroClub","StormRangers"];
+function buildAiLineup(targetPower=75){
+ const used=new Set();
+ const choose=pos=>{
+  const pool=DB.filter(x=>x.pos===pos&&!used.has(x.id||x.name));
+  const ranked=pool.slice().sort((a,b)=>Math.abs((Number(a.ovr)||60)-targetPower)-Math.abs((Number(b.ovr)||60)-targetPower));
+  const near=ranked.filter(x=>(Number(x.ovr)||60)>=targetPower-5&&(Number(x.ovr)||60)<=targetPower+4);
+  const options=(near.length?near:ranked).slice(0,Math.min(12,ranked.length));
+  const p=options[Math.floor(Math.random()*options.length)]||ranked[0]||DB.find(x=>x.pos===pos);
+  if(p)used.add(p.id||p.name);return p;
+ };
+ const names=matchBotNames.slice().sort(()=>Math.random()-.5);
+ return {name:names[0],gk:choose("GK"),def:[choose("LB"),choose("CB"),choose("CB"),choose("RB")],mid:[choose("CM"),choose("CDM"),choose("CAM")],att:[choose("LW"),choose("ST"),choose("RW")]};
 }
 function matchPower(t){const a=[t.gk,...t.def,...t.mid,...t.att].filter(Boolean);return Math.round(a.reduce((n,p)=>n+(Number(p.ovr)||60),0)/Math.max(1,a.length))}
+function matchUserPower(){return matchPower(matchLineup(true))}
 function matchToken(p){return p?'<div class="match-player-token">'+makeCard(p)+'<small>'+p.name+'</small></div>':'<div class="match-player-token"><small>Игрок</small></div>'}
 function matchScenePlayers(){const m=activeMatch,u=m.user,a=m.ai;if(m.phase==="defense")return [u.gk,u.def[0],u.def[3]||u.def[2],u.mid[0]];return [a.gk,u.att[0],u.att[1]||u.att[2],u.mid[2]||u.mid[1]]}
 function renderMatch(){
  const m=activeMatch;if(!m)return;
  $("matchUserGoals").textContent=m.userGoals;$("matchAiGoals").textContent=m.aiGoals;$("matchMinute").textContent=m.minute+"′";$("matchEpisode").textContent="Эпизод "+m.episode+"/8";
- $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
+ $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchAiName").textContent=m.ai.name;$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
  $("matchSceneLabel").textContent=(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
  const danger=m.phase==="defense"?(m.danger>1?"Очень высокая":m.danger===1?"Высокая":"Средняя"):(m.progress>=2?"Очень высокая":"Средняя");
@@ -1101,18 +1112,18 @@ function matchLog(t){activeMatch.log.push(activeMatch.minute+"′ · "+t);if(act
 function finishMatch(){const m=activeMatch;if(!m)return;m.done=true;$("matchLive").hidden=true;$("matchFinish").hidden=false;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";$("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").onclick=startMatch}
 function startMatch(training=false){
  const user=matchLineup(training);if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для обычного матча выставь полный состав 11/11. Тренировка автоматически дополнит недостающие позиции.";notify("Не удалось собрать 11 игроков для матча");return}
- const ai=buildAiLineup();activeMatch={user,ai,userPower:matchPower(user),aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
+ const userPower=matchPower(user);const ai=buildAiLineup(userPower);activeMatch={user,ai,userPower,aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
  $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;$("matchEvent").textContent="Соперник атакует. Выбери защитное действие.";renderMatch();
 }
 function endEpisode(message){const m=activeMatch;matchLog(message);$("matchEvent").textContent=message;if(m.episode>=8){finishMatch();return}m.episode++;m.minute=Math.min(90,m.minute+Math.floor(8+Math.random()*5));m.phase="defense";m.progress=0;m.danger=Math.random()<.25?2:1;$("matchEvent").textContent+=" Следующий эпизод: соперник начинает атаку.";renderMatch()}
 function resolveUserAction(action){
- const m=activeMatch;if(!m||m.done)return;const edge=(m.userPower-m.aiPower)/500;
+ const m=activeMatch;if(!m||m.done)return;const edge=Math.max(-8,Math.min(8,m.userPower-m.aiPower));
  if(m.phase==="defense"){
-  const chances={press:.57+edge,intercept:.64+edge,cover:.73+edge};const success=Math.random()<Math.max(.2,Math.min(.88,chances[action]||.5));
+  const chances={press:.57+edge*.018,intercept:.64+edge*.018,cover:.73+edge*.018};const success=Math.random()<Math.max(.2,Math.min(.88,chances[action]||.5));
   if(success){const lines={press:"Прессинг сработал! Соперник потерял мяч.",intercept:"Перехват паса! Ты прочитал передачу соперника.",cover:"Вратарь и защитники закрыли ворота. Удар заблокирован."};matchLog(lines[action]);$("matchEvent").textContent=lines[action]+" Теперь можно начинать атаку.";m.phase="attack";m.progress=0;m.danger=0}
-  else{const lines={press:"Соперник вышел из-под прессинга.",intercept:"Передача прошла между защитниками.",cover:"Соперник нашёл момент для удара."};if(m.danger===2&&Math.random()<.3){m.aiGoals++;endEpisode(lines[action]+" ИИ забивает!");return}matchLog(lines[action]);$("matchEvent").textContent=lines[action]+" Нужно остановить следующую попытку.";m.danger=Math.min(2,m.danger+1)}
+  else{const lines={press:"Соперник вышел из-под прессинга.",intercept:"Передача прошла между защитниками.",cover:"Соперник нашёл момент для удара."};const aiGoalChance=Math.max(.08,Math.min(.72,.30-edge*.025+(m.danger===2?.12:0)));if(m.danger===2&&Math.random()<aiGoalChance){m.aiGoals++;endEpisode(lines[action]+" ИИ забивает!");return}matchLog(lines[action]);$("matchEvent").textContent=lines[action]+" Нужно остановить следующую попытку.";m.danger=Math.min(2,m.danger+1)}
  }else{
-  const chances={pass:.72+edge,dribble:.57+edge,shoot:.30+edge+(m.progress*.08)};const success=Math.random()<Math.max(.15,Math.min(.88,chances[action]||.5));
+  const chances={pass:.72+edge*.018,dribble:.57+edge*.018,shoot:.30+edge*.025+(m.progress*.08)};const success=Math.random()<Math.max(.15,Math.min(.88,chances[action]||.5));
   if(action==="shoot"){if(success){m.userGoals++;endEpisode("ГОЛ! Точная атака завершилась взятием ворот.");return}endEpisode("Удар не достиг цели. Вратарь ИИ спасает команду.");return}
   if(success){m.progress++;const msg=action==="pass"?"Точная передача! Команда продвинулась вперёд.":"Обводка удалась! Защитник остался позади.";matchLog(msg);$("matchEvent").textContent=msg+(m.progress>=2?" Теперь есть момент для удара.":" Можно продолжить атаку или пробить.")}
   else endEpisode(action==="pass"?"Передача перехвачена. ИИ начинает контратаку.":"Защитник остановил обводку. Мяч у ИИ.");
@@ -1124,7 +1135,7 @@ $("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("match
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-9";
+const TOTTIFC_BUILD="20261230-10";
 if("serviceWorker" in navigator){
   let autoReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
