@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-33"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-34"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -237,7 +237,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <div class="minigame-tabs"><button type="button" class="minigame-tab active" data-minigame-tab="penalty">⚽ Пенальти</button><button type="button" class="minigame-tab" data-minigame-tab="memory">🃏 Найди пару</button></div>
 <div class="penalty-panel" id="minigamePenaltyPanel" data-minigame-panel="penalty">
  <div class="penalty-heading"><div><div class="kicker">PENALTY SHOOTOUT</div><h2>Серия пенальти</h2><p>Выбери режим игры.</p></div><div class="penalty-ball">⚽</div></div>
- <div class="penalty-mode-tabs"><button type="button" class="penalty-mode-tab active" data-penalty-mode="classic">Обычная серия</button><button type="button" class="penalty-mode-tab" data-penalty-mode="duel">Дуэль с ботом</button></div>
+ <div class="penalty-mode-tabs"><button type="button" class="penalty-mode-tab active" data-penalty-mode="classic">Обычная серия</button><button type="button" class="penalty-mode-tab" data-penalty-mode="duel">Дуэль с ботом</button><button type="button" class="penalty-mode-tab" data-penalty-mode="tournament">Турнир</button></div>
  <div id="penaltyClassicMode"><div class="penalty-difficulties">
   <button type="button" class="penalty-difficulty" data-penalty-level="easy"><b>ЛЁГКАЯ</b><span>Награда: 20 FC</span></button>
   <button type="button" class="penalty-difficulty" data-penalty-level="medium"><b>СРЕДНЯЯ</b><span>Награда: 40 FC</span></button>
@@ -246,6 +246,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  <div id="penaltyGame" class="penalty-game"><div class="penalty-placeholder">Выбери сложность, чтобы начать серию.</div></div>
  <div class="penalty-footnote">5 ударов в серии. За завершение начисляется награда FC.</div></div>
  <div id="penaltyDuelMode" class="penalty-game" hidden><div class="penalty-placeholder">Сыграй серию из 5 пенальти: сначала пробиваешь ты, затем бьёт бот — попробуй отбить его удар.</div><button type="button" class="penalty-shoot-button" data-duel-start>НАЧАТЬ ДУЭЛЬ</button></div>
+ <div id="penaltyTournamentMode" class="penalty-game" hidden><div class="penalty-placeholder">Турнир на 8 команд: четвертьфинал, полуфинал и финал. Прогресс сохраняется на этом устройстве.</div><button type="button" class="penalty-shoot-button" data-tournament-start>НАЧАТЬ ТУРНИР</button></div>
 </div>
 <div class="memory-panel" id="minigameMemoryPanel" data-minigame-panel="memory" hidden>
  <div class="memory-heading"><div><div class="kicker">FOOTCARD</div><h2>Найди пару</h2><p>Открой две карточки и найди одинаковых футболистов.</p></div><span class="memory-brand">▱ FootCard</span></div>
@@ -946,6 +947,45 @@ function mergePenaltyGameStates(a,b){
 }
 let penaltyDuel={active:false,round:1,playerGoals:0,botGoals:0,phase:"kick",busy:false,finished:false};
 let duelKeeperChoice={x:"center",y:"middle"};
+
+let penaltyTournament=null;
+const tournamentTeams=["Твоя команда","Реал Мадрид","Барселона","Манчестер Сити","Ливерпуль","Бавария","ПСЖ","Арсенал"];
+function savePenaltyTournament(){try{if(penaltyTournament)localStorage.setItem("tottifc_penalty_tournament",JSON.stringify(penaltyTournament));}catch(e){}}
+function startPenaltyTournament(){
+ const shuffled=tournamentTeams.slice(1).sort(()=>Math.random()-.5),teams=["Твоя команда",...shuffled],w=[];
+ for(let i=2;i<8;i+=2)w.push(Math.random()<.5?teams[i]:teams[i+1]);
+ penaltyTournament={teams,stage:0,opponent:teams[1],round:1,phase:"kick",playerGoals:0,botGoals:0,done:false,champion:null,otherQfWinners:w,otherSemiWinner:w[1+(Math.floor(Math.random()*2))]};
+ savePenaltyTournament();renderPenaltyTournament();
+}
+function renderTournamentButtons(attr,selected){return ["left","center","right"].map((x,i)=>'<button type="button" '+attr+'="'+x+'" class="'+(selected===x?"active":"")+'">'+["ВЛЕВО","ПО ЦЕНТРУ","ВПРАВО"][i]+'</button>').join("")}
+function renderPenaltyTournament(){
+ const root=$("penaltyTournamentMode");if(!root)return;const t=penaltyTournament;if(!t){root.innerHTML='<div class="penalty-placeholder">Турнир на 8 команд: четвертьфинал, полуфинал и финал.</div><button class="penalty-shoot-button" type="button" data-tournament-start>НАЧАТЬ ТУРНИР</button>';return}
+ const stages=["ЧЕТВЕРТЬФИНАЛ","ПОЛУФИНАЛ","ФИНАЛ"];
+ if(t.done){root.innerHTML='<div class="penalty-result"><h3>'+(t.champion==="Твоя команда"?"ТЫ ВЫИГРАЛ ТУРНИР!":"Турнир завершён")+'</h3><div class="duel-score">'+t.champion+'</div><p>'+(t.champion==="Твоя команда"?"Твоя команда стала чемпионом!":"Твоя команда выбыла.")+'</p><button class="penalty-restart" type="button" data-tournament-start>НОВЫЙ ТУРНИР</button></div>';return}
+ const progress='<div class="penalty-progress"><span>'+stages[t.stage]+'</span><span>Раунд '+t.round+'</span></div>',score='<div class="duel-score"><span>Ты '+t.playerGoals+'</span> : <span>'+t.botGoals+' '+t.opponent+'</span></div>';
+ if(t.phase==="kick")root.innerHTML=progress+'<div class="duel-subtitle">Твоя команда пробивает. Выбери направление.</div>'+score+'<div class="duel-choices">'+renderTournamentButtons("data-tournament-kick",t.kickChoice)+'</div><button class="penalty-shoot-button" type="button" data-tournament-shoot '+(!t.kickChoice?"disabled":"")+'>ПРОБИТЬ</button>';
+ else root.innerHTML=progress+'<div class="duel-subtitle">'+t.opponent+' бьёт. Выбери направление прыжка вратаря.</div>'+score+'<div class="duel-choices">'+renderTournamentButtons("data-tournament-save",t.saveChoice)+'</div><button class="penalty-shoot-button" type="button" data-tournament-block '+(!t.saveChoice?"disabled":"")+'>ОТБИТЬ УДАР</button>';
+}
+function tournamentResolveRound(){
+ const t=penaltyTournament;if(t.playerGoals===t.botGoals){t.round++;t.phase="kick";t.kickChoice=null;t.saveChoice=null;savePenaltyTournament();renderPenaltyTournament();return}
+ if(t.playerGoals<t.botGoals){t.done=true;t.champion=t.opponent;savePenaltyTournament();renderPenaltyTournament();return}
+ if(t.stage===2){t.done=true;t.champion="Твоя команда";savePenaltyTournament();renderPenaltyTournament();return}
+ t.stage++;t.round=1;t.phase="kick";t.playerGoals=0;t.botGoals=0;t.kickChoice=null;t.saveChoice=null;
+ t.opponent=t.stage===1?t.otherQfWinners[0]:t.otherSemiWinner;
+ savePenaltyTournament();renderPenaltyTournament();
+}
+function tournamentShoot(){
+ const t=penaltyTournament;if(!t||t.phase!=="kick"||!t.kickChoice)return;
+ const keeper=["left","center","right"][Math.floor(Math.random()*3)];if(t.kickChoice!==keeper)t.playerGoals++;
+ t.phase="save";t.kickChoice=null;t.saveChoice=null;savePenaltyTournament();renderPenaltyTournament();
+}
+function tournamentBlock(){
+ const t=penaltyTournament;if(!t||t.phase!=="save"||!t.saveChoice)return;
+ const shot=["left","center","right"][Math.floor(Math.random()*3)];if(t.saveChoice!==shot)t.botGoals++;
+ t.phase="kick";t.saveChoice=null;
+ if(t.round>=5){tournamentResolveRound();return}
+ t.round++;savePenaltyTournament();renderPenaltyTournament();
+}
 function renderPenaltyDuel(){
  const root=$("penaltyDuelMode");if(!root)return;const d=penaltyDuel;
  if(!d.active){root.innerHTML='<div class="penalty-placeholder">5 раундов: сначала пробиваешь ты, затем бьёт бот — попробуй отбить его удар.</div><button type="button" class="penalty-shoot-button" data-duel-start>НАЧАТЬ ДУЭЛЬ</button>';return}
@@ -1049,10 +1089,15 @@ $("minigames")?.addEventListener("input",e=>{
  if(e.target.matches("[data-penalty-power]")){const label=$("penaltyGame")?.querySelector("[data-penalty-power-label]");if(label)label.textContent=e.target.value+"%"}
 });
 $("minigames")?.addEventListener("click",e=>{
- const duelMode=e.target.closest("[data-penalty-mode]");if(duelMode){const duel=duelMode.dataset.penaltyMode==="duel";document.querySelectorAll("[data-penalty-mode]").forEach(b=>b.classList.toggle("active",b===duelMode));$("penaltyClassicMode").hidden=duel;$("penaltyDuelMode").hidden=!duel;if(duel)renderPenaltyDuel();return}
+ const duelMode=e.target.closest("[data-penalty-mode]");if(duelMode){const mode=duelMode.dataset.penaltyMode;document.querySelectorAll("[data-penalty-mode]").forEach(b=>b.classList.toggle("active",b===duelMode));$("penaltyClassicMode").hidden=mode!=="classic";$("penaltyDuelMode").hidden=mode!=="duel";$("penaltyTournamentMode").hidden=mode!=="tournament";if(mode==="duel")renderPenaltyDuel();if(mode==="tournament")renderPenaltyTournament();return}
  const tab=e.target.closest("[data-minigame-tab]");
  if(tab){const selected=tab.dataset.minigameTab;document.querySelectorAll("[data-minigame-tab]").forEach(b=>b.classList.toggle("active",b===tab));document.querySelectorAll("[data-minigame-panel]").forEach(p=>{p.hidden=p.dataset.minigamePanel!==selected;});return}
  if(e.target.closest("[data-duel-start]")){startPenaltyDuel();return}
+ if(e.target.closest("[data-tournament-start]")){startPenaltyTournament();return}
+ const tk=e.target.closest("[data-tournament-kick]");if(tk){penaltyTournament.kickChoice=tk.dataset.tournamentKick;renderPenaltyTournament();return}
+ const ts=e.target.closest("[data-tournament-save]");if(ts){penaltyTournament.saveChoice=ts.dataset.tournamentSave;renderPenaltyTournament();return}
+ if(e.target.closest("[data-tournament-shoot]")){tournamentShoot();return}
+ if(e.target.closest("[data-tournament-block]")){tournamentBlock();return}
  const dx=e.target.closest("[data-duel-keeper-x]");if(dx){duelKeeperChoice.x=dx.dataset.duelKeeperX;renderPenaltyDuel();return}
  const dy=e.target.closest("[data-duel-keeper-y]");if(dy){duelKeeperChoice.y=dy.dataset.duelKeeperY;renderPenaltyDuel();return}
  if(e.target.closest("[data-duel-kick]")){duelPlayerKick();return}
