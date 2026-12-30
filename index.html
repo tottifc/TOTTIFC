@@ -1194,6 +1194,16 @@ async function pollRankedQueue(){
   await loadRankedMatch(data.match_id);return;
  }
  if(data?.status==="waiting"){
+  const team=matchLineup(false);
+  const retry=await supabaseClient.rpc("join_ranked_queue",{
+   p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
+   p_team_power:matchPower(team),p_display_name:rankedDisplayName(),p_lineup:rankedLineupPayload(team)
+  });
+  if(retry.error){notify("Ошибка подбора соперника: "+retry.error.message);rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;return}
+  if(retry.data?.status==="matched"||retry.data?.status==="active"){
+   rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
+   await loadRankedMatch(retry.data.match_id);return;
+  }
   rankedQueueTimer=setTimeout(pollRankedQueue,2500);return;
  }
  rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
