@@ -254,7 +254,7 @@ async function findSportsDBPhoto(name){
  if(VERIFIED_PLAYER_PHOTOS[name])return VERIFIED_PLAYER_PHOTOS[name];
  if(savedSportsPhotos[name])return savedSportsPhotos[name];
  const missAt=Number(savedSportsMisses[name]||0);
- if(missAt&&Date.now()-missAt<30*24*60*60*1000)return "";
+ if(missAt&&Date.now()-missAt<24*60*60*1000)return "";
  if(missAt){delete savedSportsMisses[name];saveSportsPhotoMisses(savedSportsMisses)}
  if(sportsPhotoCache.has(name))return sportsPhotoCache.get(name);
  const task=(async()=>{
@@ -326,7 +326,7 @@ async function runSportsPhotoQueue(){
   if(!img||!img.isConnected)continue;
   const name=img.dataset.player||"";
   const missAt=Number(savedSportsMisses[name]||0);
-  const cached=!!savedSportsPhotos[name]||sportsPhotoCache.has(name)||(missAt&&Date.now()-missAt<30*24*60*60*1000);
+  const cached=!!savedSportsPhotos[name]||sportsPhotoCache.has(name)||(missAt&&Date.now()-missAt<24*60*60*1000);
   if(!cached){
    const cooldown=getSportsPhotoCooldown()-Date.now();
    if(cooldown>0)await new Promise(resolve=>setTimeout(resolve,cooldown));
