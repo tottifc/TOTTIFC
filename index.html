@@ -247,7 +247,7 @@ async function findSportsDBPhoto(name){
    const wanted=normalizePlayerName(name);
    const exact=players.find(p=>normalizePlayerName(p.strPlayer)===wanted);
    const player=exact||(players.length===1&&normalizePlayerName(players[0].strPlayer).includes(wanted)?players[0]:null);
-   const photo=player?(player.strCutout||player.strThumb||player.strRender||player.strFanart||""):"";
+   const photo=player?(player.strThumb||player.strCutout||player.strRender||player.strFanart||""):"";
    if(photo){
     savedSportsPhotos[name]=photo;
     saveSportsPhotoCache(savedSportsPhotos);
