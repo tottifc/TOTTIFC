@@ -1221,7 +1221,8 @@ function stopRankedMatchChannel(){
 }
 async function loadRankedMatch(matchId){
  const {data,error}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
- if(error||!data){notify("Не удалось загрузить онлайн-матч: "+(error?.message||"матч не найден"));$("matchLobby").hidden=false;return}
+ if(error||!data){$("matchStart").disabled=false;notify("Не удалось загрузить онлайн-матч: "+(error?.message||"матч не найден"));$("matchLobby").hidden=false;return}
+ $("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
  applyRankedMatchRow(data);
  stopRankedMatchChannel();
  rankedMatchChannel=supabaseClient.channel("ranked-match-"+matchId)
@@ -1306,7 +1307,7 @@ function resolveUserAction(action){
  renderMatch();
 }
 document.addEventListener("click",e=>{const training=e.target.closest("#matchTraining");if(training){e.preventDefault();startMatch(true);}});$("matchStart").onclick=()=>startRankedOnline();$("matchQueueCancel").onclick=cancelRankedQueue;$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
-$("matchExit").onclick=()=>{if(activeMatch?.online)stopRankedMatchChannel();activeMatch=null;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
+$("matchExit").onclick=()=>{if(activeMatch?.online)stopRankedMatchChannel();activeMatch=null;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
