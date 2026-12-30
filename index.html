@@ -317,7 +317,9 @@ async function runSportsPhotoQueue(){
   const img=sportsPhotoQueue.shift();
   if(!img||!img.isConnected)continue;
   const name=img.dataset.player||"";
-  photoStats.requested++;
+  const missAt=Number(savedSportsMisses[name]||0);
+  const cached=!!savedSportsPhotos[name]||sportsPhotoCache.has(name)||(missAt&&Date.now()-missAt<30*24*60*60*1000);
+  if(!cached)photoStats.requested++;
   const photo=await findSportsDBPhoto(name);
   if(photo&&img.isConnected){
    photoStats.found++;
@@ -331,7 +333,7 @@ async function runSportsPhotoQueue(){
    img.remove();
   }
   updatePhotoStatus();
-  if(sportsPhotoQueue.length)await new Promise(resolve=>setTimeout(resolve,2500));
+  if(sportsPhotoQueue.length&&!cached)await new Promise(resolve=>setTimeout(resolve,2500));
  }
  sportsPhotoBusy=false;
  updatePhotoStatus();
