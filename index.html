@@ -234,7 +234,7 @@ async function syncUser(user){
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
       penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame)
     };
-    notify("Сохранение синхронизировано без повторов игроков");
+    notify("Сохранение синхронизировано");
   }else{
     const localCards=Array.isArray(save.cards)?save.cards:[];
     const merged=mergeUniquePlayerCards(localCards,[]);
