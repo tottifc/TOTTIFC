@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-4"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-5"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -122,6 +122,62 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .memory-card.flipped,.memory-card.matched{background:#171f1d;border-color:#b9ef55}.memory-card.matched{opacity:.58;filter:saturate(.6)}
 .memory-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#aebbb2;font-size:11px}.memory-footer button{border:1px solid #56605a;border-radius:8px;padding:10px 14px;background:#242428;color:#f3eee6;font-weight:850}
 @media(max-width:520px){.team-modal{padding:10px}.team-modal .pitch{padding:12px 2px;gap:9px}.team-modal .player-slot{max-width:none}.team-modal .player-slot select{font-size:7px}.team-powerline{font-size:11px}.team-powerline b{font-size:16px}.memory-panel{padding:11px}.memory-board{gap:5px}.memory-card{padding:3px}.memory-footer{font-size:10px}.memory-footer button{padding:9px}.memory-heading h2{font-size:19px}}
+
+/* Squad player cards: compact portrait-first layout */
+.team-modal .player-slot{min-height:0;padding:2px 1px;gap:3px}
+.team-modal .squad-card{height:auto;overflow:visible}
+.team-modal .squad-card .fc-card{
+ width:clamp(76px,21vw,98px);height:clamp(124px,34vw,136px);max-width:98px;
+ padding:5px 4px 4px;display:grid;grid-template-rows:24px minmax(0,1fr) 20px 17px;
+ gap:0;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2) 58%,#101821 59%,#101821);
+}
+.team-modal .squad-card .fc-top{height:24px;min-height:24px;align-items:flex-start}
+.team-modal .squad-card .fc-ovr{font-size:17px;line-height:17px}
+.team-modal .squad-card .fc-pos{font-size:7px;line-height:9px}
+.team-modal .squad-card .fc-country{gap:0}
+.team-modal .squad-card .fc-flag{width:20px;height:14px;margin:0}
+.team-modal .squad-card .fc-flag-img{width:18px;height:12px}
+.team-modal .squad-card .fc-watermark{font-size:5px;letter-spacing:1px}
+.team-modal .squad-card .fc-card-crest{display:none!important}
+.team-modal .squad-card .fc-player{
+ height:auto;min-height:0;width:100%;overflow:hidden;align-self:stretch;
+ background:radial-gradient(ellipse at 50% 25%,#ffffff24,transparent 72%);
+}
+.team-modal .squad-card .fc-player:before{display:none}
+.team-modal .squad-card .fc-player:after{display:none}
+.team-modal .squad-card .fc-player .player-photo{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(0 2px 3px #0009);z-index:2;
+}
+.team-modal .squad-card .fc-player.has-photo:before{display:none}
+.team-modal .squad-card .fc-player .initials{font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.team-modal .squad-card .fc-name{
+ height:20px;align-self:center;width:100%;font-size:clamp(7px,2vw,9px);line-height:18px;
+ padding:0 1px 1px;letter-spacing:0;border-bottom:1px solid #ffffff44;
+}
+.team-modal .squad-card .fc-club{
+ display:block;height:17px;min-height:17px;margin:0;align-self:center;width:100%;
+ font-size:7px;line-height:16px;overflow:hidden;color:#f4f4e9;
+}
+.team-modal .squad-card .fc-clubline{height:17px;gap:3px;justify-content:center;overflow:hidden}
+.team-modal .squad-card .fc-clubline .fc-clublogo{
+ display:inline-block;width:14px;height:14px;max-width:14px;max-height:14px;
+ flex:0 0 14px;object-fit:contain;
+}
+.team-modal .squad-card .fc-clubname{font-size:7px;line-height:12px;max-width:calc(100% - 17px)}
+.team-modal .squad-card .fc-rarity,.team-modal .squad-card .fc-stats{display:none!important}
+.team-modal .player-slot select{max-width:98px;font-size:7px;padding:3px 1px}
+.team-modal .squad-empty{height:clamp(124px,34vw,136px);width:clamp(76px,21vw,98px)}
+@media(max-width:520px){
+ .team-modal .squad-card .fc-card{width:clamp(76px,21vw,90px);height:124px;grid-template-rows:22px minmax(0,1fr) 19px 16px}
+ .team-modal .squad-card .fc-top{height:22px;min-height:22px}
+ .team-modal .squad-card .fc-name{height:19px;line-height:17px;font-size:7px}
+ .team-modal .squad-card .fc-club{height:16px;min-height:16px;line-height:15px}
+ .team-modal .squad-card .fc-clubline{height:16px}
+ .team-modal .squad-card .fc-clubline .fc-clublogo{width:13px;height:13px;flex-basis:13px}
+ .team-modal .squad-card .fc-clubname{font-size:6.5px}
+ .team-modal .squad-empty{height:124px;width:clamp(76px,21vw,90px)}
+}
 </style></head><body><div class="shell">
 <header class="topbar"><div class="logo">FOOTBALL <i>CARDS</i></div><div class="topright"><div class="coins">🪙 <span id="coins">1000</span> FC</div><button class="profile" id="accountButton" type="button" style="border:0;color:white">Войти</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-label">ГЛАВНОЕ МЕНЮ</div>
@@ -961,7 +1017,7 @@ $("memoryRestart")?.addEventListener("click",startMemoryGame);
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-4";
+const TOTTIFC_BUILD="20261230-5";
 if("serviceWorker" in navigator){
   let autoReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
