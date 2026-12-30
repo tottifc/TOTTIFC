@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-15"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-16"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -217,11 +217,11 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  <div class="welcome"><div><div class="kicker">TOTTIFC MATCH</div><h1>Выбор матча</h1><p>Тактические футбольные эпизоды против ИИ</p></div></div>
  <div class="match-lobby" id="matchLobby">
   <div class="match-rank"><div><span class="match-rank-icon">♜</span><div><b>Текущий дивизион</b><strong id="matchDivision">Бронза</strong></div></div><div class="match-rating"><b id="matchRankPoints">1000</b><small>рейтинг</small></div></div>
-  <div class="match-reward">♙ Матч с наградой · тренировочный режим без рейтинга</div>
-  <div class="match-mode-title">Режимы игры <small>1 × ИИ</small></div>
-  <button class="match-mode selected" id="matchStart" type="button"><span class="match-mode-icon">⚽</span><span><b>Матч против ИИ</b><small>Рейтинговый матч</small></span><span class="match-mode-arrow">›</span></button>
+  <div class="match-reward">Рейтинговые матчи — против игроков онлайн. Тренировка — против ботов без рейтинга.</div>
+  <div class="match-mode-title">Режимы игры <small>ОНЛАЙН И ТРЕНИРОВКА</small></div>
+  <button class="match-mode selected" id="matchStart" type="button"><span class="match-mode-icon">⚽</span><span><b>Рейтинговый онлайн</b><small>Матч против реального игрока</small></span><span class="match-mode-arrow">›</span></button>
   <button class="match-mode" id="matchTraining" type="button"><span class="match-mode-icon">◎</span><span><b>Тренировка</b><small>Матч против ИИ без рейтинга</small></span><span class="match-mode-arrow">›</span></button>
-  <div class="match-mode disabled"><span class="match-mode-icon">♧</span><span><b>С другом</b><small>Соревнуйся с другим игроком</small></span><span class="match-mode-arrow">›</span></div>
+  <button class="match-mode" id="matchQueueCancel" type="button" hidden><span class="match-mode-icon">×</span><span><b>Отменить поиск</b><small>Вернуться к выбору режима</small></span></button>
   <div class="match-history">◷ История и рейтинг <span>›</span></div><small class="match-lobby-note" id="matchLobbyStatus">Для матча нужен полный состав 11/11. Сила команды влияет на игровые шансы.</small>
  </div>
  <div class="match-live" id="matchLive" hidden>
@@ -302,6 +302,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_BAFTGiARTRJXrdnPdlZSLA_wXDhbr75";
 const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
+let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
 save.rankedRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
 let clubFilter="All",dbFilter="All";
@@ -1096,17 +1097,22 @@ function matchPower(t){const a=[t.gk,...t.def,...t.mid,...t.att].filter(Boolean)
 function matchUserPower(){return matchPower(matchLineup(true))}
 function matchToken(p){return p?'<div class="match-player-token">'+makeCard(p)+'<small>'+p.name+'</small></div>':'<div class="match-player-token"><small>Игрок</small></div>'}
 function matchScenePlayers(){const m=activeMatch,u=m.user,a=m.ai;if(m.phase==="defense")return [u.gk,u.def[0],u.def[3]||u.def[2],u.mid[0]];return [a.gk,u.att[0],u.att[1]||u.att[2],u.mid[2]||u.mid[1]]}
+
 function renderMatch(){
  const m=activeMatch;if(!m)return;
+ const myTurn=!m.online||m.currentTurn===m.playerId;
+ const attacking=m.online?m.attacker===m.playerId:false;
  $("matchUserGoals").textContent=m.userGoals;$("matchAiGoals").textContent=m.aiGoals;$("matchMinute").textContent=m.minute+"′";$("matchEpisode").textContent="Эпизод "+m.episode+"/8";
  $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchAiName").textContent=m.ai.name;$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
- $("matchSceneLabel").textContent=(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
+ const phaseLabel=m.online?(m.phase==="attack"?(attacking?"ВАША АТАКА":"АТАКА СОПЕРНИКА"):(attacking?"ЗАЩИТА СОПЕРНИКА":"ВАША ЗАЩИТА")):(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
+ $("matchSceneLabel").textContent=phaseLabel;
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
  const danger=m.phase==="defense"?(m.danger>1?"Очень высокая":m.danger===1?"Высокая":"Средняя"):(m.progress>=2?"Очень высокая":"Средняя");
  $("matchDangerText").textContent=danger;$("matchDanger").textContent="Опасность: "+danger.toLowerCase();$("matchFormation").textContent="Построение 4-3-3";
- const actions=m.phase==="defense"?[["press","Прессинг","Давление на игрока с мячом"],["intercept","Перехват паса","Закрыть линию передачи"],["cover","Прикрыть ворота","Не дать пробить"]]:[["pass","Пас","Найти свободного партнёра"],["dribble","Обводка","Пройти защитника"],["shoot","Удар","Завершить атаку"]];
- $("matchActions").innerHTML=actions.map(([id,n,d])=>'<button type="button" class="match-action" data-match-action="'+id+'">'+n+'<span>'+d+'</span></button>').join("");
- $("matchNext").textContent=m.phase==="defense"?"Выберите действие в защите":"Выберите действие в атаке";$("matchTurnCount").textContent=(9-m.episode)+" эпизодов";
+ const actions=m.phase==="defense"?[["press","Прессинг","Давление на игрока с мячом"],["intercept","Перехват","Закрыть линию передачи"],["cover","Прикрыть ворота","Не дать пробить"]]:[["pass","Пас","Найти свободного партнёра"],["dribble","Обводка","Пройти защитника"],["shoot","Удар","Завершить атаку"]];
+ $("matchActions").innerHTML=actions.map(([id,n,d])=>'<button type="button" class="match-action" data-match-action="'+id+'" '+(m.online&&!myTurn?'disabled':'')+'>'+n+'<span>'+d+'</span></button>').join("");
+ $("matchNext").textContent=m.online?(myTurn?(m.phase==="attack"?"Ваш ход: развивайте атаку или пробейте.":"Ваш ход: выберите защитное действие."):"Ход соперника. Ожидаем его действие..."):(m.phase==="defense"?"Выберите действие в защите":"Выберите действие в атаке");
+ $("matchTurnCount").textContent=m.online?(myTurn?"Ваш ход":"Ход соперника"):(9-m.episode)+" эпизодов";
  document.querySelectorAll(".match-progress i").forEach((el,i)=>{el.className=i<m.episode-1?"done":i===m.episode-1?"current":""});
  $("matchLog").innerHTML=m.log.slice(-3).reverse().map(x=>"<div>"+x+"</div>").join("");
 }
@@ -1140,9 +1146,132 @@ function finishMatch(){
  $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
  $("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
 }
+
+function rankedLineupPayload(team){
+ return {gk:team.gk,def:team.def,mid:team.mid,att:team.att};
+}
+function normalizedRankedLineup(value){
+ const x=value&&typeof value==="object"?value:{};
+ return {gk:x.gk||null,def:Array.isArray(x.def)?x.def:[],mid:Array.isArray(x.mid)?x.mid:[],att:Array.isArray(x.att)?x.att:[]};
+}
+function rankedDisplayName(){
+ const meta=currentUser?.user_metadata||{};
+ const raw=meta.display_name||meta.full_name||currentUser?.email?.split("@")[0]||"Игрок";
+ return String(raw).replace(/[<>]/g,"").slice(0,24)||"Игрок";
+}
+async function startRankedOnline(){
+ if(!currentUser){notify("Для рейтингового онлайна войди в аккаунт.");openAuth();return}
+ const user=matchLineup(false);
+ if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для рейтингового матча нужен полный состав 11/11.";notify("Сначала собери полный состав 11/11.");return}
+ rankedQueueActive=true;
+ $("matchStart").disabled=true;
+ $("matchLobbyStatus").textContent="Ищем соперника с близким рейтингом...";
+ $("matchQueueCancel").hidden=false;
+ const {data,error}=await supabaseClient.rpc("join_ranked_queue",{
+  p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
+  p_team_power:matchPower(user),
+  p_display_name:rankedDisplayName(),
+  p_lineup:rankedLineupPayload(user)
+ });
+ if(error){
+  rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
+  $("matchLobbyStatus").textContent="Не удалось начать поиск соперника.";
+  notify("Ошибка онлайн-поиска: "+error.message);return;
+ }
+ if(data?.status==="matched"||data?.status==="active"){
+  rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
+  await loadRankedMatch(data.match_id);return;
+ }
+ $("matchLobbyStatus").textContent="Поиск соперника... Не закрывай игру.";
+ pollRankedQueue();
+}
+async function pollRankedQueue(){
+ if(!rankedQueueActive)return;
+ const {data,error}=await supabaseClient.rpc("check_ranked_queue");
+ if(error){notify("Ошибка поиска: "+error.message);rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;return}
+ if(data?.status==="active"){
+  rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
+  await loadRankedMatch(data.match_id);return;
+ }
+ if(data?.status==="waiting"){
+  rankedQueueTimer=setTimeout(pollRankedQueue,2500);return;
+ }
+ rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
+ $("matchLobbyStatus").textContent="Поиск завершён. Нажми «Рейтинговый онлайн» ещё раз.";
+}
+async function cancelRankedQueue(){
+ rankedQueueActive=false;clearTimeout(rankedQueueTimer);
+ const {error}=await supabaseClient.rpc("cancel_ranked_queue");
+ $("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
+ $("matchLobbyStatus").textContent="Поиск соперника отменён.";
+ if(error)notify("Не удалось отменить поиск: "+error.message);
+}
+function stopRankedMatchChannel(){
+ if(rankedMatchChannel){supabaseClient.removeChannel(rankedMatchChannel);rankedMatchChannel=null}
+}
+async function loadRankedMatch(matchId){
+ const {data,error}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
+ if(error||!data){notify("Не удалось загрузить онлайн-матч: "+(error?.message||"матч не найден"));$("matchLobby").hidden=false;return}
+ applyRankedMatchRow(data);
+ stopRankedMatchChannel();
+ rankedMatchChannel=supabaseClient.channel("ranked-match-"+matchId)
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"ranked_matches",filter:"id=eq."+matchId},payload=>applyRankedMatchRow(payload.new))
+  .subscribe(status=>{if(status==="CHANNEL_ERROR")notify("Связь с матчем потеряна. Проверь интернет.")});
+}
+function applyRankedMatchRow(row){
+ if(!row||!currentUser)return;
+ const isP1=row.player1===currentUser.id;
+ const ownLineup=normalizedRankedLineup(isP1?row.player1_lineup:row.player2_lineup);
+ const opponentLineup=normalizedRankedLineup(isP1?row.player2_lineup:row.player1_lineup);
+ const ownPower=Number(isP1?row.player1_power:row.player2_power)||60;
+ const opponentPower=Number(isP1?row.player2_power:row.player1_power)||60;
+ activeMatch={
+  online:true,id:row.id,playerId:currentUser.id,player1:row.player1,player2:row.player2,
+  user:ownLineup,ai:{...opponentLineup,name:isP1?row.player2_name:row.player1_name},
+  userPower:ownPower,aiPower:opponentPower,
+  userGoals:isP1?row.score1:row.score2,aiGoals:isP1?row.score2:row.score1,
+  episode:Math.min(8,Number(row.episode)||1),minute:Math.min(90,Math.max(1,(Number(row.episode)||1)*11)),
+  phase:row.phase,progress:Number(row.progress)||0,danger:Number(row.danger)||0,
+  attacker:row.attacker,currentTurn:row.current_turn,training:false,
+  done:row.status==="finished",log:activeMatch?.id===row.id?(activeMatch.log||[]):["Онлайн-матч начался. Ходы выполняются по очереди."]
+ };
+ $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;
+ if(row.status==="finished"){finishOnlineMatch(row);return}
+ renderMatch();
+}
+function finishOnlineMatch(row){
+ if(onlineFinishHandledMatchId===row.id)return;
+ onlineFinishHandledMatchId=row.id;
+ stopRankedMatchChannel();
+ const isP1=row.player1===currentUser.id;
+ const myAfter=Number(isP1?row.player1_rating_after:row.player2_rating_after);
+ const myDelta=Number(isP1?row.player1_rating_delta:row.player2_rating_delta)||0;
+ const oldRating=Number(save.rankedRating)||1000;
+ if(Number.isFinite(myAfter)&&myAfter>=0)save.rankedRating=myAfter;
+ localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
+ persist();
+ const myScore=isP1?row.score1:row.score2,oppScore=isP1?row.score2:row.score1;
+ const result=row.winner===null?"НИЧЬЯ":row.winner===currentUser.id?"ПОБЕДА":"ПОРАЖЕНИЕ";
+ $("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
+ $("matchFinish").innerHTML='<div class="kicker">РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+(isP1?row.player2_name:row.player1_name)+'</p><p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchAgain").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
+}
+async function submitOnlineAction(action){
+ const m=activeMatch;if(!m?.online||onlineActionPending||m.currentTurn!==currentUser.id)return;
+ onlineActionPending=true;
+ document.querySelectorAll("#matchActions button").forEach(b=>b.disabled=true);
+ const {data,error}=await supabaseClient.rpc("submit_ranked_action",{p_match_id:m.id,p_action:action});
+ if(error){onlineActionPending=false;notify(error.message==="Сейчас ход соперника"?"Сейчас ход соперника.":"Ошибка хода: "+error.message);renderMatch();return}
+ if(data?.message)m.log=[...(m.log||[]),data.message].slice(-8);
+ const {data:row,error:readError}=await supabaseClient.from("ranked_matches").select("*").eq("id",m.id).single();
+ onlineActionPending=false;
+ if(readError||!row){notify("Не удалось обновить состояние матча.");return}
+ applyRankedMatchRow(row);
+}
 function startMatch(training=false){
- const user=matchLineup(training);if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для обычного матча выставь полный состав 11/11. Тренировка автоматически дополнит недостающие позиции.";notify("Не удалось собрать 11 игроков для матча");return}
- const userPower=matchPower(user);const ai=buildAiLineup(userPower);activeMatch={user,ai,userPower,aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
+ if(!training){startRankedOnline();return}
+ const user=matchLineup(true);if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Не удалось автоматически собрать состав для тренировки.";notify("Не удалось собрать 11 игроков для тренировки");return}
+ const userPower=matchPower(user);const ai=buildAiLineup(userPower);activeMatch={user,ai,userPower,aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:true,online:false,log:["Тренировка началась. Результат не влияет на рейтинг."],done:false};
  $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;$("matchEvent").textContent="Соперник атакует. Выбери защитное действие.";renderMatch();
 }
 function endEpisode(message){
@@ -1153,7 +1282,7 @@ function endEpisode(message){
  $("matchEvent").textContent+=" Следующий эпизод: соперник начинает атаку.";renderMatch();
 }
 function resolveUserAction(action){
- const m=activeMatch;if(!m||m.done)return;const edge=Math.max(-8,Math.min(8,m.userPower-m.aiPower));
+ const m=activeMatch;if(!m||m.done)return;if(m.online){submitOnlineAction(action);return}const edge=Math.max(-8,Math.min(8,m.userPower-m.aiPower));
  if(m.phase==="defense"){
   const chances={press:.57+edge*.018,intercept:.64+edge*.018,cover:.73+edge*.018};const success=Math.random()<Math.max(.2,Math.min(.88,chances[action]||.5));
   if(success){const lines={press:"Прессинг сработал! Соперник потерял мяч.",intercept:"Перехват паса! Ты прочитал передачу соперника.",cover:"Вратарь и защитники закрыли ворота. Удар заблокирован."};matchLog(lines[action]);$("matchEvent").textContent=lines[action]+" Теперь можно начинать атаку.";m.phase="attack";m.progress=0;m.danger=0}
@@ -1166,8 +1295,8 @@ function resolveUserAction(action){
  }
  renderMatch();
 }
-document.addEventListener("click",e=>{const training=e.target.closest("#matchTraining");if(training){e.preventDefault();startMatch(true);}});$("matchStart").onclick=()=>startMatch(false);$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
-$("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
+document.addEventListener("click",e=>{const training=e.target.closest("#matchTraining");if(training){e.preventDefault();startMatch(true);}});$("matchStart").onclick=()=>startRankedOnline();$("matchQueueCancel").onclick=cancelRankedQueue;$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
+$("matchExit").onclick=()=>{if(activeMatch?.online)stopRankedMatchChannel();activeMatch=null;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
