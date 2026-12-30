@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-7"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-8"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -220,7 +220,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
   <div class="match-reward">♙ Матч с наградой · тренировочный режим без рейтинга</div>
   <div class="match-mode-title">Режимы игры <small>1 × ИИ</small></div>
   <button class="match-mode selected" id="matchStart" type="button"><span class="match-mode-icon">⚽</span><span><b>Матч против ИИ</b><small>Рейтинговый матч</small></span><span class="match-mode-arrow">›</span></button>
-  <div class="match-mode disabled"><span class="match-mode-icon">◎</span><span><b>Тренировка</b><small>Без риска для рейтинга</small></span><span class="match-mode-arrow">›</span></div>
+  <button class="match-mode" id="matchTraining" type="button"><span class="match-mode-icon">◎</span><span><b>Тренировка</b><small>Матч против ИИ без рейтинга</small></span><span class="match-mode-arrow">›</span></button>
   <div class="match-mode disabled"><span class="match-mode-icon">♧</span><span><b>С другом</b><small>Соревнуйся с другим игроком</small></span><span class="match-mode-arrow">›</span></div>
   <div class="match-history">◷ История и рейтинг <span>›</span></div><small class="match-lobby-note" id="matchLobbyStatus">Для матча нужен полный состав 11/11. Сила команды влияет на игровые шансы.</small>
  </div>
@@ -1074,7 +1074,7 @@ function renderMatch(){
  const m=activeMatch;if(!m)return;
  $("matchUserGoals").textContent=m.userGoals;$("matchAiGoals").textContent=m.aiGoals;$("matchMinute").textContent=m.minute+"′";$("matchEpisode").textContent="Эпизод "+m.episode+"/8";
  $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
- $("matchSceneLabel").textContent=m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ";
+ $("matchSceneLabel").textContent=(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
  const danger=m.phase==="defense"?(m.danger>1?"Очень высокая":m.danger===1?"Высокая":"Средняя"):(m.progress>=2?"Очень высокая":"Средняя");
  $("matchDangerText").textContent=danger;$("matchDanger").textContent="Опасность: "+danger.toLowerCase();$("matchFormation").textContent="Построение 4-3-3";
@@ -1085,10 +1085,10 @@ function renderMatch(){
  $("matchLog").innerHTML=m.log.slice(-3).reverse().map(x=>"<div>"+x+"</div>").join("");
 }
 function matchLog(t){activeMatch.log.push(activeMatch.minute+"′ · "+t);if(activeMatch.log.length>12)activeMatch.log.shift()}
-function finishMatch(){const m=activeMatch;if(!m)return;m.done=true;$("matchLive").hidden=true;$("matchFinish").hidden=false;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";$("matchFinish").innerHTML='<div class="kicker">МАТЧ ЗАВЕРШЁН</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").onclick=startMatch}
-function startMatch(){
+function finishMatch(){const m=activeMatch;if(!m)return;m.done=true;$("matchLive").hidden=true;$("matchFinish").hidden=false;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";$("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").onclick=startMatch}
+function startMatch(training=false){
  const user=matchLineup();if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Сначала выставь все 11 игроков, включая вратаря, в разделе «Состав».";notify("Для матча нужен полный состав 11/11");return}
- const ai=buildAiLineup();activeMatch={user,ai,userPower:matchPower(user),aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,log:["Матч начался. Соперник готовит атаку."],done:false};
+ const ai=buildAiLineup();activeMatch={user,ai,userPower:matchPower(user),aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
  $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;$("matchEvent").textContent="Соперник атакует. Выбери защитное действие.";renderMatch();
 }
 function endEpisode(message){const m=activeMatch;matchLog(message);$("matchEvent").textContent=message;if(m.episode>=8){finishMatch();return}m.episode++;m.minute=Math.min(90,m.minute+Math.floor(8+Math.random()*5));m.phase="defense";m.progress=0;m.danger=Math.random()<.25?2:1;$("matchEvent").textContent+=" Следующий эпизод: соперник начинает атаку.";renderMatch()}
@@ -1106,12 +1106,12 @@ function resolveUserAction(action){
  }
  renderMatch();
 }
-$("matchStart").onclick=startMatch;$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
+$("matchStart").onclick=()=>startMatch(false);$("matchTraining").onclick=()=>startMatch(true);$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
 $("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-7";
+const TOTTIFC_BUILD="20261230-8";
 if("serviceWorker" in navigator){
   let autoReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
