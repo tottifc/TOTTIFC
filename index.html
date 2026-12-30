@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-10"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-11"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -216,7 +216,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <section class="section" id="match">
  <div class="welcome"><div><div class="kicker">TOTTIFC MATCH</div><h1>Выбор матча</h1><p>Тактические футбольные эпизоды против ИИ</p></div></div>
  <div class="match-lobby" id="matchLobby">
-  <div class="match-rank"><div><span class="match-rank-icon">♜</span><div><b>Текущий дивизион</b><strong>Бронза</strong></div></div><div class="match-rating"><b>1000</b><small>рейтинг</small></div></div>
+  <div class="match-rank"><div><span class="match-rank-icon">♜</span><div><b>Текущий дивизион</b><strong id="matchDivision">Бронза</strong></div></div><div class="match-rating"><b id="matchRankPoints">1000</b><small>рейтинг</small></div></div>
   <div class="match-reward">♙ Матч с наградой · тренировочный режим без рейтинга</div>
   <div class="match-mode-title">Режимы игры <small>1 × ИИ</small></div>
   <button class="match-mode selected" id="matchStart" type="button"><span class="match-mode-icon">⚽</span><span><b>Матч против ИИ</b><small>Рейтинговый матч</small></span><span class="match-mode-arrow">›</span></button>
@@ -302,7 +302,8 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_BAFTGiARTRJXrdnPdlZSLA_wXDhbr75";
 const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
-let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null}');
+let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
+save.rankedRating=Math.max(0,Math.round(Number(save.rankedRating)||1000));
 let clubFilter="All",dbFilter="All";
 function persist(){
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
@@ -414,6 +415,7 @@ async function syncUser(user){
       testUpgradeBonusGranted:!!(remote.testUpgradeBonusGranted||local.testUpgradeBonusGranted),
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
+      rankedRating:Math.max(0,Math.round(Number(remote.rankedRating)||1000),Math.round(Number(local.rankedRating)||1000)),
       penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame)
     };
     notify("Сохранение синхронизировано");
@@ -1108,8 +1110,11 @@ function renderMatch(){
  document.querySelectorAll(".match-progress i").forEach((el,i)=>{el.className=i<m.episode-1?"done":i===m.episode-1?"current":""});
  $("matchLog").innerHTML=m.log.slice(-3).reverse().map(x=>"<div>"+x+"</div>").join("");
 }
+function rankedDivision(points){return points>=2200?"Элита":points>=1800?"Платина":points>=1500?"Золото":points>=1200?"Серебро":"Бронза"}
+function renderRankedRating(){const points=Math.max(0,Math.round(Number(save.rankedRating)||1000));if($("matchRankPoints"))$("matchRankPoints").textContent=points;if($("matchDivision"))$("matchDivision").textContent=rankedDivision(points)}
+renderRankedRating();
 function matchLog(t){activeMatch.log.push(activeMatch.minute+"′ · "+t);if(activeMatch.log.length>12)activeMatch.log.shift()}
-function finishMatch(){const m=activeMatch;if(!m)return;m.done=true;$("matchLive").hidden=true;$("matchFinish").hidden=false;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";$("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").onclick=startMatch}
+function finishMatch(){const m=activeMatch;if(!m||m.done)return;m.done=true;const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";let ratingChange=0;if(!m.training){ratingChange=result==="ПОБЕДА"?25:result==="НИЧЬЯ"?8:-15;save.rankedRating=Math.max(0,(Number(save.rankedRating)||1000)+ratingChange);persist();renderRankedRating()}$("matchLive").hidden=true;$("matchFinish").hidden=false;const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating;$("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><button class="match-primary" type="button" id="matchAgain">СЫГРАТЬ ЕЩЁ</button>';$("matchAgain").onclick=startMatch}
 function startMatch(training=false){
  const user=matchLineup(training);if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для обычного матча выставь полный состав 11/11. Тренировка автоматически дополнит недостающие позиции.";notify("Не удалось собрать 11 игроков для матча");return}
  const userPower=matchPower(user);const ai=buildAiLineup(userPower);activeMatch={user,ai,userPower,aiPower:matchPower(ai),userGoals:0,aiGoals:0,episode:1,minute:1,phase:"defense",progress:0,danger:1,training:!!training,log:[training?"Тренировка началась. Результат не влияет на рейтинг.":"Матч начался. Соперник готовит атаку."],done:false};
@@ -1135,7 +1140,7 @@ $("matchExit").onclick=()=>{activeMatch=null;$("matchLive").hidden=true;$("match
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-const TOTTIFC_BUILD="20261230-10";
+const TOTTIFC_BUILD="20261230-11";
 if("serviceWorker" in navigator){
   let autoReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
