@@ -90,26 +90,6 @@ function setAuthStatus(message){$("authStatus").textContent=message}
 function openAuth(){ $("authOverlay").classList.add("open"); setAuthStatus(currentUser?"Вы вошли в аккаунт.":"Войди или создай аккаунт."); }
 function closeAuth(){ if(!currentUser){setAuthStatus("Сначала войди или создай аккаунт.");return} $("authOverlay").classList.remove("open"); }
 function updateAccountButton(){ $("accountButton").textContent=currentUser?"Выйти":"Войти"; }
-function cardIdentity(card){
-  return [card&&card.name,card&&card.club,card&&card.ovr,card&&card.pos,card&&card.rarity].map(v=>String(v??"").trim().toLowerCase()).join("|");
-}
-function mergeCardCollections(primary,secondary){
-  const cards=[],seen=new Map(),primaryMap=[],secondaryMap=[];
-  const add=(list,indexMap)=>{
-    list.forEach((card,index)=>{
-      const key=cardIdentity(card);
-      let target=seen.get(key);
-      if(target===undefined){target=cards.length;seen.set(key,target);cards.push(card)}
-      indexMap[index]=target;
-    });
-  };
-  add(primary,primaryMap);
-  add(secondary,secondaryMap);
-  return {cards,primaryMap,secondaryMap};
-}
-function remapSquad(squad,indexMap){
-  return (Array.isArray(squad)?squad:[]).filter(x=>x&&Number.isInteger(Number(x.i))&&indexMap[Number(x.i)]!==undefined).map(x=>({...x,i:indexMap[Number(x.i)]}));
-}
 async function syncUser(user){
   currentUser=user;
   updateAccountButton();
@@ -118,30 +98,35 @@ async function syncUser(user){
   const {data,error}=await supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
   if(error){notify("Не удалось загрузить облако: "+error.message);return}
   if(data&&data.save_data){
-    const remote=data.save_data,local=save;
+    const remote=data.save_data;
+    const local=save;
     const remoteCards=Array.isArray(remote.cards)?remote.cards:[];
     const localCards=Array.isArray(local.cards)?local.cards:[];
-    const merged=mergeCardCollections(remoteCards,localCards);
-    const remoteSquad=remapSquad(remote.squad,merged.primaryMap);
-    const localSquad=remapSquad(local.squad,merged.secondaryMap);
-    save={
-      coins:Math.max(Number(remote.coins)||0,Number(local.coins)||0),
-      packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
-      cards:merged.cards,
-      squad:remoteSquad.length?remoteSquad:localSquad,
-      lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null
-    };
-    notify(merged.cards.length<remoteCards.length+localCards.length?"Повторяющиеся карты объединены. Коллекция синхронизирована":"Облачное сохранение загружено");
+    const localHasProgress=localCards.length>0||Number(local.packs)>0||Number(local.coins)!==1000;
+    const cardsDiffer=JSON.stringify(remoteCards)!==JSON.stringify(localCards);
+    if(localHasProgress&&cardsDiffer){
+      const offset=remoteCards.length;
+      const localSquad=Array.isArray(local.squad)?local.squad:[];
+      save={
+        coins:Math.max(Number(remote.coins)||0,Number(local.coins)||0),
+        packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
+        cards:[...remoteCards,...localCards],
+        squad:Array.isArray(remote.squad)&&remote.squad.length?remote.squad:localSquad.map(x=>({...x,i:Number(x.i)+offset})),
+        lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null
+      };
+      notify("Локальная коллекция добавлена к облачному сохранению");
+    }else{
+      save={coins:Number(remote.coins)||0,packs:Number(remote.packs)||0,cards:remoteCards,squad:Array.isArray(remote.squad)?remote.squad:[],lastDailyReward:remote.lastDailyReward||null};
+      notify("Облачное сохранение загружено");
+    }
   }else{
-    const merged=mergeCardCollections([],save.cards||[]);
-    save.cards=merged.cards;
-    save.squad=remapSquad(save.squad,merged.secondaryMap);
     notify("Переносим текущее сохранение в облако");
   }
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
   localStorage.setItem("fc_ultimate_save_owner",user.id);
   render();
   persist();
+  unlockApp();
 }
 let passwordRecoveryMode=false;
 async function authAction(mode){
