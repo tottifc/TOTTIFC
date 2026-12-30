@@ -90,6 +90,30 @@ function setAuthStatus(message){$("authStatus").textContent=message}
 function openAuth(){ $("authOverlay").classList.add("open"); setAuthStatus(currentUser?"Вы вошли в аккаунт.":"Войди или создай аккаунт."); }
 function closeAuth(){ if(!currentUser){setAuthStatus("Сначала войди или создай аккаунт.");return} $("authOverlay").classList.remove("open"); }
 function updateAccountButton(){ $("accountButton").textContent=currentUser?"Выйти":"Войти"; }
+function mergeUniquePlayerCards(primary,secondary){
+  const cards=[],seen=new Map(),primaryMap=[],secondaryMap=[];
+  const add=(list,indexMap,prefix)=>{
+    list.forEach((card,index)=>{
+      const name=normalizePlayerName(card&&card.name);
+      const id=String(card&&card.id||"").trim();
+      const key=name?"name:"+name:(id?"id:"+id:prefix+":"+index);
+      let target=seen.get(key);
+      if(target===undefined){
+        target=cards.length;
+        seen.set(key,target);
+        cards.push(card);
+      }
+      indexMap[index]=target;
+    });
+  };
+  add(primary,primaryMap,"remote");
+  add(secondary,secondaryMap,"local");
+  return {cards,primaryMap,secondaryMap};
+}
+function remapSquadCardIndexes(squad,indexMap){
+  return (Array.isArray(squad)?squad:[]).filter(x=>x&&Number.isInteger(Number(x.i))&&indexMap[Number(x.i)]!==undefined)
+    .map(x=>({...x,i:indexMap[Number(x.i)]}));
+}
 async function syncUser(user){
   currentUser=user;
   updateAccountButton();
@@ -102,24 +126,22 @@ async function syncUser(user){
     const local=save;
     const remoteCards=Array.isArray(remote.cards)?remote.cards:[];
     const localCards=Array.isArray(local.cards)?local.cards:[];
-    const localHasProgress=localCards.length>0||Number(local.packs)>0||Number(local.coins)!==1000;
-    const cardsDiffer=JSON.stringify(remoteCards)!==JSON.stringify(localCards);
-    if(localHasProgress&&cardsDiffer){
-      const offset=remoteCards.length;
-      const localSquad=Array.isArray(local.squad)?local.squad:[];
-      save={
-        coins:Math.max(Number(remote.coins)||0,Number(local.coins)||0),
-        packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
-        cards:[...remoteCards,...localCards],
-        squad:Array.isArray(remote.squad)&&remote.squad.length?remote.squad:localSquad.map(x=>({...x,i:Number(x.i)+offset})),
-        lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null
-      };
-      notify("Локальная коллекция добавлена к облачному сохранению");
-    }else{
-      save={coins:Number(remote.coins)||0,packs:Number(remote.packs)||0,cards:remoteCards,squad:Array.isArray(remote.squad)?remote.squad:[],lastDailyReward:remote.lastDailyReward||null};
-      notify("Облачное сохранение загружено");
-    }
+    const merged=mergeUniquePlayerCards(remoteCards,localCards);
+    const remoteSquad=remapSquadCardIndexes(remote.squad,merged.primaryMap);
+    const localSquad=remapSquadCardIndexes(local.squad,merged.secondaryMap);
+    save={
+      coins:Math.max(Number(remote.coins)||0,Number(local.coins)||0),
+      packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
+      cards:merged.cards,
+      squad:remoteSquad.length?remoteSquad:localSquad,
+      lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null
+    };
+    notify("Сохранение синхронизировано без повторов игроков");
   }else{
+    const localCards=Array.isArray(save.cards)?save.cards:[];
+    const merged=mergeUniquePlayerCards(localCards,[]);
+    save.cards=merged.cards;
+    save.squad=remapSquadCardIndexes(save.squad,merged.primaryMap);
     notify("Переносим текущее сохранение в облако");
   }
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
@@ -369,7 +391,7 @@ const playerPhotoObserver=new MutationObserver(records=>records.forEach(record=>
 })));
 playerPhotoObserver.observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>enqueueSportsPhotos(),500);
-let packOpening=false;function openPack(){if(packOpening)return;if(save.coins<100){notify("Недостаточно монет");return}packOpening=true;const button=$("openPack"),visual=document.querySelector(".packvisual"),reveal=$("packReveal");button.disabled=true;button.style.opacity=".7";reveal.className="pack-reveal-stage";reveal.innerHTML="";visual.classList.remove("is-opening");void visual.offsetWidth;visual.classList.add("is-opening");setTimeout(()=>{let p=drawPlayer();const isDuplicate=save.cards.some(card=>{if(card&&card.id&&p.id)return card.id===p.id;return card&&normalizePlayerName(card.name)===normalizePlayerName(p.name)});save.coins-=100;save.packs++;if(!isDuplicate)save.cards.push(p);persist();const rarity=p.rarity.toLowerCase();reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");if(!isDuplicate){$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")})}visual.classList.remove("is-opening");button.disabled=false;button.style.opacity="";packOpening=false;notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR")},620)}
+let packOpening=false;function openPack(){if(packOpening)return;if(save.coins<100){notify("Недостаточно монет");return}packOpening=true;const button=$("openPack"),visual=document.querySelector(".packvisual"),reveal=$("packReveal");button.disabled=true;button.style.opacity=".7";reveal.className="pack-reveal-stage";reveal.innerHTML="";visual.classList.remove("is-opening");void visual.offsetWidth;visual.classList.add("is-opening");setTimeout(()=>{let p=drawPlayer();const playerName=normalizePlayerName(p&&p.name);const isDuplicate=save.cards.some(card=>(card&&card.id&&p&&p.id&&String(card.id)===String(p.id))||(card&&normalizePlayerName(card.name)===playerName));save.coins-=100;save.packs++;if(!isDuplicate)save.cards.push(p);persist();const rarity=p.rarity.toLowerCase();reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");if(!isDuplicate){$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")})}visual.classList.remove("is-opening");button.disabled=false;button.style.opacity="";packOpening=false;notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR")},620)}
 $("openPack").onclick=openPack;
 $("dailyReward").onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
 function renderClub(){let arr=save.cards.filter(p=>clubFilter==="All"||p.rarity===clubFilter).slice().reverse();$("clubCards").innerHTML=arr.length?arr.map(makeCard).join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';$("clubCount").textContent=save.cards.length+" КАРТОЧЕК"}
