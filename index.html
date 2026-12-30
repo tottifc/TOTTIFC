@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-37"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-38"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -39,6 +39,23 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .owned-card:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:14px}
 .fc-card.evolved{border-width:3px;box-shadow:0 0 0 2px #f4d57d,0 0 20px 5px #c4a0f477,0 0 38px 9px #f4d57d55}
 .fc-card.evolved:before{border-color:#fff9}
+.fc-card.evolved.phantom{--edge:#b58aff;--c1:#24134e;--c2:#7136c9;background:radial-gradient(ellipse at 50% 44%,#7c3de966,transparent 55%),linear-gradient(155deg,#120b2c,#38206c 48%,#101522 75%);border-width:3px;border-image:linear-gradient(145deg,#8feaff,#a36aff,#f1a8ff,#4a3bff) 1;box-shadow:0 0 0 1px #8e66ff,0 0 13px 3px #8a4dff99,0 0 28px 5px #3c72ff55}
+.fc-card.evolved.phantom:before{border-color:#d6b8ff;box-shadow:inset 0 0 16px #a76bff55}
+.fc-card.evolved.phantom:after{background:radial-gradient(circle,#a57aff55,transparent 68%)}
+.fc-card.evolved.royal{--edge:#e8c66c;--c1:#171717;--c2:#4c3512;background:radial-gradient(ellipse at 50% 44%,#c18a2e55,transparent 58%),linear-gradient(155deg,#090b10,#272019 48%,#080b11 76%);border-width:3px;border-image:linear-gradient(145deg,#fff0a5,#a76a1b,#ffe18a,#79501a) 1;box-shadow:0 0 0 1px #b98531,0 0 14px 3px #d6a53c88,0 0 30px 5px #9a641e55}
+.fc-card.evolved.royal:before{border-color:#f5dc91;box-shadow:inset 0 0 16px #e2b34b33}
+.fc-card.evolved.royal:after{background:radial-gradient(circle,#f0c45b44,transparent 68%)}
+.evolution-style-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.evolution-style-choice{border:1px solid #53677a;border-radius:12px;padding:10px;background:#111b26;color:#fff;text-align:left;min-width:0}
+.evolution-style-choice strong{display:block;font-size:13px;margin:2px 0 4px}
+.evolution-style-choice small{display:block;color:#aab8c6;font-size:10px;line-height:1.35}
+.evolution-style-choice.phantom{border-color:#9b6bff;background:linear-gradient(145deg,#21133f,#111b26)}
+.evolution-style-choice.royal{border-color:#d2a84d;background:linear-gradient(145deg,#332512,#111b26)}
+.evolution-style-choice:disabled{opacity:.42}
+.evolution-style-swatch{height:34px;border-radius:7px;margin-bottom:8px}
+.evolution-style-choice.phantom .evolution-style-swatch{background:linear-gradient(110deg,#3b1b80,#9b5bff,#1d1b51);box-shadow:inset 0 0 12px #b99aff,0 0 12px #8e54ff66}
+.evolution-style-choice.royal .evolution-style-swatch{background:linear-gradient(110deg,#111,#654314,#f0cb69,#17120c);box-shadow:inset 0 0 12px #f8dc91,0 0 12px #d8a53d55}
+@media(max-width:600px){.evolution-style-choices{grid-template-columns:1fr 1fr}.evolution-style-choice{padding:8px}.evolution-style-choice strong{font-size:11px}.evolution-style-choice small{font-size:9px}}
 .upgrade-overlay{position:fixed;inset:0;z-index:40;background:#02060be8;display:none;align-items:center;justify-content:center;padding:14px}
 .upgrade-overlay.open{display:flex}
 .upgrade-panel{width:min(760px,100%);max-height:92vh;overflow:auto;background:#111b26;border:1px solid #405365;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000c}
@@ -597,7 +614,8 @@ let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.o
 let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=PLAYER_PHOTOS[p.name]||"";
 let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="eager" onerror="this.insertAdjacentHTML(\'beforebegin\',\'<span class=&quot;initials&quot;>'+initials+'</span>\');this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
-return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved':'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.evolved?'EVOLVED · ':'')+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
+const evoStyle=p.evolved?(p.evoStyle==="royal"?"royal":"phantom"):"";
+return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved '+evoStyle:'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.evolved?(evoStyle==="royal"?"ROYAL EVO · ":"PHANTOM EVO · "):'')+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
 
 // Портреты игроков загружаются из TheSportsDB.
@@ -761,6 +779,7 @@ function ensureCardProgression(p){
   p.upgrades.ovr=Math.max(0,Number(p.upgrades.ovr)||0);
   p.upgrades.stats=p.upgrades.stats&&typeof p.upgrades.stats==="object"?p.upgrades.stats:{};
   p.evolved=!!p.evolved;
+  if(p.evolved&&p.evoStyle!=="royal"&&p.evoStyle!=="phantom")p.evoStyle="phantom";
   return p;
 }
 let activeUpgradeIndex=null;
@@ -784,9 +803,9 @@ function renderUpgradeModal(){
     const statLevel=Number(p.upgrades.stats[key])||0,cost=100+statLevel*75,value=Number(p.stats[key])||0;
     return '<div class="upgrade-stat"><span>'+label+': <b>'+value+'</b> · ур. '+statLevel+'/5</span><button type="button" data-upgrade-stat="'+key+'" '+(statLevel>=5||value>=99||save.coins<cost?'disabled':'')+'>+1 · '+cost+' FC</button></div>';
   }).join("");
-  $("upgradeContent").innerHTML='<div class="upgrade-player">'+makeCard(p)+'<div class="upgrade-summary"><h3>'+p.name+'</h3><div class="upgrade-ovr">'+p.ovr+' OVR</div><p>Базовый рейтинг: '+p.baseOvr+'</p><p>Уровень OVR: '+level+'/5</p><p>Монеты: <b>'+save.coins+' FC</b></p><p>'+(p.evolved?'Эволюция уже пройдена.':'Нажимай улучшения — прогресс сохранится в аккаунте.')+'</p></div></div><div class="upgrade-sections"><section class="upgrade-section"><h3>Прокачка OVR</h3><p>Каждый уровень даёт +1 OVR и +1 ко всем характеристикам.</p><button class="upgrade-action" type="button" data-upgrade-action="ovr" '+(canOvr?'':'disabled')+'>'+(level>=maxLevel||p.ovr>=99?'МАКСИМУМ':'+1 OVR · '+ovrCost+' FC')+'</button><p>Уровень '+level+' из 5</p></section><section class="upgrade-section"><h3>Характеристики</h3><p>Улучшай отдельные параметры. Каждый параметр можно повысить 5 раз.</p>'+statsHtml+'</section><section class="upgrade-section upgrade-evolution"><h3>Эволюция карточки</h3><p>'+(p.evolved?'Эволюция уже выполнена.':level<3?'Нужно сначала достичь 3-го уровня OVR.':'Следующая редкость: '+nextRarity+'. Эволюция даёт +2 OVR и +2 ко всем характеристикам.')+'</p><button class="upgrade-action" type="button" data-upgrade-action="evolve" '+(canEvolve?'':'disabled')+'>'+(p.evolved?'ЭВОЛЮЦИЯ ЗАВЕРШЕНА':'ЭВОЛЮЦИЯ · 1200 FC')+'</button></section></div><div class="upgrade-note">Улучшения сохраняются в облаке после каждого действия. Максимальная характеристика и OVR — 99.</div>';
+  $("upgradeContent").innerHTML='<div class="upgrade-player">'+makeCard(p)+'<div class="upgrade-summary"><h3>'+p.name+'</h3><div class="upgrade-ovr">'+p.ovr+' OVR</div><p>Базовый рейтинг: '+p.baseOvr+'</p><p>Уровень OVR: '+level+'/5</p><p>Монеты: <b>'+save.coins+' FC</b></p><p>'+(p.evolved?'Эволюция уже пройдена.':'Нажимай улучшения — прогресс сохранится в аккаунте.')+'</p></div></div><div class="upgrade-sections"><section class="upgrade-section"><h3>Прокачка OVR</h3><p>Каждый уровень даёт +1 OVR и +1 ко всем характеристикам.</p><button class="upgrade-action" type="button" data-upgrade-action="ovr" '+(canOvr?'':'disabled')+'>'+(level>=maxLevel||p.ovr>=99?'МАКСИМУМ':'+1 OVR · '+ovrCost+' FC')+'</button><p>Уровень '+level+' из 5</p></section><section class="upgrade-section"><h3>Характеристики</h3><p>Улучшай отдельные параметры. Каждый параметр можно повысить 5 раз.</p>'+statsHtml+'</section><section class="upgrade-section upgrade-evolution"><h3>Эволюция карточки</h3><p>'+(p.evolved?'Эволюция уже выполнена.':level<3?'Нужно сначала достичь 3-го уровня OVR.':'Следующая редкость: '+nextRarity+'. Эволюция даёт +2 OVR и +2 ко всем характеристикам.')+'</p><div class="evolution-style-choices"><button class="evolution-style-choice phantom" type="button" data-upgrade-action="evolve" data-evolution-style="phantom" '+(canEvolve?'':'disabled')+'><div class="evolution-style-swatch"></div><strong>PHANTOM</strong><small>Фиолетовый кристалл и неоновая энергия</small><b>1200 FC</b></button><button class="evolution-style-choice royal" type="button" data-upgrade-action="evolve" data-evolution-style="royal" '+(canEvolve?'':'disabled')+'><div class="evolution-style-swatch"></div><strong>ROYAL</strong><small>Чёрный металл, золото и королевский стиль</small><b>1200 FC</b></button></div></section></div><div class="upgrade-note">Улучшения сохраняются в облаке после каждого действия. Максимальная характеристика и OVR — 99.</div>';
 }
-function applyPlayerUpgrade(action,stat){
+function applyPlayerUpgrade(action,stat,evolutionStyle){
   const p=save.cards[activeUpgradeIndex];
   if(!p)return;
   ensureCardProgression(p);
@@ -818,7 +837,8 @@ function applyPlayerUpgrade(action,stat){
     p.ovr=Math.min(99,Number(p.ovr)+2);
     Object.keys(p.stats).forEach(k=>{p.stats[k]=Math.min(99,Number(p.stats[k])+2)});
     p.evolved=true;
-    message="Эволюция завершена · "+p.rarity;
+    p.evoStyle=evolutionStyle==="royal"?"royal":"phantom";
+    message="Эволюция "+(p.evoStyle==="royal"?"ROYAL":"PHANTOM")+" завершена · "+p.rarity;
   }else return;
   save.coins-=cost;
   if(action==="evolve")recordDailyQuest("evolve");else recordDailyQuest("upgrade");
@@ -832,7 +852,7 @@ $("upgradeContent").addEventListener("click",e=>{
   const statButton=e.target.closest("[data-upgrade-stat]");
   if(statButton){applyPlayerUpgrade("stat",statButton.dataset.upgradeStat);return}
   const actionButton=e.target.closest("[data-upgrade-action]");
-  if(actionButton)applyPlayerUpgrade(actionButton.dataset.upgradeAction);
+  if(actionButton)applyPlayerUpgrade(actionButton.dataset.upgradeAction,null,actionButton.dataset.evolutionStyle);
 });
 $("upgradeClose").onclick=()=>$("upgradeOverlay").classList.remove("open");
 $("upgradeOverlay").addEventListener("click",e=>{if(e.target===$("upgradeOverlay"))$("upgradeOverlay").classList.remove("open")});
