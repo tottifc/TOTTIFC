@@ -304,7 +304,7 @@ async function runSportsPhotoQueue(){
    photoStats.found++;
    img.onload=()=>{img.style.display="block";img.parentElement.classList.add("has-photo");photoStats.loaded++;updatePhotoStatus()};
    img.onerror=()=>{photoStats.loadFailed++;img.remove();updatePhotoStatus()};
-   img.src=photo;
+   img.src="https://qbanisrbwhrdldeunrmu.supabase.co/functions/v1/player-photos?image="+encodeURIComponent(photo);
   }else if(!photo){
    photoStats.notFound++;
    img.remove();
