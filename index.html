@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-34"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-35"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -963,8 +963,8 @@ function renderPenaltyTournament(){
  const stages=["ЧЕТВЕРТЬФИНАЛ","ПОЛУФИНАЛ","ФИНАЛ"];
  if(t.done){root.innerHTML='<div class="penalty-result"><h3>'+(t.champion==="Твоя команда"?"ТЫ ВЫИГРАЛ ТУРНИР!":"Турнир завершён")+'</h3><div class="duel-score">'+t.champion+'</div><p>'+(t.champion==="Твоя команда"?"Твоя команда стала чемпионом!":"Твоя команда выбыла.")+'</p><button class="penalty-restart" type="button" data-tournament-start>НОВЫЙ ТУРНИР</button></div>';return}
  const progress='<div class="penalty-progress"><span>'+stages[t.stage]+'</span><span>Раунд '+t.round+'</span></div>',score='<div class="duel-score"><span>Ты '+t.playerGoals+'</span> : <span>'+t.botGoals+' '+t.opponent+'</span></div>';
- if(t.phase==="kick")root.innerHTML=progress+'<div class="duel-subtitle">Твоя команда пробивает. Выбери направление.</div>'+score+'<div class="duel-choices">'+renderTournamentButtons("data-tournament-kick",t.kickChoice)+'</div><button class="penalty-shoot-button" type="button" data-tournament-shoot '+(!t.kickChoice?"disabled":"")+'>ПРОБИТЬ</button>';
- else root.innerHTML=progress+'<div class="duel-subtitle">'+t.opponent+' бьёт. Выбери направление прыжка вратаря.</div>'+score+'<div class="duel-choices">'+renderTournamentButtons("data-tournament-save",t.saveChoice)+'</div><button class="penalty-shoot-button" type="button" data-tournament-block '+(!t.saveChoice?"disabled":"")+'>ОТБИТЬ УДАР</button>';
+ if(t.phase==="kick")root.innerHTML=progress+'<div class="duel-subtitle">Твоя команда пробивает. Нажми на ворота, выбери точку удара и силу.</div>'+score+'<div class="penalty-pitch" data-tournament-pitch><div class="penalty-net"></div><div class="penalty-keeper" data-tournament-keeper><img src="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" alt="Вратарь"></div><div class="penalty-aim-point" data-tournament-aim style="left:50%;top:70px"></div><div class="penalty-ball-live" data-tournament-ball style="left:50%;top:226px">⚽</div></div><div class="penalty-hint">Нажми на точку в воротах.</div><div class="penalty-power-wrap"><div class="penalty-power-label"><span>СИЛА УДАРА</span><b data-tournament-power-label>70%</b></div><input type="range" min="20" max="100" value="70" data-tournament-power style="width:100%"></div><button class="penalty-shoot-button" type="button" data-tournament-shoot>ПРОБИТЬ</button><div class="penalty-shot-result" data-tournament-message>Выбери направление и силу удара.</div>';
+ else root.innerHTML=progress+'<div class="duel-subtitle">'+t.opponent+' бьёт. Выбери направление и высоту прыжка вратаря.</div>'+score+'<div class="penalty-pitch" data-tournament-pitch><div class="penalty-net"></div><div class="penalty-keeper" data-tournament-user-keeper><img src="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" alt="Твой вратарь"></div><div class="penalty-ball-live" data-tournament-ball style="left:50%;top:226px">⚽</div></div><div class="duel-subtitle">Направление прыжка</div><div class="duel-choices">'+renderTournamentButtons("data-tournament-save",t.saveChoice)+'</div><div class="duel-subtitle">Высота</div><div class="duel-choices">'+["top","middle","low"].map((y,i)=>'<button type="button" data-tournament-height="'+y+'" class="'+(t.saveHeight===y?"active":"")+'">'+["ВВЕРХ","СЕРЕДИНА","ВНИЗ"][i]+'</button>').join("")+'</div><button class="penalty-shoot-button" type="button" data-tournament-block '+(!t.saveChoice||!t.saveHeight?"disabled":"")+'>ПРЫГНУТЬ И ОТБИТЬ</button><div class="penalty-shot-result" data-tournament-message>Угадай направление и высоту удара.</div>';
 }
 function tournamentResolveRound(){
  const t=penaltyTournament;if(t.playerGoals===t.botGoals){t.round++;t.phase="kick";t.kickChoice=null;t.saveChoice=null;savePenaltyTournament();renderPenaltyTournament();return}
@@ -975,16 +975,26 @@ function tournamentResolveRound(){
  savePenaltyTournament();renderPenaltyTournament();
 }
 function tournamentShoot(){
- const t=penaltyTournament;if(!t||t.phase!=="kick"||!t.kickChoice)return;
- const keeper=["left","center","right"][Math.floor(Math.random()*3)];if(t.kickChoice!==keeper)t.playerGoals++;
- t.phase="save";t.kickChoice=null;t.saveChoice=null;savePenaltyTournament();renderPenaltyTournament();
+ const t=penaltyTournament;if(!t||t.phase!=="kick"||t.busy)return;
+ const root=$("penaltyTournamentMode"),pitch=root?.querySelector("[data-tournament-pitch]"),aim=root?.querySelector("[data-tournament-aim]"),ball=root?.querySelector("[data-tournament-ball]");if(!pitch||!aim||!ball)return;
+ t.busy=true;const x=Number(aim.dataset.x)||pitch.clientWidth/2,y=Number(aim.dataset.y)||70,w=pitch.clientWidth,power=Number(root.querySelector("[data-tournament-power]")?.value)||70;
+ const dir=x<w*.36?"left":x>w*.64?"right":"center",height=y<65?"top":y<108?"middle":"low";
+ const kd=["left","center","right"][Math.floor(Math.random()*3)],kh=["top","middle","low"][Math.floor(Math.random()*3)];
+ const goal=!(dir===kd&&height===kh&&Math.random()<(power/100)*.8)&&y>=30&&x>w*.08&&x<w*.92;
+ if(goal)t.playerGoals++;root.querySelector("[data-tournament-keeper]")?.classList.add("dive-"+kd,"dive-"+kh);
+ ball.style.transition="left .5s ease,top .5s ease";ball.style.left=x+"px";ball.style.top=y+"px";
+ const msg=root.querySelector("[data-tournament-message]");if(msg)msg.textContent=goal?"ГОЛ!":"ВРАТАРЬ ОТБИЛ УДАР!";
+ setTimeout(()=>{t.busy=false;t.phase="save";t.kickChoice=null;t.saveChoice=null;t.saveHeight=null;savePenaltyTournament();renderPenaltyTournament()},850);
 }
 function tournamentBlock(){
- const t=penaltyTournament;if(!t||t.phase!=="save"||!t.saveChoice)return;
- const shot=["left","center","right"][Math.floor(Math.random()*3)];if(t.saveChoice!==shot)t.botGoals++;
- t.phase="kick";t.saveChoice=null;
- if(t.round>=5){tournamentResolveRound();return}
- t.round++;savePenaltyTournament();renderPenaltyTournament();
+ const t=penaltyTournament;if(!t||t.phase!=="save"||t.busy||!t.saveChoice||!t.saveHeight)return;
+ t.busy=true;const bx=["left","center","right"][Math.floor(Math.random()*3)],by=["top","middle","low"][Math.floor(Math.random()*3)],saved=t.saveChoice===bx&&t.saveHeight===by;
+ if(!saved)t.botGoals++;const root=$("penaltyTournamentMode"),pitch=root?.querySelector("[data-tournament-pitch]"),ball=root?.querySelector("[data-tournament-ball]"),keeper=root?.querySelector("[data-tournament-user-keeper]");
+ const pos={left:.22,center:.5,right:.78},height={top:40,middle:85,low:130};
+ if(keeper)keeper.classList.add("dive-"+t.saveChoice,"dive-"+t.saveHeight);
+ if(ball&&pitch){ball.style.transition="left .5s ease,top .5s ease";ball.style.left=(pitch.clientWidth*pos[bx])+"px";ball.style.top=height[by]+"px";}
+ const msg=root?.querySelector("[data-tournament-message]");if(msg)msg.textContent=saved?"ТЫ ОТБИЛ УДАР!":"ГОЛ СОПЕРНИКА!";
+ setTimeout(()=>{t.busy=false;t.phase="kick";t.saveChoice=null;t.saveHeight=null;if(t.round>=5){tournamentResolveRound();return}t.round++;savePenaltyTournament();renderPenaltyTournament()},850);
 }
 function renderPenaltyDuel(){
  const root=$("penaltyDuelMode");if(!root)return;const d=penaltyDuel;
@@ -1088,14 +1098,16 @@ function launchPenaltyShot(x,y,power){
 $("minigames")?.addEventListener("input",e=>{
  if(e.target.matches("[data-penalty-power]")){const label=$("penaltyGame")?.querySelector("[data-penalty-power-label]");if(label)label.textContent=e.target.value+"%"}
 });
+$("minigames")?.addEventListener("input",e=>{if(e.target.matches("[data-tournament-power]")){const label=$("penaltyTournamentMode")?.querySelector("[data-tournament-power-label]");if(label)label.textContent=e.target.value+"%";}});
 $("minigames")?.addEventListener("click",e=>{
  const duelMode=e.target.closest("[data-penalty-mode]");if(duelMode){const mode=duelMode.dataset.penaltyMode;document.querySelectorAll("[data-penalty-mode]").forEach(b=>b.classList.toggle("active",b===duelMode));$("penaltyClassicMode").hidden=mode!=="classic";$("penaltyDuelMode").hidden=mode!=="duel";$("penaltyTournamentMode").hidden=mode!=="tournament";if(mode==="duel")renderPenaltyDuel();if(mode==="tournament")renderPenaltyTournament();return}
  const tab=e.target.closest("[data-minigame-tab]");
  if(tab){const selected=tab.dataset.minigameTab;document.querySelectorAll("[data-minigame-tab]").forEach(b=>b.classList.toggle("active",b===tab));document.querySelectorAll("[data-minigame-panel]").forEach(p=>{p.hidden=p.dataset.minigamePanel!==selected;});return}
  if(e.target.closest("[data-duel-start]")){startPenaltyDuel();return}
  if(e.target.closest("[data-tournament-start]")){startPenaltyTournament();return}
- const tk=e.target.closest("[data-tournament-kick]");if(tk){penaltyTournament.kickChoice=tk.dataset.tournamentKick;renderPenaltyTournament();return}
+ const th=e.target.closest("[data-tournament-height]");if(th){penaltyTournament.saveHeight=th.dataset.tournamentHeight;renderPenaltyTournament();return}
  const ts=e.target.closest("[data-tournament-save]");if(ts){penaltyTournament.saveChoice=ts.dataset.tournamentSave;renderPenaltyTournament();return}
+ const tp=e.target.closest("[data-tournament-pitch]");if(tp&&penaltyTournament&&!penaltyTournament.busy){const rect=tp.getBoundingClientRect(),x=clampPenalty(e.clientX-rect.left,rect.width*.08,rect.width*.92),y=clampPenalty(e.clientY-rect.top,24,145);if(penaltyTournament.phase==="kick"){const aim=tp.querySelector("[data-tournament-aim]");if(aim){aim.style.left=x+"px";aim.style.top=y+"px";aim.dataset.x=x;aim.dataset.y=y;}}return}
  if(e.target.closest("[data-tournament-shoot]")){tournamentShoot();return}
  if(e.target.closest("[data-tournament-block]")){tournamentBlock();return}
  const dx=e.target.closest("[data-duel-keeper-x]");if(dx){duelKeeperChoice.x=dx.dataset.duelKeeperX;renderPenaltyDuel();return}
