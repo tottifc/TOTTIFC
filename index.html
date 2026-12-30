@@ -235,7 +235,7 @@ async function resolveWikiPlayerPhoto(name){
    const data=await response.json();
    const pages=Object.values(data.query&&data.query.pages||{});
    const exact=pages.find(p=>(p.title||"").toLowerCase()===name.toLowerCase());
-   const page=exact||pages.find(p=>p.thumbnail);
+   const page=(exact&&exact.thumbnail?exact:null)||pages.find(p=>p.thumbnail);
    return page&&page.thumbnail&&page.thumbnail.source?page.thumbnail.source:"";
   }catch(e){return ""}
  })();
