@@ -402,15 +402,15 @@ function renderDB(){
 }
 document.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{dbFilter=b.dataset.db;document.querySelectorAll("[data-db]").forEach(x=>x.classList.toggle("active",x===b));renderDB()});$("search").oninput=renderDB;$("positionFilter").onchange=renderDB;
 const slots=[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]];
-const squadSeen=new Set();
-save.squad=(Array.isArray(save.squad)?save.squad:[]).filter(item=>{if(!item||!Number.isInteger(item.li)||!Number.isInteger(item.si)||!Number.isInteger(item.i)||!slots[item.li]||!slots[item.li][item.si]||!save.cards[item.i]||save.cards[item.i].pos!==slots[item.li][item.si]||squadSeen.has(item.i))return false;squadSeen.add(item.i);return true});
+const squadSeen=new Set(),squadNames=new Set();
+save.squad=(Array.isArray(save.squad)?save.squad:[]).filter(item=>{if(!item||!Number.isInteger(item.li)||!Number.isInteger(item.si)||!Number.isInteger(item.i)||!slots[item.li]||!slots[item.li][item.si]||!save.cards[item.i]||save.cards[item.i].pos!==slots[item.li][item.si]||squadSeen.has(item.i))return false;const name=normalizePlayerName(save.cards[item.i].name);if(!name||squadNames.has(name))return false;squadSeen.add(item.i);squadNames.add(name);return true});
 function renderSquad(){
  let out="";
  slots.forEach((line,li)=>{
   out+='<div class="pline">'+line.map((pos,si)=>{
    let item=save.squad.find(x=>x.li===li&&x.si===si),p=item?save.cards[item.i]:null;
-   let usedElsewhere=new Set(save.squad.filter(x=>!(x.li===li&&x.si===si)).map(x=>x.i));
-   let opts=save.cards.map((x,i)=>({x,i})).filter(v=>v.x.pos===pos&&(!usedElsewhere.has(v.i)||item&&item.i===v.i)).map(({x,i})=>'<option value="'+i+'" '+(item&&item.i===i?'selected':'')+'>'+x.name+' '+x.ovr+'</option>').join("");
+   let usedElsewhere=new Set(save.squad.filter(x=>!(x.li===li&&x.si===si)).map(x=>normalizePlayerName(save.cards[x.i]?.name)));
+   let opts=save.cards.map((x,i)=>({x,i})).filter(v=>v.x.pos===pos&&(!usedElsewhere.has(normalizePlayerName(v.x.name))||item&&item.i===v.i)).map(({x,i})=>'<option value="'+i+'" '+(item&&item.i===i?'selected':'')+'>'+x.name+' '+x.ovr+'</option>').join("");
    return '<div class="player-slot">'+(p?'<div class="squad-card">'+makeCard(p)+'</div>':'<div class="squad-empty">＋<small>'+pos+'</small></div>')+'<select data-li="'+li+'" data-si="'+si+'"><option value="">Пусто</option>'+opts+'</select></div>';
   }).join("")+'</div>';
  });
@@ -419,7 +419,7 @@ function renderSquad(){
   let li=+sel.dataset.li,si=+sel.dataset.si,idx=sel.value===""?null:+sel.value;
   save.squad=save.squad.filter(x=>!(x.li===li&&x.si===si));
   if(idx!==null){
-   let duplicate=save.squad.some(x=>x.i===idx);
+   let duplicate=save.squad.some(x=>normalizePlayerName(save.cards[x.i]?.name)===normalizePlayerName(save.cards[idx]?.name));
    if(duplicate){notify("Этот игрок уже стоит в составе");renderSquad();return}
    if(save.cards[idx]?.pos!==slots[li][si]){notify("Игрок не подходит на эту позицию");renderSquad();return}
    save.squad.push({li,si,i:idx});
@@ -430,7 +430,7 @@ function renderSquad(){
  $("teamRating").textContent="Рейтинг: "+(picked.length?Math.round(picked.reduce((a,p)=>a+p.ovr,0)/picked.length):"—");
  $("teamCount").textContent=picked.length+" / 11 игроков";
 }
-$("autoTeam").onclick=()=>{let used=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.ovr)[0];if(c){used.add(c.i);arr.push({li,si,i:c.i})}}));save.squad=arr;persist();notify("Состав собран по родным позициям")};
+$("autoTeam").onclick=()=>{let used=new Set(),usedNames=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&!usedNames.has(normalizePlayerName(x.p.name))&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.p.ovr)[0];if(c){used.add(c.i);usedNames.add(normalizePlayerName(c.p.name));arr.push({li,si,i:c.i})}}));save.squad=arr;persist();notify("Состав собран по родным позициям")};
 $("clearTeam").onclick=()=>{save.squad=[];persist();notify("Состав очищен")};
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
