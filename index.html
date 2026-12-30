@@ -303,7 +303,7 @@ const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
-save.rankedRating=Math.max(0,Math.round(Number(save.rankedRating)||1000));
+save.rankedRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
 let clubFilter="All",dbFilter="All";
 function persist(){
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
@@ -415,7 +415,7 @@ async function syncUser(user){
       testUpgradeBonusGranted:!!(remote.testUpgradeBonusGranted||local.testUpgradeBonusGranted),
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
-      rankedRating:Math.max(0,Math.round(Number(remote.rankedRating)||1000),Math.round(Number(local.rankedRating)||1000)),
+      rankedRating:Math.max(0,Math.round(Number.isFinite(Number(remote.rankedRating))?Number(remote.rankedRating):1000),Math.round(Number.isFinite(Number(local.rankedRating))?Number(local.rankedRating):1000)),
       penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame)
     };
     notify("Сохранение синхронизировано");
