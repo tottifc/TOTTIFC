@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-25"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-26"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -303,6 +303,7 @@ const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null,cloudWriteQueue=Promise.resolve();
 let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,rankedMatchPollTimer=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
+let rankedLastHeartbeatAt=0;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
 save.rankedRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
 let clubFilter="All",dbFilter="All";
@@ -1273,6 +1274,7 @@ async function loadRankedMatch(matchId){
  if(error||!data){$("matchStart").disabled=false;notify("Не удалось загрузить онлайн-матч: "+(error?.message||"матч не найден"));$("matchLobby").hidden=false;return}
  $("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
  applyRankedMatchRow(data);
+ rankedLastHeartbeatAt=0;
  stopRankedMatchChannel();
  rankedMatchChannel=supabaseClient.channel("ranked-match-"+matchId)
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"ranked_matches",filter:"id=eq."+matchId},payload=>applyRankedMatchRow(payload.new))
@@ -1280,8 +1282,13 @@ async function loadRankedMatch(matchId){
  // Realtime может не доставить финальное событие второму игроку. Проверяем запись напрямую.
  rankedMatchPollTimer=setInterval(async()=>{
   if(!activeMatch?.online||activeMatch.id!==matchId){stopRankedMatchChannel();return}
+  if(Date.now()-rankedLastHeartbeatAt>5000){
+   rankedLastHeartbeatAt=Date.now();
+   const {data:heartbeat,error:heartbeatError}=await supabaseClient.rpc("ranked_match_heartbeat",{p_match_id:matchId});
+   if(!heartbeatError&&heartbeat?.match&&activeMatch?.id===matchId&&heartbeat.match.status==="finished")applyRankedMatchRow(heartbeat.match);
+  }
   const {data:latest,error:pollError}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
-  if(!pollError&&latest&&activeMatch?.id===matchId&&latest.updated_at!==activeMatch.updatedAt)applyRankedMatchRow(latest);
+  if(!pollError&&latest&&activeMatch?.id===matchId&&(latest.updated_at!==activeMatch.updatedAt||latest.status==="finished"))applyRankedMatchRow(latest);
  },1800);
 }
 function applyRankedMatchRow(row){
@@ -1393,7 +1400,18 @@ function resolveUserAction(action){
  renderMatch();
 }
 document.addEventListener("click",e=>{const training=e.target.closest("#matchTraining");if(training){e.preventDefault();startMatch(true);}});$("matchStart").onclick=()=>startRankedOnline();$("matchQueueCancel").onclick=cancelRankedQueue;$("matchActions").addEventListener("click",e=>{const b=e.target.closest("[data-match-action]");if(b)resolveUserAction(b.dataset.matchAction)});
-$("matchExit").onclick=()=>{if(activeMatch?.online)stopRankedMatchChannel();activeMatch=null;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false};
+$("matchExit").onclick=async()=>{
+ const m=activeMatch;
+ if(m?.online){
+  $("matchExit").disabled=true;
+  const {error}=await supabaseClient.rpc("forfeit_ranked_match",{p_match_id:m.id});
+  if(error){$("matchExit").disabled=false;notify("Не удалось завершить матч: "+error.message);return}
+  const {data:row,error:readError}=await supabaseClient.from("ranked_matches").select("*").eq("id",m.id).single();
+  if(readError||!row){$("matchExit").disabled=false;notify("Матч завершён на сервере, но результат не загрузился. Перезайди в матч.");return}
+  applyRankedMatchRow(row);$("matchExit").disabled=false;return;
+ }
+ activeMatch=null;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false;
+};
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
