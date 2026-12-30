@@ -29,6 +29,36 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 @keyframes rarityAuraPulse{from{opacity:.55;transform:scale(.88)}to{opacity:1;transform:scale(1.2)}}
 @keyframes rarityCardPulse{from{filter:brightness(1) drop-shadow(0 0 5px var(--rarity-glow))}to{filter:brightness(1.18) drop-shadow(0 0 18px var(--rarity-glow))}}
 @media(prefers-reduced-motion:reduce){.pack-reveal-stage.show:before{opacity:.9;animation:none;transform:scale(1.15)}.pack-reveal-stage .fc-card{animation:none;filter:brightness(1.12);box-shadow:0 0 0 2px var(--rarity-glow),0 0 24px 10px var(--rarity-glow),0 0 48px 16px var(--rarity-glow)}}
+
+/* Player progression */
+.owned-card{border:0;background:none;padding:0;color:inherit;width:100%;cursor:pointer;text-align:inherit}
+.owned-card:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:14px}
+.fc-card.evolved{border-width:3px;box-shadow:0 0 0 2px #f4d57d,0 0 20px 5px #c4a0f477,0 0 38px 9px #f4d57d55}
+.fc-card.evolved:before{border-color:#fff9}
+.upgrade-overlay{position:fixed;inset:0;z-index:40;background:#02060be8;display:none;align-items:center;justify-content:center;padding:14px}
+.upgrade-overlay.open{display:flex}
+.upgrade-panel{width:min(760px,100%);max-height:92vh;overflow:auto;background:#111b26;border:1px solid #405365;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000c}
+.upgrade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.upgrade-head h2{margin:0;font-size:21px}
+.upgrade-close{border:1px solid #405365;background:#243545;color:#fff;border-radius:8px;padding:8px 12px}
+.upgrade-player{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:14px;background:#172431;border:1px solid #2b3d4d;border-radius:14px}
+.upgrade-player .fc-card{width:138px;height:196px;max-width:138px}
+.upgrade-summary h3{margin:0 0 5px;font-size:20px}
+.upgrade-summary p{margin:4px 0;color:#9eafbf;font-size:12px}
+.upgrade-ovr{font-size:30px;font-weight:1000;color:#d9f38d}
+.upgrade-sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.upgrade-section{background:#172431;border:1px solid #2b3d4d;border-radius:13px;padding:13px;min-width:0}
+.upgrade-section h3{margin:0 0 6px;font-size:15px}
+.upgrade-section p{color:#9eafbf;font-size:11px;margin:0 0 10px}
+.upgrade-action{width:100%;border:0;border-radius:8px;padding:10px;background:var(--green);color:#15200c;font-weight:950;margin-top:7px}
+.upgrade-action:disabled{opacity:.42;cursor:not-allowed}
+.upgrade-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff12;font-size:12px}
+.upgrade-stat:last-child{border-bottom:0}
+.upgrade-stat button{border:1px solid #53677a;background:#263a4a;color:#fff;border-radius:7px;padding:6px 8px;font-size:11px;white-space:nowrap}
+.upgrade-stat button:disabled{opacity:.4}
+.upgrade-evolution{grid-column:1/-1;border-color:#8c7441;background:linear-gradient(135deg,#302a1b,#1a2530)}
+.upgrade-note{font-size:11px;color:#91a1b3;margin-top:10px}
+@media(max-width:600px){.upgrade-panel{padding:12px}.upgrade-player{grid-template-columns:112px 1fr;gap:10px;padding:10px}.upgrade-player .fc-card{width:106px;height:160px;max-width:106px;padding:5px}.upgrade-player .fc-player{height:48px}.upgrade-player .fc-top{height:28px}.upgrade-summary h3{font-size:16px}.upgrade-ovr{font-size:25px}.upgrade-sections{grid-template-columns:1fr}.upgrade-evolution{grid-column:auto}}
 </style></head><body><div class="shell">
 <header class="topbar"><div class="logo">FOOTBALL <i>CARDS</i></div><div class="topright"><div class="coins">🪙 <span id="coins">1000</span> FC</div><button class="profile" id="accountButton" type="button" style="border:0;color:white">Войти</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-label">ГЛАВНОЕ МЕНЮ</div>
@@ -44,6 +74,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <section class="section" id="squad"><div class="welcome"><div><div class="kicker">SQUAD BUILDER</div><h1>Твой состав</h1><p>Собери стартовые 11 игроков в схеме 4-3-3.</p></div></div><div class="teamgrid"><div class="pitch" id="pitch"></div><aside class="teamtools"><h3>Управление составом</h3><p>Выбирай игроков из своей коллекции или используй автосборку по максимальному рейтингу.</p><button id="autoTeam">АВТОСОСТАВ</button><button class="secondary" id="clearTeam">ОЧИСТИТЬ СОСТАВ</button><div class="section-title"><h2 id="teamRating">Рейтинг: —</h2></div><p id="teamCount">0 / 11 игроков</p></aside></div></section>
 <section class="section" id="database"><div class="welcome"><div><div class="kicker">PLAYER DATABASE</div><h1>База футболистов</h1><p id="dbSub">Игроки с фиксированными рейтингами и позициями.</p></div></div><div class="filterbar"><input id="search" placeholder="Имя, клуб, страна..." style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px;min-width:180px"><select id="positionFilter" style="background:#17232e;border:1px solid #2b3b4a;color:white;padding:9px 12px;border-radius:8px"><option value="All">Все позиции</option><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>CDM</option><option>CM</option><option>CAM</option><option>LM</option><option>RM</option><option>LW</option><option>RW</option><option>CF</option><option>ST</option></select><button class="active" data-db="All">Все игроки</button><button data-db="Legendary">Legendary</button><button data-db="Elite">Elite</button><button data-db="Rare">Rare</button><button data-db="Common">Common</button></div><div id="photoStatus" style="margin:0 0 12px;padding:10px 12px;border:1px solid #293b4b;border-radius:10px;background:#111b25;color:#9eafbf;font-size:12px">Фото игроков: ожидание загрузки…</div><div class="cardgrid" id="dbCards"></div><div class="photo-credits" style="margin:22px 0;padding:14px;border:1px solid #293b4b;border-radius:12px;background:#111b25;color:#9eafbf;font-size:11px;line-height:1.7"><b style="color:#e6edf4">Фото и лицензии</b><br>Большинство портретов: Bryan Berlin / WikiPortraits, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> — <a href="https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg" target="_blank" rel="noopener">Messi</a>, <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg" target="_blank" rel="noopener">Ronaldo</a>, <a href="https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg" target="_blank" rel="noopener">Mbappé</a>, <a href="https://commons.wikimedia.org/wiki/File:Erling_Haaland_Morocco_v_Norway_7_June_2026-51.jpg" target="_blank" rel="noopener">Haaland</a>, <a href="https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Panama_27_June_26-160_(cropped).jpg" target="_blank" rel="noopener">Bellingham</a>, <a href="https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg" target="_blank" rel="noopener">Vinícius</a>, <a href="https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg" target="_blank" rel="noopener">De Bruyne</a>, <a href="https://commons.wikimedia.org/wiki/File:Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg" target="_blank" rel="noopener">Kane</a>, <a href="https://commons.wikimedia.org/wiki/File:Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_(cropped).jpg" target="_blank" rel="noopener">Alisson</a>, <a href="https://commons.wikimedia.org/wiki/File:Pedri_Argentina_v_Spain_19_July_2026-197_(cropped).jpg" target="_blank" rel="noopener">Pedri</a> и <a href="https://commons.wikimedia.org/wiki/File:Lamine_Yamal_France_v_Spain_7.24.26-142.jpg" target="_blank" rel="noopener">Lamine Yamal</a>. <a href="https://commons.wikimedia.org/wiki/File:Iker-Casillas-SportsTrade-2021-cropped.jpg" target="_blank" rel="noopener">Iker Casillas</a>: Web Summit, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. <a href="https://commons.wikimedia.org/wiki/File:Cole_Palmer_2025_FIFA_Club_World_Cup_Final.jpg" target="_blank" rel="noopener">Cole Palmer</a>: The White House, public domain. <a href="https://commons.wikimedia.org/wiki/File:Radja_Nainggolan01.jpg" target="_blank" rel="noopener">Radja Nainggolan</a>: Rapallo80, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Изображения кадрированы для карточек.</div></section>
 </main></div></div><div class="toast" id="toast"></div>
+<div class="upgrade-overlay" id="upgradeOverlay" aria-modal="true" role="dialog" aria-label="Улучшение игрока"><div class="upgrade-panel"><div class="upgrade-head"><h2>Развитие игрока</h2><button class="upgrade-close" id="upgradeClose" type="button">ЗАКРЫТЬ</button></div><div id="upgradeContent"></div></div></div>
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-box">
     <h2>Аккаунт TOTTIFC</h2>
@@ -240,7 +271,7 @@ let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.o
 let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=PLAYER_PHOTOS[p.name]||"";
 let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="eager" onerror="this.insertAdjacentHTML(\'beforebegin\',\'<span class=&quot;initials&quot;>'+initials+'</span>\');this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
-return '<article class="fc-card '+p.rarity.toLowerCase()+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
+return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved':'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.evolved?'EVOLVED · ':'')+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
 
 // Портреты игроков загружаются из TheSportsDB.
@@ -391,10 +422,98 @@ const playerPhotoObserver=new MutationObserver(records=>records.forEach(record=>
 })));
 playerPhotoObserver.observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>enqueueSportsPhotos(),500);
-let packOpening=false;function openPack(){if(packOpening)return;if(save.coins<100){notify("Недостаточно монет");return}packOpening=true;const button=$("openPack"),visual=document.querySelector(".packvisual"),reveal=$("packReveal");button.disabled=true;button.style.opacity=".7";reveal.className="pack-reveal-stage";reveal.innerHTML="";visual.classList.remove("is-opening");void visual.offsetWidth;visual.classList.add("is-opening");setTimeout(()=>{let p=drawPlayer();const playerName=normalizePlayerName(p&&p.name);const isDuplicate=save.cards.some(card=>(card&&card.id&&p&&p.id&&String(card.id)===String(p.id))||(card&&normalizePlayerName(card.name)===playerName));save.coins-=100;save.packs++;if(!isDuplicate)save.cards.push(p);persist();const rarity=p.rarity.toLowerCase();reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");if(!isDuplicate){$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")})}visual.classList.remove("is-opening");button.disabled=false;button.style.opacity="";packOpening=false;notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR")},620)}
+let packOpening=false;function openPack(){if(packOpening)return;if(save.coins<100){notify("Недостаточно монет");return}packOpening=true;const button=$("openPack"),visual=document.querySelector(".packvisual"),reveal=$("packReveal");button.disabled=true;button.style.opacity=".7";reveal.className="pack-reveal-stage";reveal.innerHTML="";visual.classList.remove("is-opening");void visual.offsetWidth;visual.classList.add("is-opening");setTimeout(()=>{let drawn=drawPlayer();let p={...drawn,stats:{...(drawn.stats||{})},baseOvr:Number(drawn.ovr)||0,upgrades:{ovr:0,stats:{}},evolved:false};const playerName=normalizePlayerName(p&&p.name);const isDuplicate=save.cards.some(card=>(card&&card.id&&p&&p.id&&String(card.id)===String(p.id))||(card&&normalizePlayerName(card.name)===playerName));save.coins-=100;save.packs++;if(!isDuplicate)save.cards.push(p);persist();const rarity=p.rarity.toLowerCase();reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");if(!isDuplicate){$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")})}visual.classList.remove("is-opening");button.disabled=false;button.style.opacity="";packOpening=false;notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR")},620)}
 $("openPack").onclick=openPack;
 $("dailyReward").onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
-function renderClub(){let arr=save.cards.filter(p=>clubFilter==="All"||p.rarity===clubFilter).slice().reverse();$("clubCards").innerHTML=arr.length?arr.map(makeCard).join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';$("clubCount").textContent=save.cards.length+" КАРТОЧЕК"}
+const upgradeStats=[["pac","Скорость"],["sho","Удар"],["pas","Пас"],["dri","Дриблинг"],["def","Защита"],["phy","Физика"]];
+function ensureCardProgression(p){
+  const defaults={pac:Number(p.ovr)-3,sho:Number(p.ovr)-2,pas:Number(p.ovr)-1,dri:Number(p.ovr)+1,def:Number(p.ovr)-2,phy:Number(p.ovr)-1};
+  p.stats=p.stats&&typeof p.stats==="object"?p.stats:{};
+  Object.keys(defaults).forEach(k=>{if(!Number.isFinite(Number(p.stats[k])))p.stats[k]=defaults[k]});
+  if(!Number.isFinite(Number(p.baseOvr)))p.baseOvr=Number(p.ovr)||0;
+  p.upgrades=p.upgrades&&typeof p.upgrades==="object"?p.upgrades:{ovr:0,stats:{}};
+  p.upgrades.ovr=Math.max(0,Number(p.upgrades.ovr)||0);
+  p.upgrades.stats=p.upgrades.stats&&typeof p.upgrades.stats==="object"?p.upgrades.stats:{};
+  p.evolved=!!p.evolved;
+  return p;
+}
+let activeUpgradeIndex=null;
+function openUpgradeModal(index){
+  if(!Number.isInteger(index)||!save.cards[index])return;
+  activeUpgradeIndex=index;
+  ensureCardProgression(save.cards[index]);
+  $("upgradeOverlay").classList.add("open");
+  renderUpgradeModal();
+}
+function renderUpgradeModal(){
+  const p=save.cards[activeUpgradeIndex];
+  if(!p){$("upgradeOverlay").classList.remove("open");return}
+  ensureCardProgression(p);
+  const level=p.upgrades.ovr,maxLevel=5,ovrCost=250+level*150;
+  const canOvr=level<maxLevel&&p.ovr<99&&save.coins>=ovrCost;
+  const rarityOrder=["Common","Rare","Elite","Legendary"],rarityIndex=rarityOrder.indexOf(p.rarity);
+  const nextRarity=rarityOrder[Math.min(3,Math.max(0,rarityIndex)+1)];
+  const canEvolve=!p.evolved&&level>=3&&save.coins>=1200;
+  const statsHtml=upgradeStats.map(([key,label])=>{
+    const statLevel=Number(p.upgrades.stats[key])||0,cost=100+statLevel*75,value=Number(p.stats[key])||0;
+    return '<div class="upgrade-stat"><span>'+label+': <b>'+value+'</b> · ур. '+statLevel+'/5</span><button type="button" data-upgrade-stat="'+key+'" '+(statLevel>=5||value>=99||save.coins<cost?'disabled':'')+'>+1 · '+cost+' FC</button></div>';
+  }).join("");
+  $("upgradeContent").innerHTML='<div class="upgrade-player">'+makeCard(p)+'<div class="upgrade-summary"><h3>'+p.name+'</h3><div class="upgrade-ovr">'+p.ovr+' OVR</div><p>Базовый рейтинг: '+p.baseOvr+'</p><p>Уровень OVR: '+level+'/5</p><p>Монеты: <b>'+save.coins+' FC</b></p><p>'+(p.evolved?'Эволюция уже пройдена.':'Нажимай улучшения — прогресс сохранится в аккаунте.')+'</p></div></div><div class="upgrade-sections"><section class="upgrade-section"><h3>Прокачка OVR</h3><p>Каждый уровень даёт +1 OVR и +1 ко всем характеристикам.</p><button class="upgrade-action" type="button" data-upgrade-action="ovr" '+(canOvr?'':'disabled')+'>'+(level>=maxLevel||p.ovr>=99?'МАКСИМУМ':'+1 OVR · '+ovrCost+' FC')+'</button><p>Уровень '+level+' из 5</p></section><section class="upgrade-section"><h3>Характеристики</h3><p>Улучшай отдельные параметры. Каждый параметр можно повысить 5 раз.</p>'+statsHtml+'</section><section class="upgrade-section upgrade-evolution"><h3>Эволюция карточки</h3><p>'+(p.evolved?'Эволюция уже выполнена.':level<3?'Нужно сначала достичь 3-го уровня OVR.':'Следующая редкость: '+nextRarity+'. Эволюция даёт +2 OVR и +2 ко всем характеристикам.')+'</p><button class="upgrade-action" type="button" data-upgrade-action="evolve" '+(canEvolve?'':'disabled')+'>'+(p.evolved?'ЭВОЛЮЦИЯ ЗАВЕРШЕНА':'ЭВОЛЮЦИЯ · 1200 FC')+'</button></section></div><div class="upgrade-note">Улучшения сохраняются в облаке после каждого действия. Максимальная характеристика и OVR — 99.</div>';
+}
+function applyPlayerUpgrade(action,stat){
+  const p=save.cards[activeUpgradeIndex];
+  if(!p)return;
+  ensureCardProgression(p);
+  let cost=0,message="";
+  if(action==="ovr"){
+    const level=p.upgrades.ovr;
+    cost=250+level*150;
+    if(level>=5||p.ovr>=99){notify("Рейтинг уже достиг максимума");return}
+    if(save.coins<cost){notify("Недостаточно FC");return}
+    p.ovr=Math.min(99,Number(p.ovr)+1);
+    Object.keys(p.stats).forEach(k=>{p.stats[k]=Math.min(99,Number(p.stats[k])+1)});
+    p.upgrades.ovr++;
+    message="OVR повышен до "+p.ovr;
+  }else if(action==="stat"){
+    const level=Number(p.upgrades.stats[stat])||0,value=Number(p.stats[stat])||0;
+    cost=100+level*75;
+    if(!upgradeStats.some(x=>x[0]===stat)||level>=5||value>=99){notify("Эту характеристику больше нельзя улучшить");return}
+    if(save.coins<cost){notify("Недостаточно FC");return}
+    p.stats[stat]=Math.min(99,value+1);
+    p.upgrades.stats[stat]=level+1;
+    message="Характеристика улучшена";
+  }else if(action==="evolve"){
+    if(p.evolved){notify("Эволюция уже выполнена");return}
+    if(p.upgrades.ovr<3){notify("Сначала прокачай OVR до 3-го уровня");return}
+    cost=1200;
+    if(save.coins<cost){notify("Недостаточно FC");return}
+    const rarityOrder=["Common","Rare","Elite","Legendary"],index=rarityOrder.indexOf(p.rarity);
+    if(index>=0&&index<rarityOrder.length-1)p.rarity=rarityOrder[index+1];
+    p.ovr=Math.min(99,Number(p.ovr)+2);
+    Object.keys(p.stats).forEach(k=>{p.stats[k]=Math.min(99,Number(p.stats[k])+2)});
+    p.evolved=true;
+    message="Эволюция завершена · "+p.rarity;
+  }else return;
+  save.coins-=cost;
+  persist();
+  renderUpgradeModal();
+  notify(message);
+}
+$("clubCards").addEventListener("click",e=>{const card=e.target.closest("[data-owned-index]");if(card)openUpgradeModal(Number(card.dataset.ownedIndex))});
+$("clubCards").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-owned-index]")){e.preventDefault();openUpgradeModal(Number(e.target.dataset.ownedIndex))}});
+$("upgradeContent").addEventListener("click",e=>{
+  const statButton=e.target.closest("[data-upgrade-stat]");
+  if(statButton){applyPlayerUpgrade("stat",statButton.dataset.upgradeStat);return}
+  const actionButton=e.target.closest("[data-upgrade-action]");
+  if(actionButton)applyPlayerUpgrade(actionButton.dataset.upgradeAction);
+});
+$("upgradeClose").onclick=()=>$("upgradeOverlay").classList.remove("open");
+$("upgradeOverlay").addEventListener("click",e=>{if(e.target===$("upgradeOverlay"))$("upgradeOverlay").classList.remove("open")});
+function renderClub(){
+  const arr=save.cards.map((p,i)=>({p,i})).filter(x=>clubFilter==="All"||x.p.rarity===clubFilter).reverse();
+  $("clubCards").innerHTML=arr.length?'<div style="grid-column:1/-1;color:#91a1b3;font-size:12px;margin-bottom:2px">Нажми на карточку игрока, чтобы открыть прокачку.</div>'+arr.map(({p,i})=>'<div class="owned-card" role="button" tabindex="0" data-owned-index="'+i+'">'+makeCard(p)+'</div>').join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';
+  $("clubCount").textContent=save.cards.length+" КАРТОЧЕК";
+}
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{clubFilter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));renderClub()});
 let dbRenderToken=0;
 function renderDB(){
