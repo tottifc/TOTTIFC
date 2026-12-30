@@ -1072,14 +1072,13 @@ $("memoryRestart")?.addEventListener("click",startMemoryGame);
 /* Tactical match prototype: player squad vs CPU-controlled AI */
 let activeMatch=null;
 function matchLineup(){
- const byPosition={};save.squad.forEach(slot=>{const p=save.cards[slot.i];if(p)byPosition[slots[slot.li][slot.si]]=p});
- const pick=(positions)=>positions.map(pos=>byPosition[pos]).filter(Boolean);
+ const linePlayers=li=>save.squad.filter(x=>x.li===li).sort((a,b)=>a.si-b.si).map(x=>save.cards[x.i]).filter(Boolean);
  const players=save.squad.map(x=>save.cards[x.i]).filter(Boolean);
- return {all:players,gk:pick(["GK"])[0],def:pick(["LB","CB","RB"]).slice(0,3),mid:pick(["CM","CDM","CAM"]).slice(0,3),att:pick(["LW","ST","RW"]).slice(0,3)};
+ return {all:players,att:linePlayers(0),mid:linePlayers(1),def:linePlayers(2),gk:linePlayers(3)[0]};
 }
 function buildAiLineup(){
  const choose=pos=>{const p=DB.filter(x=>x.pos===pos).sort((a,b)=>b.ovr-a.ovr);return p[Math.floor(Math.random()*Math.min(8,p.length))]||p[0]};
- return {gk:choose("GK"),def:[choose("LB"),choose("CB"),choose("RB")],mid:[choose("CM"),choose("CDM"),choose("CAM")],att:[choose("LW"),choose("ST"),choose("RW")]};
+ return {gk:choose("GK"),def:[choose("LB"),choose("CB"),choose("CB"),choose("RB")],mid:[choose("CM"),choose("CDM"),choose("CAM")],att:[choose("LW"),choose("ST"),choose("RW")]};
 }
 function matchPower(team){const list=[team.gk,...team.def,...team.mid,...team.att].filter(Boolean);return Math.round(list.reduce((n,p)=>n+(Number(p.ovr)||60),0)/Math.max(1,list.length))}
 function matchToken(p,role){return p?'<div class="match-player-token">'+makeCard(p)+'<small>'+p.name+'</small></div>':'<div class="match-player-token"><small>'+role+'</small></div>'}
