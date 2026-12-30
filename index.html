@@ -959,7 +959,7 @@ function startPenaltyTournament(){
 }
 function renderTournamentButtons(attr,selected){return ["left","center","right"].map((x,i)=>'<button type="button" '+attr+'="'+x+'" class="'+(selected===x?"active":"")+'">'+["ВЛЕВО","ПО ЦЕНТРУ","ВПРАВО"][i]+'</button>').join("")}
 function renderPenaltyTournament(){
- const root=$("penaltyTournamentMode");if(!root)return;const t=penaltyTournament;if(!t){root.innerHTML='<div class="penalty-placeholder">Турнир на 8 команд: четвертьфинал, полуфинал и финал.</div><button class="penalty-shoot-button" type="button" data-tournament-start>НАЧАТЬ ТУРНИР</button>';return}
+ const root=$("penaltyTournamentMode");if(!root)return;const t=penaltyTournament||loadPenaltyTournament();penaltyTournament=t;if(!t){root.innerHTML='<div class="penalty-placeholder">Турнир на 8 команд: четвертьфинал, полуфинал и финал.</div><button class="penalty-shoot-button" type="button" data-tournament-start>НАЧАТЬ ТУРНИР</button>';return}
  const stages=["ЧЕТВЕРТЬФИНАЛ","ПОЛУФИНАЛ","ФИНАЛ"];
  if(t.done){root.innerHTML='<div class="penalty-result"><h3>'+(t.champion==="Твоя команда"?"ТЫ ВЫИГРАЛ ТУРНИР!":"Турнир завершён")+'</h3><div class="duel-score">'+t.champion+'</div><p>'+(t.champion==="Твоя команда"?"Твоя команда стала чемпионом!":"Твоя команда выбыла.")+'</p><button class="penalty-restart" type="button" data-tournament-start>НОВЫЙ ТУРНИР</button></div>';return}
  const progress='<div class="penalty-progress"><span>'+stages[t.stage]+'</span><span>Раунд '+t.round+'</span></div>',score='<div class="duel-score"><span>Ты '+t.playerGoals+'</span> : <span>'+t.botGoals+' '+t.opponent+'</span></div>';
