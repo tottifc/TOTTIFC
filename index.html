@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-18"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-19"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1166,55 +1166,81 @@ function rankedDisplayName(){
  const raw=meta.display_name||meta.full_name||currentUser?.email?.split("@")[0]||"Игрок";
  return String(raw).replace(/[<>]/g,"").slice(0,24)||"Игрок";
 }
+async function rankedRpcWithTimeout(name,args){
+ let timer;
+ try{
+  return await Promise.race([
+   supabaseClient.rpc(name,args),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Сервер не ответил за 15 секунд. Проверь интернет и попробуй снова.")),15000)})
+  ]);
+ }finally{clearTimeout(timer)}
+}
+function rankedSearchFailed(message){
+ rankedQueueActive=false;clearTimeout(rankedQueueTimer);
+ $("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
+ $("matchLobbyStatus").textContent="Поиск не запущен: "+message;
+ notify("Рейтинговый онлайн: "+message);
+}
 async function startRankedOnline(){
- if(!currentUser){notify("Для рейтингового онлайна войди в аккаунт.");openAuth();return}
- const user=matchLineup(false);
- if(user.all.length!==11||!user.gk){$("matchLobbyStatus").textContent="Для рейтингового матча нужен полный состав 11/11.";notify("Сначала собери полный состав 11/11.");return}
- rankedQueueActive=true;
- $("matchStart").disabled=true;
- $("matchLobbyStatus").textContent="Ищем соперника с близким рейтингом...";
- $("matchQueueCancel").hidden=false;
- const {data,error}=await supabaseClient.rpc("join_ranked_queue",{
-  p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
-  p_team_power:matchPower(user),
-  p_display_name:rankedDisplayName(),
-  p_lineup:rankedLineupPayload(user)
- });
- if(error){
-  rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
-  $("matchLobbyStatus").textContent="Не удалось начать поиск соперника.";
-  notify("Ошибка онлайн-поиска: "+error.message);return;
- }
- if(data?.status==="matched"||data?.status==="active"){
-  rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
-  await loadRankedMatch(data.match_id);return;
- }
- $("matchLobbyStatus").textContent="Поиск соперника... Не закрывай игру.";
- pollRankedQueue();
+ if(rankedQueueActive)return;
+ try{
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw new Error("Не удалось проверить вход: "+sessionError.message);
+  const sessionUser=sessionData?.session?.user;
+  if(!sessionUser){currentUser=null;updateAccountButton();notify("Войди в аккаунт для рейтингового онлайна.");openAuth();return}
+  if(!currentUser||currentUser.id!==sessionUser.id)await syncUser(sessionUser);
+  if(!currentUser||currentUser.id!==sessionUser.id)throw new Error("Не удалось загрузить профиль аккаунта.");
+  const user=matchLineup(false);
+  if(user.all.length!==11||!user.gk){
+   $("matchLobbyStatus").textContent="Для рейтингового матча нужен полный состав 11/11.";
+   notify("Сначала собери полный состав 11/11.");return;
+  }
+  rankedQueueActive=true;
+  $("matchStart").disabled=true;
+  $("matchLobbyStatus").textContent="Подключаемся к серверу поиска...";
+  $("matchQueueCancel").hidden=false;
+  const {data,error}=await rankedRpcWithTimeout("join_ranked_queue",{
+   p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
+   p_team_power:matchPower(user),
+   p_display_name:rankedDisplayName(),
+   p_lineup:rankedLineupPayload(user)
+  });
+  if(error)throw new Error(error.message||"Ошибка join_ranked_queue");
+  if(data?.status==="matched"||data?.status==="active"){
+   rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
+   await loadRankedMatch(data.match_id);return;
+  }
+  if(data?.status!=="waiting")throw new Error("Сервер вернул неожиданный ответ: "+JSON.stringify(data));
+  $("matchLobbyStatus").textContent="Вы в очереди. Ищем соперника...";
+  rankedQueueTimer=setTimeout(pollRankedQueue,1500);
+ }catch(e){rankedSearchFailed(e?.message||String(e))}
 }
 async function pollRankedQueue(){
  if(!rankedQueueActive)return;
- const {data,error}=await supabaseClient.rpc("check_ranked_queue");
- if(error){notify("Ошибка поиска: "+error.message);rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;return}
- if(data?.status==="active"){
-  rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
-  await loadRankedMatch(data.match_id);return;
- }
- if(data?.status==="waiting"){
-  const team=matchLineup(false);
-  const retry=await supabaseClient.rpc("join_ranked_queue",{
-   p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
-   p_team_power:matchPower(team),p_display_name:rankedDisplayName(),p_lineup:rankedLineupPayload(team)
-  });
-  if(retry.error){notify("Ошибка подбора соперника: "+retry.error.message);rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;return}
-  if(retry.data?.status==="matched"||retry.data?.status==="active"){
+ try{
+  const {data,error}=await rankedRpcWithTimeout("check_ranked_queue");
+  if(error)throw new Error("Проверка очереди: "+error.message);
+  if(data?.status==="active"){
    rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
-   await loadRankedMatch(retry.data.match_id);return;
+   await loadRankedMatch(data.match_id);return;
   }
-  rankedQueueTimer=setTimeout(pollRankedQueue,2500);return;
- }
- rankedQueueActive=false;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;
- $("matchLobbyStatus").textContent="Поиск завершён. Нажми «Рейтинговый онлайн» ещё раз.";
+  if(data?.status==="waiting"){
+   const team=matchLineup(false);
+   const retry=await rankedRpcWithTimeout("join_ranked_queue",{
+    p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
+    p_team_power:matchPower(team),p_display_name:rankedDisplayName(),p_lineup:rankedLineupPayload(team)
+   });
+   if(retry.error)throw new Error("Повторный поиск: "+retry.error.message);
+   if(retry.data?.status==="matched"||retry.data?.status==="active"){
+    rankedQueueActive=false;clearTimeout(rankedQueueTimer);$("matchQueueCancel").hidden=true;
+    await loadRankedMatch(retry.data.match_id);return;
+   }
+   if(retry.data?.status!=="waiting")throw new Error("Неожиданный ответ сервера: "+JSON.stringify(retry.data));
+   $("matchLobbyStatus").textContent="Вы в очереди. Ищем соперника...";
+   rankedQueueTimer=setTimeout(pollRankedQueue,2500);return;
+  }
+  throw new Error("Сервер не видит вашу запись в очереди (ответ: "+JSON.stringify(data)+"). Нажми поиск ещё раз.");
+ }catch(e){rankedSearchFailed(e?.message||String(e))}
 }
 async function cancelRankedQueue(){
  rankedQueueActive=false;clearTimeout(rankedQueueTimer);
