@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-26"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261230-27"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1403,12 +1403,23 @@ document.addEventListener("click",e=>{const training=e.target.closest("#matchTra
 $("matchExit").onclick=async()=>{
  const m=activeMatch;
  if(m?.online){
+  const matchId=m.id;
   $("matchExit").disabled=true;
-  const {error}=await supabaseClient.rpc("forfeit_ranked_match",{p_match_id:m.id});
-  if(error){$("matchExit").disabled=false;notify("Не удалось завершить матч: "+error.message);return}
-  const {data:row,error:readError}=await supabaseClient.from("ranked_matches").select("*").eq("id",m.id).single();
-  if(readError||!row){$("matchExit").disabled=false;notify("Матч завершён на сервере, но результат не загрузился. Перезайди в матч.");return}
-  applyRankedMatchRow(row);$("matchExit").disabled=false;return;
+  try{
+   const {data:result,error}=await supabaseClient.rpc("forfeit_ranked_match",{p_match_id:matchId});
+   const {data:row,error:readError}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
+   if(readError||!row)throw new Error(error?.message||readError?.message||"Не удалось получить результат матча");
+   if(row.status==="finished"){
+    onlineFinishHandledMatchId=null;
+    finishOnlineMatch(row);
+    return;
+   }
+   throw new Error(error?.message||"Сервер не подтвердил завершение матча");
+  }catch(e){
+   notify("Не удалось завершить матч: "+(e?.message||String(e)));
+   $("matchExit").disabled=false;
+   return;
+  }
  }
  activeMatch=null;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false;
 };
