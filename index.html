@@ -269,6 +269,16 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .profile-picker-card .fc-card{width:100%;min-width:0;pointer-events:none}.profile-picker-card.selected{border:2px solid #b5eb59;background:#20351e}
 .profile-picker-card small{display:block;margin-top:5px;font-size:9px;color:#b9c9ad}
 @media(max-width:600px){.profile-best-cards{gap:7px}.profile-showcase-slot{min-height:150px;padding:4px}.profile-showcase-slot .fc-card{max-width:100%}.profile-picker-overlay{padding:12px}.profile-picker-panel{padding:13px}.profile-picker-grid{gap:6px}}
+
+/* Profile nickname and avatar editing */
+.profile-edit-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.profile-edit-name{display:flex;flex:1 1 260px;gap:7px;min-width:0}
+.profile-edit-name input{flex:1;min-width:0;padding:10px 11px;border:1px solid #536a45;border-radius:9px;background:#09130d;color:#f2f6ed;font-size:12px}
+.profile-edit-name button,.profile-edit-avatar label{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #829d53;border-radius:9px;background:#263d22;color:#e5f4ce;font-size:10px;font-weight:850;cursor:pointer}
+.profile-edit-avatar input{display:none}
+.profile-avatar{overflow:hidden;padding:0}
+.profile-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+@media(max-width:600px){.profile-edit-name{flex-basis:100%}.profile-edit-name button{font-size:9px;padding:9px}.profile-edit-avatar label{width:100%}}
 </style></head><body><div class="shell">
 <header class="topbar"><div class="logo">FOOTBALL <i>CARDS</i></div><div class="topright"><div class="coins"><span class="fc-coin" aria-hidden="true"><span>FC</span></span><span id="coins">1000</span><small>FC</small></div><button class="profile" id="accountButton" type="button" style="border:0;color:white">Войти</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-label">ГЛАВНОЕ МЕНЮ</div>
@@ -328,6 +338,10 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  <div class="profile-page">
   <div class="profile-hero">
    <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">T</div><div><div class="profile-kicker">ПРОФИЛЬ ИГРОКА</div><h1 id="profileName">Игрок TOTTIFC</h1><div class="profile-level" id="profileLevel">Уровень клуба · 1</div></div></div>
+   <div class="profile-edit-tools">
+    <div class="profile-edit-name"><input id="profileNicknameInput" type="text" maxlength="20" placeholder="Твой ник (2–20 символов)"><button id="profileSaveNickname" type="button">СОХРАНИТЬ НИК</button></div>
+    <div class="profile-edit-avatar"><label for="profileAvatarFile">СМЕНИТЬ АВАТАРКУ</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+   </div>
    <div class="profile-wallet"><div><span class="profile-currency-icon">FC</span><b id="profileCoins">0</b><small>Монеты</small></div><div><span class="profile-cash-icon">◆</span><b id="profilePacks">0</b><small>Наборы открыты</small></div></div>
    <div class="profile-progress"><div><span>Прогресс коллекции</span><b id="profileProgressText">0 / 10</b></div><i><span id="profileProgressBar"></span></i></div>
   </div>
@@ -546,7 +560,9 @@ async function syncUser(user){
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
       rankedRating:Math.max(0,Math.round(Number.isFinite(Number(remote.rankedRating))?Number(remote.rankedRating):Number(local.rankedRating)||1000)),
-      penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame)
+      penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame),
+      profileAvatar:remote.profileAvatar||local.profileAvatar||"",
+      profileFeatured:Array.isArray(remote.profileFeatured)&&remote.profileFeatured.length?remote.profileFeatured:(Array.isArray(local.profileFeatured)?local.profileFeatured:[])
     };
     notify("Сохранение синхронизировано");
   }else{
@@ -664,12 +680,52 @@ $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
 })();
 function notify(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2200)}
 
+
+$("profileSaveNickname").onclick=async()=>{
+ if(!currentUser){notify("Сначала войди в аккаунт.");openAuth();return}
+ const nickname=$("profileNicknameInput").value.trim();
+ if(nickname.length<2||nickname.length>20){notify("Ник должен содержать от 2 до 20 символов.");return}
+ const button=$("profileSaveNickname");button.disabled=true;
+ const {data,error}=await supabaseClient.rpc("set_my_ranked_nickname",{p_nickname:nickname});
+ button.disabled=false;
+ if(error){notify("Не удалось сохранить ник: "+error.message);return}
+ rankedNickname=String(data||nickname).slice(0,20);
+ $("profileName").textContent=rankedNickname;
+ $("profileAvatar").innerHTML=save.profileAvatar?'<img alt="Аватар профиля" src="'+save.profileAvatar+'">':(rankedNickname[0]||"T").toUpperCase();
+ $("nicknameInput").value=rankedNickname;updateAccountButton();
+ notify("Ник изменён.");
+};
+$("profileAvatarFile").onchange=event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){notify("Выбери PNG, JPG или WebP.");event.target.value="";return}
+ if(file.size>8*1024*1024){notify("Размер изображения — максимум 8 МБ.");event.target.value="";return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas"),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   const avatar=canvas.toDataURL("image/jpeg",.78);
+   if(avatar.length>450000){notify("Изображение слишком большое после обработки.");return}
+   save.profileAvatar=avatar;persist();renderProfile();notify("Аватарка обновлена.");
+  };
+  img.onerror=()=>notify("Не удалось открыть изображение.");
+  img.src=String(reader.result);
+ };
+ reader.onerror=()=>notify("Не удалось прочитать файл.");
+ reader.readAsDataURL(file);
+ event.target.value="";
+};
+
 let profilePickerSlot=0;
 function renderProfile(){
  const cards=Array.isArray(save.cards)?save.cards:[];
  const count=cards.length,level=1+Math.floor(count/10),progress=count%10;
  const name=rankedNickname||(currentUser?.email?currentUser.email.split("@")[0]:"Игрок TOTTIFC");
- $("profileName").textContent=name;$("profileAvatar").textContent=(name.trim()[0]||"T").toUpperCase();
+ $("profileName").textContent=name;
+ $("profileNicknameInput").value=name;
+ $("profileAvatar").innerHTML=save.profileAvatar?'<img alt="Аватар профиля" src="'+save.profileAvatar+'">':(name.trim()[0]||"T").toUpperCase();
  $("profileLevel").textContent="Уровень клуба · "+level;
  $("profileCoins").textContent=(Number(save.coins)||0).toLocaleString("ru-RU");$("profilePacks").textContent=Number(save.packs)||0;
  $("profileProgressText").textContent=progress+" / 10 карточек";$("profileProgressBar").style.width=(progress*10)+"%";
