@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-57"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-58"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -148,7 +148,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .penalty-net{top:12px;height:145px;left:5%;right:5%;background-color:#14251e}
 .penalty-keeper{top:93px;width:86px;height:155px}
 .penalty-keeper.dive-left{left:22%;top:75px}.penalty-keeper.dive-right{left:78%;top:75px}.penalty-keeper.dive-center{top:60px}
-.penalty-keeper.dive-top{transform:translateY(-42px);transition: left .35s ease,top .35s ease,transform .35s ease}.penalty-keeper.dive-middle{transform:translateY(-8px);transition:left .35s ease,top .35s ease,transform .35s ease}.penalty-keeper.dive-low{transform:translateY(25px);transition:left .35s ease,top .35s ease,transform .35s ease}
+
 .penalty-aim-point{position:absolute;z-index:6;width:24px;height:24px;border:2px solid #fff;border-radius:50%;background:#c9ff63aa;box-shadow:0 0 0 5px #c9ff6333;transform:translate(-50%,-50%);pointer-events:none}
 .penalty-power-wrap{max-width:500px;margin:14px auto 10px}
 .penalty-power-label{display:flex;justify-content:space-between;font-size:11px;color:#b8c7bd;margin-bottom:7px}
@@ -1516,35 +1516,38 @@ function launchPenaltyShot(x,y,power){
  const w=pitch.clientWidth,h=pitch.clientHeight;
  const targetX=clampPenalty(x,12,w-12),targetY=clampPenalty(y,25,150);
  const direction=targetX<w*.36?"left":targetX>w*.64?"right":"center";
- const heightPenalty=targetY<36;
- const heightZone=targetY<65?"top":targetY<108?"middle":"low";
- const powerFactor=(power-20)/80;
- const keeperChance=clampPenalty(level.keeperChance*(1.12-powerFactor*.25),.10,.95);
- const zones=["top","middle","low"];
- let keeperDirection;
- if(Math.random()<keeperChance)keeperDirection=direction;
- else {const alternatives=["left","center","right"].filter(v=>v!==direction);keeperDirection=alternatives[Math.floor(Math.random()*alternatives.length)];}
- let keeperHeight;
- if(Math.random()<keeperChance)keeperHeight=heightZone;
- else {const alternatives=zones.filter(v=>v!==heightZone);keeperHeight=alternatives[Math.floor(Math.random()*alternatives.length)];}
- const keeper=root.querySelector("[data-penalty-keeper]");
- const message=root.querySelector("[data-penalty-message]");
- const targetDistance=Math.abs(targetX-w/2)/(w/2);
- const effectiveReach=level.reach-powerFactor*.12;
- const heightReach=heightZone==="top"?.78:heightZone==="middle"?1:.82;
- const saved=keeperDirection===direction&&keeperHeight===heightZone&&!heightPenalty&&targetDistance<=effectiveReach&&Math.random()<heightReach;
- const netLeft=w*.07,netRight=w*.93;
- const crossbarHit=targetY<=31&&targetX>=netLeft+4&&targetX<=netRight-4;
- const postHit=(targetX<=netLeft+19||targetX>=netRight-19)&&targetY>=16&&targetY<=147;
- const frameHit=crossbarHit||postHit;
- const scored=!saved&&!heightPenalty&&!frameHit;
+  const heightZone=targetY<65?"top":targetY<108?"middle":"low";
+  const powerFactor=(power-20)/80;
+  const keeperChance=clampPenalty(level.keeperChance*(1.12-powerFactor*.25),.10,.95);
+  const zones=["top","middle","low"],directions=["left","center","right"];
+  const guessedCorrectZone=Math.random()<keeperChance;
+  let keeperDirection,keeperHeight;
+  if(guessedCorrectZone){keeperDirection=direction;keeperHeight=heightZone;}
+  else{
+   const alternatives=[];
+   directions.forEach(dx=>zones.forEach(dy=>{if(dx!==direction||dy!==heightZone)alternatives.push({x:dx,y:dy})}));
+   const guess=alternatives[Math.floor(Math.random()*alternatives.length)];
+   keeperDirection=guess.x;keeperHeight=guess.y;
+  }
+  const keeper=root.querySelector("[data-penalty-keeper]");
+  const message=root.querySelector("[data-penalty-message]");
+  const targetDistance=Math.abs(targetX-w/2)/(w/2);
+  const effectiveReach=level.reach-powerFactor*.12;
+  const heightReach=heightZone==="top"?.78:heightZone==="middle"?1:.82;
+  const netLeft=w*.07,netRight=w*.93,netTop=17,netBottom=147;
+  const insideGoal=targetX>netLeft+5&&targetX<netRight-5&&targetY>netTop&&targetY<netBottom;
+  const crossbarHit=targetY<=netTop&&targetX>netLeft&&targetX<netRight;
+  const postHit=(targetX<=netLeft+5||targetX>=netRight-5)&&targetY>netTop&&targetY<netBottom;
+  const frameHit=crossbarHit||postHit;
+  const saved=guessedCorrectZone&&keeperDirection===direction&&keeperHeight===heightZone&&insideGoal&&targetDistance<=effectiveReach&&Math.random()<heightReach;
+  const scored=!saved&&insideGoal&&!frameHit;
  keeper.classList.remove("dive-left","dive-right","dive-center","dive-top","dive-middle","dive-low");
  keeper.classList.add("dive-"+keeperDirection,"dive-"+keeperHeight);
  ball.classList.remove("dragging");ball.classList.add("flying");
  ball.style.transitionDuration=level.reaction+"ms";
  ball.style.left=targetX+"px";ball.style.top=targetY+"px";
  ball.style.transform="translate(-50%,-50%) scale("+(.72+power/250)+")";
- message.textContent=heightPenalty?"МЯЧ ВЫШЕ ПЕРЕКЛАДИНЫ!":frameHit?"ПОПАДАНИЕ В ШТАНГУ!":saved?"ВРАТАРЬ ОТБИЛ УДАР!":"УДАР — ГОЛ!";
+ message.textContent=!insideGoal?(targetY<=17?"МЯЧ ВЫШЕ ПЕРЕКЛАДИНЫ!":targetY>=147?"МЯЧ НИЖЕ ВОРОТ!":"МИМО ВОРОТ"):frameHit?"ПОПАДАНИЕ В ШТАНГУ!":saved?"ВРАТАРЬ ОТБИЛ УДАР!":"УДАР — ГОЛ!";
  message.style.color=scored?"#d9f38d":"#ffbd83";
  setTimeout(()=>{
   mode.shots++;if(scored)mode.goals++;
