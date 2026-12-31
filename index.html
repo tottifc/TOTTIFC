@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-68"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-69"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1285,6 +1285,8 @@ function openPack(){
  const finish=()=>{
   if(finished||!overlay.isConnected)return;
   finished=true;
+  const rarityLabels={common:"ОБЫЧНАЯ",rare:"РЕДКАЯ",elite:"ЭЛИТНАЯ",legendary:"ЛЕГЕНДАРНАЯ",icon:"ICON",ultimate:"ULTIMATE",limited:"LIMITED"};
+  const title=overlay.querySelector(".pack-cine-title");title.textContent=rarityLabels[rarity]||"РЕДКОСТЬ";title.classList.add("rarity-called");
   overlay.classList.add("revealing");
   cardSlot.innerHTML=makeCard(p);
   overlay.querySelector(".pack-cine-name").textContent=p.name+" · "+p.ovr+" OVR";
@@ -2189,7 +2191,7 @@ if("serviceWorker" in navigator){
  const label=document.getElementById("tottiLoadLabel");
  if(!screen||!label)return;
  const localVersion=document.querySelector('meta[name="app-version"]')?.content||"";
- let busy=false,bootFinished=false;
+ let busy=false,bootFinished=false,reloadStarted=false;
  const controls=document.createElement("div");
  controls.style.cssText="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px";
  const makeButton=(caption,action)=>{
@@ -2215,7 +2217,8 @@ if("serviceWorker" in navigator){
   const manifest=await readJson("version.json");
   const target=String(manifest.version||"");
   if(!target)throw new Error("Нет номера версии");
-  if(target!==localVersion){
+  if(target!==localVersion&&!reloadStarted){
+    reloadStarted=true;
    label.textContent="ОБНОВЛЕНИЕ "+target+" · ПЕРЕЗАПУСК";
    if(fill)fill.style.width="100%";
    showScreen();
@@ -2255,11 +2258,12 @@ if("serviceWorker" in navigator){
    makeButton("ПРОДОЛЖИТЬ",()=>{bootFinished=true;hideScreen()});
   }
  }
- window.addEventListener("load",startupCheck,{once:true});
+ if(document.readyState==="complete")startupCheck();
+  else window.addEventListener("load",startupCheck,{once:true});
  // Если вкладка уже была открыта, проверяем снова при возврате на неё.
- document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"&&bootFinished){
-   checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));
-  }
- });
+ const backgroundCheck=()=>{if(document.visibilityState==="visible"&&bootFinished&&!reloadStarted)checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));};
+ document.addEventListener("visibilitychange",backgroundCheck);
+ window.addEventListener("focus",backgroundCheck);
+ window.addEventListener("pageshow",backgroundCheck);
+ setInterval(backgroundCheck,60000);
 })();</script></body></html>
