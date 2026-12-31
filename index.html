@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-82"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-83"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2523,7 +2523,7 @@ $("matchExit").onclick=async()=>{
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===getLocalDayKey()?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
-// Автоматическая перезагрузка отключена: она мешала стабильной работе игры.
+// Service Worker отключён, чтобы старая версия не удерживалась в кэше.
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.getRegistrations().then(registrations=>Promise.all(registrations.map(registration=>registration.unregister()))).catch(error=>console.warn("Не удалось отключить Service Worker:",error));
@@ -2608,10 +2608,10 @@ if("serviceWorker" in navigator){
  // Скрипт находится в конце body: DOM уже готов. Не ждём window.load,
  // потому что внешние изображения и другие ресурсы могут задержать это событие.
  startupCheck();
- // Если вкладка уже была открыта, проверяем снова при возврате на неё.
- const backgroundCheck=()=>{if(document.visibilityState==="visible"&&bootFinished&&!reloadStarted)checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));};
+ // Автоматически проверяем публикацию, пока игра открыта. При новой версии перезапускаем страницу через экран загрузки.
+ const backgroundCheck=()=>{if(document.visibilityState==="visible"&&bootFinished&&!busy&&!reloadStarted)checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));};
  document.addEventListener("visibilitychange",backgroundCheck);
  window.addEventListener("focus",backgroundCheck);
  window.addEventListener("pageshow",backgroundCheck);
- setInterval(backgroundCheck,60000);
+ setInterval(backgroundCheck,10000);
 })();</script></body></html>
