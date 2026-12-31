@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-118"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-119"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1575,7 +1575,7 @@ let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=p.photo||(p.id==="francesco-totti-limited"||p.name==="Francesco Totti"||p.name==="Totti"?"https://cloud.rtl.it/RTLFM/News/Article/600x600/francesco-totti-infinito-mentre-icardi-rilancia-l-inter-sdcs7.jpg":(VERIFIED_PLAYER_PHOTOS[p.name]||savedSportsPhotos[p.name]||PLAYER_PHOTOS[p.name]||""));
 let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+escapeHtml(p.name)+'" data-player="'+escapeHtml(p.name)+'" loading="eager" onload="pinOwnedPlayerPhoto(this.dataset.player,this.currentSrc||this.src);markStaticPhotoLoaded(this.dataset.player)" onerror="handleStaticPhotoError(this)">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
 const evoStyle=p.evolved?(p.evoStyle==="royal"?"royal":"phantom"):"";
-return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved '+evoStyle:'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.evolved?(evoStyle==="royal"?"ROYAL EVO · ":"PHANTOM EVO · "):'')+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
+return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved '+evoStyle:'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.edition?escapeHtml(p.edition):(p.evolved?(evoStyle==="royal"?"ROYAL EVO · ":"PHANTOM EVO · "):'')+p.rarity.toUpperCase())+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
 
 // Портреты игроков загружаются из TheSportsDB.
@@ -2859,7 +2859,7 @@ function claimDailyLogin(){
   if(state.streak===7&&!state.tottiClaimed){
    const totti=DB.find(p=>p.id==="francesco-totti-limited");
    if(!totti){state.streak=6;state.lastClaimDate="";notify("Карточка TOTTI не найдена в базе.");return}
-   save.cards.push({...totti,rewardTag:"daily-login-"+today});
+   save.cards.push({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION",rewardTag:"daily-login-"+today});
    state.tottiClaimed=true;
    notify("Седьмой день! TOTTI ULTIMATE EDITION добавлен в коллекцию.");
   }else{
