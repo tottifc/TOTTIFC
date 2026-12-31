@@ -1887,7 +1887,7 @@ function buildAiLineup(targetPower=75){
  const names=matchBotNames.slice().sort(()=>Math.random()-.5);
  return {name:names[0],gk:choose("GK"),def:[choose("LB"),choose("CB"),choose("CB"),choose("RB")],mid:[choose("CM"),choose("CDM"),choose("CAM")],att:[choose("LW"),choose("ST"),choose("RW")]};
 }
-function matchPower(t){const a=[t.gk,...t.def,...t.mid,...t.att].filter(Boolean);return Math.round(a.reduce((n,p)=>n+(Number(p.ovr)||60),0)/Math.max(1,a.length))}
+function matchPower(t){const a=[t.gk,...t.def,...t.mid,...t.att].filter(Boolean);return Math.max(1,Math.min(99,Math.round(a.reduce((n,p)=>n+(Number(p.ovr)||60),0)/Math.max(1,a.length))))}
 function matchUserPower(){return matchPower(matchLineup(true))}
 function matchToken(p){return p?'<div class="match-player-token">'+makeCard(p)+'<small>'+p.name+'</small></div>':'<div class="match-player-token"><small>Игрок</small></div>'}
 function matchScenePlayers(){const m=activeMatch,u=m.user,a=m.ai;if(m.phase==="defense")return [u.gk,u.def[0],u.def[3]||u.def[2],u.mid[0]];return [a.gk,u.att[0],u.att[1]||u.att[2],u.mid[2]||u.mid[1]]}
@@ -1948,7 +1948,9 @@ function finishMatch(){
 }
 
 function rankedLineupPayload(team){
- return {gk:team.gk,def:team.def,mid:team.mid,att:team.att,profileAvatar:String(save.profileAvatar||""),tactic:["balance","pressing","control","counter"].includes(save.squadTactic)?save.squadTactic:"balance"};
+ const compact=p=>p?{id:p.id,ovr:Number(p.ovr)||60,stats:Object.fromEntries(["pac","sho","pas","dri","def","phy"].map(k=>[k,Number(p.stats?.[k])||Number(p.ovr)||60])),evolved:!!p.evolved}:null;
+ const avatar=String(save.profileAvatar||"");
+ return {gk:compact(team.gk),def:(team.def||[]).map(compact).filter(Boolean),mid:(team.mid||[]).map(compact).filter(Boolean),att:(team.att||[]).map(compact).filter(Boolean),profileAvatar:avatar.length<=4000?avatar:"",tactic:["balance","pressing","control","counter"].includes(save.squadTactic)?save.squadTactic:"balance"};
 }
 function escapeHtml(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
