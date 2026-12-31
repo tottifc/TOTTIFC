@@ -334,16 +334,55 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  .topbar .topright>.profile{padding:0 5px;font-size:10px}
  .topbar #accountButton{max-width:104px}
 }
+
+/* TOTTIFC navigation redesign */
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.dashboard-tile{position:relative;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:17px;border:1px solid #ffffff20;border-radius:17px;color:#f5f8fb;text-align:left;overflow:hidden;box-shadow:0 10px 24px #0002;transition:transform .18s,border-color .18s}
+.dashboard-tile:active{transform:scale(.985)}
+.dashboard-tile b{font-size:17px;font-weight:950;z-index:1}
+.dashboard-tile small{font-size:11px;color:#d2deea;z-index:1}
+.dashboard-icon{position:absolute;right:17px;top:13px;font-size:34px;opacity:.9}
+.dashboard-arrow{position:absolute;right:16px;bottom:15px;font-size:24px;color:#ffffffb8}
+.dashboard-play{background:linear-gradient(135deg,#214f64,#172d43 72%)}
+.dashboard-squad{background:linear-gradient(135deg,#315a3b,#172e25 72%)}
+.dashboard-games{background:linear-gradient(135deg,#51417a,#282342 72%)}
+.dashboard-store{background:linear-gradient(135deg,#73552d,#392b20 72%)}
+.dashboard-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.dashboard-shortcuts button{padding:9px 12px;border:1px solid #2b3c4d;border-radius:10px;background:#14212d;color:#b8c8d6;font-size:11px;font-weight:800}
+.mobile-nav{display:none}
+@media(max-width:760px){
+ .layout{display:block;padding-top:12px}
+ .sidebar{display:none}
+ .content{padding-bottom:84px}
+ .dashboard-grid{gap:9px;margin:14px 0}
+ .dashboard-tile{min-height:118px;padding:14px;border-radius:14px}
+ .dashboard-tile b{font-size:15px}
+ .dashboard-tile small{font-size:10px;max-width:85%}
+ .dashboard-icon{font-size:29px;right:12px;top:10px}
+ .dashboard-shortcuts{gap:6px}
+ .dashboard-shortcuts button{flex:1 1 auto;padding:9px 8px;font-size:10px}
+ .mobile-nav{position:fixed;z-index:9998;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #344656;background:#0c151fee;backdrop-filter:blur(16px)}
+ .mobile-nav-btn{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#91a4b5}
+ .mobile-nav-btn span{font-size:20px;line-height:1.1}
+ .mobile-nav-btn small{font-size:9px;font-weight:800}
+ .mobile-nav-btn.active{background:#203343;color:#c9ff63}
+}
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown">♛</div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <div class="shell">
 <header class="topbar"><div class="logo">FOOTBALL <i>CARDS</i></div><div class="topright"><div class="coins"><span class="fc-coin" aria-hidden="true"><span>FC</span></span><span id="coins">1000</span><small>FC</small></div><button class="profile" id="friendsOpenButton" type="button" style="border:1px solid #53697c;color:white;background:#182633">Друзья</button><button class="profile" id="accountButton" type="button" style="border:0;color:white">Войти</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-label">ГЛАВНОЕ МЕНЮ</div>
-<button class="navbtn active" data-tab="home"><span class="ico">⌂</span>Главная</button><button class="navbtn" data-tab="store"><span class="ico">▣</span>Магазин паков</button><button class="navbtn" data-tab="club"><span class="ico">♙</span>Мой клуб</button><button class="navbtn" data-tab="squad"><span class="ico">⚽</span>Состав</button><button class="navbtn" data-tab="match"><span class="ico">🏟</span>Матч</button><button class="navbtn" data-tab="database"><span class="ico">▤</span>База игроков</button><button class="navbtn" data-tab="news"><span class="ico">◉</span>Новости</button><button class="navbtn" data-tab="minigames"><span class="ico">⚽</span>Мини-игры</button>
+<button class="navbtn active" data-tab="home"><span class="ico">⌂</span>Главная</button><div class="side-label">ИГРА</div><button class="navbtn" data-tab="match"><span class="ico">⚽</span>Играть</button><button class="navbtn" data-tab="minigames"><span class="ico">🎮</span>Мини-игры</button><div class="side-label">МОЙ КЛУБ</div><button class="navbtn" data-tab="squad"><span class="ico">♟</span>Состав и тактика</button><button class="navbtn" data-tab="club"><span class="ico">▣</span>Коллекция</button><button class="navbtn" data-tab="store"><span class="ico">▤</span>Магазин</button><div class="side-label">ЕЩЁ</div><button class="navbtn" data-tab="database"><span class="ico">⌕</span>База игроков</button><button class="navbtn" data-tab="news"><span class="ico">◉</span>Новости</button>
 <div class="sidefoot">ULTIMATE CLUB · SEASON 01<br>Твой футбольный мир</div></aside>
 <main class="content">
 <section class="section active" id="home"><div class="welcome"><div><div class="kicker">ТВОЙ ФУТБОЛЬНЫЙ ПУТЬ</div><h1>Добро пожаловать в клуб.</h1><p>Собирай звёзд. Создавай историю.</p></div><div class="season">SEASON 01 · ULTIMATE CLUB</div></div>
 <div class="hero"><div class="hero-banner"><div class="kicker">SPECIAL DROP</div><h2>Твоя следующая легенда ждёт тебя.</h2><p>Открывай наборы и пополняй коллекцию игроками разных поколений.</p><button onclick="showTab('store')">ОТКРЫТЬ МАГАЗИН →</button></div><div class="hero-stats"><div class="stat"><strong id="statCards">0</strong><span>КАРТОЧЕК В КЛУБЕ</span></div><div class="stat"><strong id="statBest">—</strong><span>ЛУЧШИЙ РЕЙТИНГ</span></div><div class="stat"><strong id="statPacks">0</strong><span>ОТКРЫТО НАБОРОВ</span></div><div class="stat"><strong id="statUnique">0</strong><span>УНИКАЛЬНЫХ ИГРОКОВ</span></div></div></div>
-<div class="quickrow"><button class="quick" onclick="showTab('store')"><b>▣ Магазин паков</b><span>Попробуй получить легенду</span></button><button class="quick" onclick="showTab('club')"><b>♙ Моя коллекция</b><span>Все твои футболисты</span></button><button class="quick" onclick="showTab('squad')"><b>⚽ Собрать состав</b><span>Формация 4-3-3</span></button></div>
+<div class="dashboard-grid">
+<button class="dashboard-tile dashboard-play" type="button" onclick="showTab('match')"><span class="dashboard-icon">⚽</span><b>Играть</b><small>Онлайн и тренировка</small><span class="dashboard-arrow">›</span></button>
+<button class="dashboard-tile dashboard-squad" type="button" onclick="showTab('squad')"><span class="dashboard-icon">♟</span><b>Моя команда</b><small>Состав и тактика</small><span class="dashboard-arrow">›</span></button>
+<button class="dashboard-tile dashboard-games" type="button" onclick="showTab('minigames')"><span class="dashboard-icon">🎮</span><b>Мини-игры</b><small>Пенальти и «Найди пару»</small><span class="dashboard-arrow">›</span></button>
+<button class="dashboard-tile dashboard-store" type="button" onclick="showTab('store')"><span class="dashboard-icon">▣</span><b>Магазин</b><small>Наборы и новые игроки</small><span class="dashboard-arrow">›</span></button>
+</div>
+<div class="dashboard-shortcuts"><button type="button" onclick="showTab('club')">♙ Моя коллекция</button><button type="button" onclick="showTab('database')">▤ База игроков</button><button type="button" onclick="showTab('news')">◉ Новости</button></div>
 <div class="daily-quests-panel"><div class="daily-quests-heading"><div><div class="kicker">DAILY CHALLENGES</div><h2>Ежедневные задания</h2></div><small>Обновляются каждый день</small></div><div id="dailyQuests" class="daily-quests-list"></div></div><div class="section-title"><h2>Последнее приобретение</h2><small>ТВОЯ НОВАЯ КАРТОЧКА</small></div><div id="lastCard" class="lastcard"><div class="empty">Здесь появится твой последний футболист.<br>Открой набор в магазине.</div></div></section>
 <section class="section" id="store"><div class="welcome"><div><div class="kicker">TRANSFER MARKET</div><h1>Магазин наборов</h1><p>Каждый игрок имеет постоянный рейтинг из базы данных.</p></div></div><div class="packlayout"><div class="packfeature"><div class="pack-stage"><div class="packvisual"><b>FC</b><span>ULTIMATE PACK</span></div><div id="packReveal" class="pack-reveal-stage" aria-live="polite"></div></div><h3>ULTIMATE PLAYER PACK</h3><p>1 футболист · рейтинг и редкость определены базой</p><button class="mainbtn" id="openPack">ОТКРЫТЬ НАБОР · 100 FC</button><button class="secondary" id="dailyReward" style="margin-top:10px;width:100%;padding:11px;border:1px solid #53677a;border-radius:9px;background:#253746;color:#eef6ff;font-weight:900">ПОЛУЧИТЬ ЕЖЕДНЕВНЫЕ 100 FC</button><p id="rewardStatus" style="font-size:11px;color:#aab8c5;margin:8px 0 0">Бесплатная награда раз в сутки.</p></div><aside class="odds"><h3>Вероятность редкости</h3><div class="odd"><span><i class="dot" style="background:#e8c66c"></i>Limited</span>0,1%</div><div class="odd"><span><i class="dot" style="background:#51e4d7"></i>Ultimate</span>0,2%</div><div class="odd"><span><i class="dot" style="background:#fff0bd"></i>Icon</span>1%</div><div class="odd"><span><i class="dot gold"></i>Legendary</span>4%</div><div class="odd"><span><i class="dot purple"></i>Elite</span>12%</div><div class="odd"><span><i class="dot blue"></i>Rare</span>35%</div><div class="odd"><span><i class="dot gray"></i>Common</span>47,7%</div><p style="color:#8193a5;font-size:11px">Рейтинг не генерируется случайно. У каждого игрока фиксированный OVR в базе.</p></aside></div><div class="section-title"><h2>Последний выпавший игрок</h2></div><div id="storeLast" class="lastcard"><div class="empty">Пока наборы не открывались.</div></div></section>
 <section class="section" id="club"><div class="welcome"><div><div class="kicker">PLAYER COLLECTION</div><h1>Мой клуб</h1><p>Твои карточки и футбольная коллекция.</p></div></div><div class="filterbar" id="filters"><button class="active" data-filter="All">Все</button><button data-filter="Limited">Limited</button><button data-filter="Ultimate">Ultimate</button><button data-filter="Icon">Icon</button><button data-filter="Legendary">Legendary</button><button data-filter="Elite">Elite</button><button data-filter="Rare">Rare</button><button data-filter="Common">Common</button></div><div class="section-title"><h2>Коллекция игроков</h2><small id="clubCount">0 КАРТОЧЕК</small></div><div class="cardgrid" id="clubCards"></div></section>
@@ -467,7 +506,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
   </div>
 </section>
 
-</main></div></div><div class="toast" id="toast"></div><div class="profile-picker-overlay" id="profilePickerOverlay" aria-hidden="true"><div class="profile-picker-panel" role="dialog" aria-modal="true" aria-label="Выбрать карточку"><div class="profile-picker-head"><div><h2>Выбрать карточку</h2><small id="profilePickerPlace">Место 1 из 3</small></div><button type="button" id="profilePickerClose" aria-label="Закрыть">×</button></div><div class="profile-picker-search"><input id="profilePickerSearch" type="search" placeholder="Имя игрока"><button type="button" id="profilePickerSearchButton">Найти</button></div><button type="button" class="profile-picker-remove" id="profilePickerRemove" hidden>Убрать с витрины</button><div class="profile-picker-grid" id="profilePickerGrid"></div></div></div>
+</main><nav class="mobile-nav" aria-label="Основная навигация"><button type="button" class="mobile-nav-btn active" data-mobile-tab="home"><span>⌂</span><small>Главная</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="friendsPage"><span>♧</span><small>Друзья</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="ranking"><span>🏆</span><small>Рейтинг</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="profile"><span>◉</span><small>Профиль</small></button></nav></div></div><div class="toast" id="toast"></div><div class="profile-picker-overlay" id="profilePickerOverlay" aria-hidden="true"><div class="profile-picker-panel" role="dialog" aria-modal="true" aria-label="Выбрать карточку"><div class="profile-picker-head"><div><h2>Выбрать карточку</h2><small id="profilePickerPlace">Место 1 из 3</small></div><button type="button" id="profilePickerClose" aria-label="Закрыть">×</button></div><div class="profile-picker-search"><input id="profilePickerSearch" type="search" placeholder="Имя игрока"><button type="button" id="profilePickerSearchButton">Найти</button></div><button type="button" class="profile-picker-remove" id="profilePickerRemove" hidden>Убрать с витрины</button><div class="profile-picker-grid" id="profilePickerGrid"></div></div></div>
 <div class="upgrade-overlay" id="upgradeOverlay" aria-modal="true" role="dialog" aria-label="Улучшение игрока"><div class="upgrade-panel"><div class="upgrade-head"><h2>Развитие игрока</h2><button class="upgrade-close" id="upgradeClose" type="button">ЗАКРЫТЬ</button></div><div id="upgradeContent"></div></div></div>
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-box">
@@ -947,6 +986,12 @@ function showTab(id){const target=document.getElementById(id);if(!target||!targe
 window.showTab=showTab;
 document.addEventListener("click",event=>{const button=event.target.closest("button");if(!button)return;const inHome=button.closest("#home");if(!inHome)return;if(button.matches(".hero-banner button")||button.matches(".quick")&&/Магазин паков/.test(button.textContent)){event.preventDefault();event.stopPropagation();showTab("store")}},true);
 document.querySelectorAll(".navbtn").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
+document.querySelectorAll(".mobile-nav-btn").forEach(button=>button.addEventListener("click",()=>{
+ const tab=button.dataset.mobileTab;
+ if(tab==="ranking"){showTab("squad");setTimeout(()=>document.getElementById("rankingList")?.scrollIntoView({behavior:"smooth",block:"start"}),120);return}
+ showTab(tab);
+}));
+
 async function loadClubRanking(){
  const root=$("rankingList");
  if(!root)return;
