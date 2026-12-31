@@ -2388,8 +2388,9 @@ if("serviceWorker" in navigator){
    makeButton("ПРОДОЛЖИТЬ",()=>{bootFinished=true;hideScreen()});
   }
  }
- if(document.readyState==="complete")startupCheck();
-  else window.addEventListener("load",startupCheck,{once:true});
+ // Скрипт находится в конце body: DOM уже готов. Не ждём window.load,
+ // потому что внешние изображения и другие ресурсы могут задержать это событие.
+ startupCheck();
  // Если вкладка уже была открыта, проверяем снова при возврате на неё.
  const backgroundCheck=()=>{if(document.visibilityState==="visible"&&bootFinished&&!reloadStarted)checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));};
  document.addEventListener("visibilitychange",backgroundCheck);
