@@ -898,6 +898,7 @@ const sportsPhotoStorageKey="tottifc_player_photos_v2";
 const sportsPhotoMissStorageKey="tottifc_player_photo_misses_v2";
 const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
 const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,apiErrors:0,lastError:""};
+const photoFoundNames=new Set(),photoLoadedNames=new Set(),photoMissingNames=new Set();
 function updatePhotoStatus(){
  const el=$("photoStatus");
  if(!el)return;
@@ -1016,15 +1017,15 @@ async function runSportsPhotoQueue(){
   const photo=await findSportsDBPhoto(name);
   if(photo==="__TOTTIFC_RETRY__"&&img.isConnected){sportsPhotoQueue.unshift(img);updatePhotoStatus();const wait=Math.max(1000,getSportsPhotoCooldown()-Date.now());await new Promise(resolve=>setTimeout(resolve,wait));continue;}
   if(photo&&img.isConnected){
-   photoStats.found++;
+   if(!photoFoundNames.has(name)){photoFoundNames.add(name);photoStats.found=photoFoundNames.size}
    img.style.display="block";
    img.style.opacity="0";
-   img.onload=()=>{if(img.naturalWidth<40||img.naturalHeight<40){img.onerror();return}img.style.opacity="1";img.parentElement.classList.add("has-photo");photoStats.loaded++;updatePhotoStatus()};
+   img.onload=()=>{if(img.naturalWidth<40||img.naturalHeight<40){img.onerror();return}img.style.opacity="1";img.parentElement.classList.add("has-photo");if(!photoLoadedNames.has(name)){photoLoadedNames.add(name);photoStats.loaded=photoLoadedNames.size}updatePhotoStatus()};
    img.onerror=()=>{photoStats.loadFailed++;delete savedSportsPhotos[name];saveSportsPhotoCache(savedSportsPhotos);savedSportsMisses[name]=Date.now();saveSportsPhotoMisses(savedSportsMisses);img.remove();img.parentElement.classList.remove("has-photo");updatePhotoStatus()};
    img.referrerPolicy="no-referrer";
    img.src=photo;
   }else if(!photo){
-   photoStats.notFound++;
+   if(!photoMissingNames.has(name)){photoMissingNames.add(name);photoStats.notFound=photoMissingNames.size}
    img.remove();
   }
   updatePhotoStatus();
