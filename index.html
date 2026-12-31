@@ -894,7 +894,6 @@ async function renderFriends(){
  $("friendsAccepted").innerHTML=accepted.length?accepted.map(r=>card(r.requester_id===currentUser.id?r.addressee_id:r.requester_id,"",r.id)).join(""):'<div class="friend-empty">Пока нет друзей.</div>';
  $("friendsOutgoing").innerHTML=outgoing.length?outgoing.map(r=>card(r.addressee_id,'<span class="friends-feedback">Ожидает ответа</span>',r.id)).join(""):'<div class="friend-empty">Нет отправленных запросов.</div>';
 }
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 $("friendsOpenButton").onclick=()=>{if(!currentUser){openAuth();return}showTab("friendsPage")};
 $("friendSendRequest").onclick=async()=>{
  const feedback=$("friendsFeedback");
