@@ -298,7 +298,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 @media(max-width:600px){.profile-best-cards{gap:7px}.profile-showcase-slot{min-height:150px;padding:4px}.profile-showcase-slot .fc-card{max-width:100%}.profile-picker-overlay{padding:12px}.profile-picker-panel{padding:13px}.profile-picker-grid{gap:6px}}
 
 /* Profile nickname and avatar editing */
-.profile-edit-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.profile-edit-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}\n.profile-public-id{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid #536a45;border-radius:10px;background:#0a160e}.profile-public-id span{font-size:9px;font-weight:800;color:#9eaf91;letter-spacing:.08em}.profile-public-id b{font-size:13px;letter-spacing:.12em;color:#e5f4ce}.profile-public-id button{margin-left:auto;padding:8px 10px;border:1px solid #829d53;border-radius:8px;background:#263d22;color:#e5f4ce;font-size:9px;font-weight:850;cursor:pointer}
 .profile-edit-name{display:flex;flex:1 1 260px;gap:7px;min-width:0}
 .profile-edit-name input{flex:1;min-width:0;padding:10px 11px;border:1px solid #536a45;border-radius:9px;background:#09130d;color:#f2f6ed;font-size:12px}
 .profile-edit-name button,.profile-edit-avatar label{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #829d53;border-radius:9px;background:#263d22;color:#e5f4ce;font-size:10px;font-weight:850;cursor:pointer}
@@ -392,6 +392,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
     <div class="profile-edit-name"><input id="profileNicknameInput" type="text" maxlength="20" placeholder="Твой ник (2–20 символов)"><button id="profileSaveNickname" type="button">СОХРАНИТЬ НИК</button></div>
     <div class="profile-edit-avatar"><label for="profileAvatarFile">СМЕНИТЬ АВАТАРКУ</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
    </div>
+   <div class="profile-public-id"><span>ID ДЛЯ ДОБАВЛЕНИЯ В ДРУЗЬЯ</span><b id="profilePublicId">Загрузка...</b><button id="copyPlayerPublicId" type="button">КОПИРОВАТЬ ID</button></div>
    <div class="profile-wallet"><div><span class="profile-currency-icon">FC</span><b id="profileCoins">0</b><small>Монеты</small></div><div><span class="profile-cash-icon">◆</span><b id="profilePacks">0</b><small>Наборы открыты</small></div></div>
    <div class="profile-progress"><div><span>Прогресс коллекции</span><b id="profileProgressText">0 / 10</b></div><i><span id="profileProgressBar"></span></i></div>
   </div>
@@ -476,7 +477,7 @@ const SUPABASE_URL="https://qbanisrbwhrdldeunrmu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_BAFTGiARTRJXrdnPdlZSLA_wXDhbr75";
 const recoveryRedirectDetected=/type=recovery/i.test(location.hash+" "+location.search);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null,cloudWriteQueue=Promise.resolve(),rankedNickname="";
+let currentUser=null,cloudWriteQueue=Promise.resolve(),rankedNickname="",playerPublicId="";
 let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,rankedMatchPollTimer=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
 let rankedLastHeartbeatAt=0;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
@@ -591,13 +592,16 @@ async function syncUser(user){
   if(saveOwner&&saveOwner!==user.id)save={coins:1000,packs:0,cards:[],squad:[],lastDailyReward:null,dailyQuests:null,penaltyGame:null,rankedRating:1000};
 
   // Читаем профиль напрямую по ID после проверки JWT. RPC с auth.uid() мог вернуть рейтинг предыдущей сессии.
-  const [saveResult,profileResult]=await Promise.all([
+  const [saveResult,profileResult,publicIdResult]=await Promise.all([
     supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle(),
-    supabaseClient.from("ranked_profiles").select("rating,nickname").eq("user_id",user.id).maybeSingle()
+    supabaseClient.from("ranked_profiles").select("rating,nickname").eq("user_id",user.id).maybeSingle(),
+    supabaseClient.from("player_public_ids").select("public_id").eq("user_id",user.id).maybeSingle()
   ]);
 
   // Не применяем ответ старого аккаунта, если пользователь успел переключиться.
   if(!currentUser||currentUser.id!==user.id)return;
+  playerPublicId=String(publicIdResult.data?.public_id||"");
+  if(publicIdResult.error)notify("Не удалось загрузить ID игрока: "+publicIdResult.error.message);
   const {data,error}=saveResult;
   if(error){notify("Не удалось загрузить облако: "+error.message);return}
   if(data&&data.save_data){
@@ -748,6 +752,7 @@ $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
 function notify(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2200)}
 
 
+$("copyPlayerPublicId").onclick=async()=>{if(!playerPublicId){notify("ID игрока ещё не загружен.");return}try{await navigator.clipboard.writeText(playerPublicId);notify("ID скопирован: "+playerPublicId)}catch(e){notify("Не удалось скопировать ID: "+playerPublicId)}};
 $("profileSaveNickname").onclick=async()=>{
  if(!currentUser){notify("Сначала войди в аккаунт.");openAuth();return}
  const nickname=$("profileNicknameInput").value.trim();
@@ -792,6 +797,7 @@ function renderProfile(){
  const name=rankedNickname||(currentUser?.email?currentUser.email.split("@")[0]:"Игрок TOTTIFC");
  $("profileName").textContent=name;
  $("profileNicknameInput").value=name;
+ $("profilePublicId").textContent=playerPublicId||"Не загружен";
  $("profileAvatar").innerHTML=save.profileAvatar?'<img alt="Аватар профиля" src="'+save.profileAvatar+'">':(name.trim()[0]||"T").toUpperCase();
  $("profileLevel").textContent="Уровень клуба · "+level;
  $("profileCoins").textContent=(Number(save.coins)||0).toLocaleString("ru-RU");$("profilePacks").textContent=Number(save.packs)||0;
