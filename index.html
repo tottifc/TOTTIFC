@@ -2053,7 +2053,7 @@ async function pollRankedQueue(){
    const team=matchLineup(false);
    const retry=await rankedRpcWithTimeout("join_ranked_queue",{
     p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
-    p_team_power:matchPower(team),p_display_name:rankedDisplayName(),p_lineup:rankedLineupPayload(team)
+    p_team_power:matchPower(team),p_display_name:rankedDisplayName(),p_lineup:await rankedLineupPayload(team)
    });
    if(retry.error)throw new Error("Повторный поиск: "+retry.error.message);
    if(retry.data?.status==="matched"||retry.data?.status==="active"){
