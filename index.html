@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-52"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-53"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1937,5 +1937,85 @@ if("serviceWorker" in navigator){
  });
 }
 
-// TOTTIFC: check the published version before closing the loading screen.
-(()=>{const screen=document.getElementById("tottiLoading"),fill=document.getElementById("tottiLoadFill"),label=document.getElementById("tottiLoadLabel");let checking=false;const check=async()=>{if(checking)return false;checking=true;try{const url=new URL(location.href);url.searchParams.set("tottifc_check",String(Date.now()));const r=await fetch(url.href,{cache:"no-store",headers:{"Cache-Control":"no-cache"}});if(!r.ok)return false;const html=await r.text();const doc=new DOMParser().parseFromString(html,"text/html");const remote=doc.querySelector('meta[name="app-version"]')?.content;const local=document.querySelector('meta[name="app-version"]')?.content;if(remote&&local&&remote!==local){label&&(label.textContent="НАЙДЕНО ОБНОВЛЕНИЕ");const fresh=new URL(location.href);fresh.searchParams.set("tottifc_v",remote);fresh.searchParams.delete("tottifc_check");location.replace(fresh.href);return true;}return false;}catch(e){console.debug("Update check skipped",e);return false;}finally{checking=false;}};if(screen){let p=0;const timer=setInterval(()=>{p=Math.min(88,p+Math.max(1,(88-p)*.1));if(fill)fill.style.width=p+"%";if(p>=88)clearInterval(timer)},90);window.addEventListener("load",async()=>{const updated=await Promise.race([check(),new Promise(resolve=>setTimeout(()=>resolve(false),6500))]);if(updated)return;if(fill)fill.style.width="100%";if(label)label.textContent="TOTTIFC ГОТОВА";setTimeout(()=>screen.classList.add("hide"),500);setTimeout(()=>screen.remove(),1050);},{once:true});setTimeout(()=>{if(screen.isConnected){screen.classList.add("hide");setTimeout(()=>screen.remove(),500)}},12000);}else{setTimeout(check,1000);}setInterval(check,60000);})();</script></body></html>
+// TOTTIFC update gate: keep updates behind the loading screen until the deployed build is confirmed.
+(()=> {
+ const screen=document.getElementById("tottiLoading");
+ const fill=document.getElementById("tottiLoadFill");
+ const label=document.getElementById("tottiLoadLabel");
+ if(!screen||!label)return;
+ const localVersion=document.querySelector('meta[name="app-version"]')?.content||"";
+ let busy=false,bootFinished=false;
+ const controls=document.createElement("div");
+ controls.style.cssText="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px";
+ const makeButton=(caption,action)=>{
+  const b=document.createElement("button");b.type="button";b.textContent=caption;
+  b.style.cssText="padding:10px 16px;border:1px solid #d7ad68;border-radius:9px;background:#321018;color:#fff1d8;font-weight:900;font-size:11px";
+  b.addEventListener("click",action);controls.appendChild(b);return b;
+ };
+ const showScreen=()=>{screen.classList.remove("hide");screen.style.display="flex"};
+ const hideScreen=()=>{screen.classList.add("hide")};
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function readJson(url){
+  const u=new URL(url,location.href);u.searchParams.set("_tottifc",Date.now()+"-"+Math.random().toString(36).slice(2));
+  const r=await fetch(u.href,{cache:"no-store",headers:{"Cache-Control":"no-cache, no-store"}});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return await r.json();
+ }
+ async function readLiveVersion(){
+  const u=new URL("index.html",location.href);u.searchParams.set("_tottifc",Date.now()+"-"+Math.random().toString(36).slice(2));
+  const r=await fetch(u.href,{cache:"no-store",headers:{"Cache-Control":"no-cache, no-store"}});
+  if(!r.ok)throw new Error("HTML HTTP "+r.status);
+  const html=await r.text();
+  return new DOMParser().parseFromString(html,"text/html").querySelector('meta[name="app-version"]')?.content||"";
+ }
+ async function checkOnce(){
+  const manifest=await readJson("https://raw.githubusercontent.com/tottifc/TOTTIFC/main/version.json");
+  const target=String(manifest.version||"");
+  if(!target)throw new Error("В version.json нет номера версии");
+  const live=await readLiveVersion();
+  if(live!==target)throw new Error("Публикация ещё не завершена");
+  if(target!==localVersion){
+   label.textContent="ОБНОВЛЕНИЕ "+target+" · ПЕРЕЗАПУСК";
+   if(fill)fill.style.width="100%";
+   showScreen();
+   const fresh=new URL(location.href);
+   fresh.searchParams.set("tottifc_v",target);
+   fresh.searchParams.set("_tottifc_reload",Date.now());
+   fresh.searchParams.delete("tottifc_check");
+   location.replace(fresh.href);
+   return "updated";
+  }
+  return "current";
+ }
+ async function startupCheck(){
+  if(busy)return;busy=true;controls.style.display="none";
+  for(let attempt=0;attempt<6;attempt++){
+   label.textContent=attempt===0?"ПРОВЕРКА ОБНОВЛЕНИЙ…":"ОЖИДАНИЕ ПУБЛИКАЦИИ · "+(attempt+1)+"/6";
+   if(fill)fill.style.width=Math.min(94,72+attempt*4)+"%";
+   try{
+    const result=await checkOnce();
+    if(result==="updated")return;
+    bootFinished=true;busy=false;
+    if(fill)fill.style.width="100%";
+    label.textContent="TOTTIFC ГОТОВА";
+    setTimeout(hideScreen,450);
+    return;
+   }catch(error){console.warn("Проверка обновлений TOTTIFC:",error);await wait(700+attempt*900);}
+  }
+  busy=false;
+  label.textContent="НЕ УДАЛОСЬ ПРОВЕРИТЬ ОБНОВЛЕНИЕ";
+  controls.style.display="flex";
+  if(!controls.isConnected)label.parentElement.appendChild(controls);
+  if(!controls.children.length){
+   makeButton("ПОВТОРИТЬ",startupCheck);
+   makeButton("ПРОДОЛЖИТЬ",()=>{bootFinished=true;hideScreen()});
+  }
+ }
+ window.addEventListener("load",startupCheck,{once:true});
+ // Если вкладка уже была открыта, проверяем снова при возврате на неё.
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&bootFinished){
+   checkOnce().catch(error=>console.debug("Фоновая проверка обновления:",error));
+  }
+ });
+})();</script></body></html>
