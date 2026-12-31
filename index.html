@@ -486,10 +486,11 @@ function persist(){
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
   render();
   if(currentUser){
-    localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
+    const userId=currentUser.id;
+    localStorage.setItem("fc_ultimate_save_owner",userId);
     const snapshot=JSON.parse(JSON.stringify(save));
     cloudWriteQueue=cloudWriteQueue.then(async()=>{
-      const {error}=await supabaseClient.from("player_saves").upsert({user_id:currentUser.id,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      const {error}=await supabaseClient.from("player_saves").upsert({user_id:userId,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       if(error)notify("Ошибка облачного сохранения: "+error.message);
     }).catch(e=>notify("Ошибка синхронизации: "+e.message));
   }
@@ -590,6 +591,8 @@ async function syncUser(user){
     supabaseClient.rpc("get_my_ranked_nickname")
   ]);
 
+  // Не применяем ответ старого аккаунта, если пользователь успел переключиться.
+  if(!currentUser||currentUser.id!==user.id)return;
   const {data,error}=saveResult;
   if(error){notify("Не удалось загрузить облако: "+error.message);return}
   if(data&&data.save_data){
@@ -623,11 +626,13 @@ async function syncUser(user){
     notify("Переносим текущее сохранение в облако");
   }
 
-  if(ratingResult.error){
-    notify("Не удалось загрузить личный рейтинг: "+ratingResult.error.message);
-    save.rankedRating=1000;
+  if(ratingResult.error||ratingResult.data===null||ratingResult.data===undefined){
+    if(ratingResult.error)notify("Не удалось загрузить личный рейтинг: "+ratingResult.error.message);
+    // Не затираем существующий рейтинг резервным значением 1000 при сбое RPC.
+    save.rankedRating=Math.max(0,Math.round(Number(save.rankedRating)||1000));
   }else{
-    save.rankedRating=Math.max(0,Math.round(Number(ratingResult.data)||0));
+    const serverRating=Number(ratingResult.data);
+    if(Number.isFinite(serverRating)&&serverRating>=0)save.rankedRating=Math.round(serverRating);
   }
   if(nicknameResult.error){
     notify("Не удалось загрузить ник: "+nicknameResult.error.message);
