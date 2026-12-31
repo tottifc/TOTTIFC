@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-99"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-100"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -790,7 +790,7 @@ function mergePermanentAchievementStates(remote,local){
  return out;
 }
 function mergeDailyAchievementStates(remote,local){
- const valid=x=>x&&typeof x==="object"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date||"");
+ const valid=x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"");
  if(!valid(remote))return valid(local)?JSON.parse(JSON.stringify(local)):null;
  if(!valid(local))return JSON.parse(JSON.stringify(remote));
  if(remote.date!==local.date)return JSON.parse(JSON.stringify(remote.date>local.date?remote:local));
@@ -2083,7 +2083,7 @@ function ensurePenaltyGame(){
  return save.penaltyGame;
 }
 function mergePenaltyGameStates(a,b){
- const valid=x=>x&&typeof x==="object"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date||"");
+ const valid=x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"");
  if(!valid(a))return valid(b)?JSON.parse(JSON.stringify(b)):null;
  if(!valid(b))return JSON.parse(JSON.stringify(a));
  if(a.date!==b.date)return JSON.parse(JSON.stringify(a.date>b.date?a:b));
