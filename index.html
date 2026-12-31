@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-86"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-87"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1140,11 +1140,14 @@ function marketPriceLimit(card){
  const multiplier=rarity==="limited"?7:rarity==="icon"||rarity==="ultimate"?5:rarity==="legendary"?3:rarity==="elite"?2:rarity==="rare"?1.5:1;
  return Math.min(rarity==="limited"?100000:60000,Math.round(base*multiplier));
 }
+function duplicateExchangeIdentity(card){
+ return [normalizePlayerName(card?.name),String(card?.rarity||"").trim().toLowerCase(),String(Number(card?.ovr)||0),String(card?.pos||"").trim().toLowerCase(),String(card?.club||"").trim().toLowerCase()].join("|");
+}
 function renderDuplicateExchange(){
  const select=$("duplicateCardSelect"),preview=$("duplicateExchangePreview"),button=$("duplicateExchangeButton");
  if(!select||!preview||!button)return;
  const groups=new Map();
- (save.cards||[]).forEach((card,index)=>{const key=playerCardIdentity(card);if(!groups.has(key))groups.set(key,{card,indices:[]});groups.get(key).indices.push(index)});
+ (save.cards||[]).forEach((card,index)=>{const key=duplicateExchangeIdentity(card);if(!groups.has(key))groups.set(key,{card,indices:[]});groups.get(key).indices.push(index)});
  const eligible=[...groups.entries()].filter(([,group])=>group.indices.length>=3&&Number(group.card.ovr)<99);
  const previous=select.value;
  select.innerHTML='<option value="">Выбери дубликат</option>';
@@ -1157,7 +1160,7 @@ function renderDuplicateExchange(){
 }
 async function exchangeDuplicateCards(){
  if(!currentUser){notify("Сначала войди в аккаунт.");return}
- const key=$("duplicateCardSelect")?.value,group=(save.cards||[]).reduce((found,card,index)=>{if(playerCardIdentity(card)===key)found.indices.push(index);return found},{indices:[]});
+ const key=$("duplicateCardSelect")?.value,group=(save.cards||[]).reduce((found,card,index)=>{if(duplicateExchangeIdentity(card)===key)found.indices.push(index);return found},{indices:[]});
  const card=save.cards[group.indices[0]];
  if(!key||!card||group.indices.length<3){notify("Нужно минимум 3 одинаковые карточки.");return}
  const consumed=group.indices.slice(0,3);
