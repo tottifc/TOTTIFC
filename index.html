@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-117"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-118"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2820,24 +2820,29 @@ function mergeDailyLoginStates(remote,local){
   const ad=valid(a.lastClaimDate)?a.lastClaimDate:"",bd=valid(b.lastClaimDate)?b.lastClaimDate:"";
   const latest=ad>bd?a:bd>ad?b:(Number(a.streak)||0)>=(Number(b.streak)||0)?a:b;
   const claimedCandidates=[a.claimedRewardDate,b.claimedRewardDate].filter(valid).sort();
-  return {lastClaimDate:latest.lastClaimDate||"",streak:Math.max(0,Math.min(7,Math.floor(Number(latest.streak)||0))),claimedRewardDate:claimedCandidates.at(-1)||""};
+  return {lastClaimDate:latest.lastClaimDate||"",streak:Math.max(0,Math.min(7,Math.floor(Number(latest.streak)||0))),claimedRewardDate:claimedCandidates.at(-1)||"",tottiClaimed:!!(a.tottiClaimed||b.tottiClaimed)};
 }
-function dailyLoginState(){if(!save.dailyLogin||typeof save.dailyLogin!=="object")save.dailyLogin={lastClaimDate:"",streak:0,claimedRewardDate:""};save.dailyLogin=mergeDailyLoginStates(save.dailyLogin,{});return save.dailyLogin}
+function dailyLoginState(){if(!save.dailyLogin||typeof save.dailyLogin!=="object")save.dailyLogin={lastClaimDate:"",streak:0,claimedRewardDate:"",tottiClaimed:false};save.dailyLogin=mergeDailyLoginStates(save.dailyLogin,{});return save.dailyLogin}
 function openDailyLoginCalendar(){renderDailyLogin();const el=$("dailyLoginOverlay");if(el)el.style.display="flex"}
 function closeDailyLoginCalendar(){const el=$("dailyLoginOverlay");if(el)el.style.display="none"}
 function renderDailyLogin(){
  const root=$("dailyLoginDays");if(!root)return;
- const state=dailyLoginState(),today=getLocalDayKey(),claimed=state.claimedRewardDate===today,days=Math.max(0,Math.min(7,Number(state.streak)||0));
+ const state=dailyLoginState(),today=getLocalDayKey(),claimed=state.claimedRewardDate===today;
+ const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+ const yesterdayKey=getLocalDayKey(yesterday);
+ const rawDays=Math.max(0,Math.min(7,Number(state.streak)||0));
+ const days=claimed?rawDays:state.lastClaimDate===yesterdayKey&&rawDays<7?rawDays:0;
+ const daySevenLabel=state.tottiClaimed?"+400 FC":"TOTTI ULTIMATE EDITION";
  $("dailyLoginCounter").textContent=days+" / 7 ДНЕЙ";
  $("dailyLoginSubtitle").textContent=claimed?"Сегодняшняя награда уже получена. Следующая будет доступна завтра.":"Забирай награду за сегодняшний вход. Пропуск дня сбрасывает серию.";
  root.innerHTML=DAILY_LOGIN_REWARDS.map((reward,i)=>{
   const n=i+1,done=n<=days,active=!claimed&&n===days+1;
-  const label=typeof reward==="number"?"+"+reward+" FC":"TOTTI ULTIMATE EDITION";
-   const totti=DB.find(p=>p.id==="francesco-totti-limited");
-   const cardPreview=i===6&&totti?'<div style="width:112px;height:150px;overflow:hidden;margin-top:8px"><div style="width:224px;transform:scale(.5);transform-origin:top left">'+makeCard(totti)+'</div></div>':"";
+  const label=i===6?daySevenLabel:"+"+reward+" FC";
+  const totti=DB.find(p=>p.id==="francesco-totti-limited");
+  const cardPreview=i===6&&!state.tottiClaimed&&totti?'<div style="width:112px;height:150px;overflow:hidden;margin-top:8px"><div style="width:224px;transform:scale(.5);transform-origin:top left">'+makeCard(totti)+'</div></div>':"";
   return '<div style="position:relative;min-height:67px;padding:10px;border-radius:11px;border:1px solid '+(done?'#d5b45e':active?'#e7d28d':'#3b4a40')+';background:'+(done?'linear-gradient(145deg,#594722,#302713)':active?'linear-gradient(145deg,#384b3e,#1b2b21)':'#101914')+';opacity:'+(done||active?'1':'.76')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:10px;color:#e5d39a">ДЕНЬ '+n+'</b><span style="font-size:11px;color:'+(done?'#f3d783':'#aebbb0')+'">'+(done?'✓':active?'СЕГОДНЯ':'🔒')+'</span></div><div style="margin-top:8px;font-size:'+(i===6?'12px':'16px')+';font-weight:950;color:'+(i===6?'#f3d783':'#fff')+'">'+label+'</div>'+cardPreview+'</div>';
  }).join("");
- const button=$("dailyLoginClaim");button.disabled=claimed;button.textContent=claimed?"ПОЛУЧЕНО СЕГОДНЯ":days>=6?"ЗАБРАТЬ TOTTI":"ЗАБРАТЬ НАГРАДУ";
+ const button=$("dailyLoginClaim");button.disabled=claimed;button.textContent=claimed?"ПОЛУЧЕНО СЕГОДНЯ":days>=6?(state.tottiClaimed?"ЗАБРАТЬ 400 FC":"ЗАБРАТЬ TOTTI"):"ЗАБРАТЬ НАГРАДУ";
  $("dailyLoginStatus").textContent=claimed?"Серия сохранена в аккаунте.":"Текущая серия: "+days+" из 7 дней.";
 }
 function claimDailyLogin(){
@@ -2846,15 +2851,19 @@ function claimDailyLogin(){
   if(state.claimedRewardDate===today)return;
   const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
   const yesterdayKey=getLocalDayKey(yesterday);
-  if(state.lastClaimDate!==today)state.streak=state.lastClaimDate===yesterdayKey?Math.min(7,(Number(state.streak)||0)+1):1;
+  if(state.lastClaimDate!==today){
+   const previousStreak=Math.max(0,Number(state.streak)||0);
+   state.streak=state.lastClaimDate===yesterdayKey?(previousStreak>=7?1:Math.min(7,previousStreak+1)):1;
+  }
   state.lastClaimDate=today;
-  if(state.streak===7){
+  if(state.streak===7&&!state.tottiClaimed){
    const totti=DB.find(p=>p.id==="francesco-totti-limited");
    if(!totti){state.streak=6;state.lastClaimDate="";notify("Карточка TOTTI не найдена в базе.");return}
    save.cards.push({...totti,rewardTag:"daily-login-"+today});
+   state.tottiClaimed=true;
    notify("Седьмой день! TOTTI ULTIMATE EDITION добавлен в коллекцию.");
   }else{
-   const amount=DAILY_LOGIN_REWARDS[state.streak-1];
+   const amount=state.streak===7?400:DAILY_LOGIN_REWARDS[state.streak-1];
    save.coins=(Number(save.coins)||0)+amount;
    notify("Награда за день "+state.streak+": +"+amount+" FC");
   }
