@@ -1584,7 +1584,7 @@ function finishMatch(){
 }
 
 function rankedLineupPayload(team){
- return {gk:team.gk,def:team.def,mid:team.mid,att:team.att,profileAvatar:String(save.profileAvatar||"")};
+ return {gk:team.gk,def:team.def,mid:team.mid,att:team.att,profileAvatar:String(save.profileAvatar||""),tactic:["balance","pressing","control","counter"].includes(save.squadTactic)?save.squadTactic:"balance"};
 }
 function escapeHtml(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1601,7 +1601,7 @@ function safeRankedPlayer(player){
 function normalizedRankedLineup(value){
  const x=value&&typeof value==="object"?value:{};
  const cleanList=list=>Array.isArray(list)?list.map(safeRankedPlayer).filter(Boolean):[];
- return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att),profileAvatar:typeof x.profileAvatar==="string"&&x.profileAvatar.startsWith("data:image/")?x.profileAvatar:""};
+ return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att),profileAvatar:typeof x.profileAvatar==="string"&&x.profileAvatar.startsWith("data:image/")?x.profileAvatar:"",tactic:["balance","pressing","control","counter"].includes(x.tactic)?x.tactic:"balance"};
 }
 function rankedDisplayName(){return rankedNickname||"Игрок";}
 async function rankedRpcWithTimeout(name,args){
