@@ -227,6 +227,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 /* TOTTIFC profile */
 .profile-page{max-width:980px;margin:0 auto;padding:10px 0 34px;color:#f1f5ed}
 .profile-hero{position:relative;overflow:hidden;padding:26px;border:1px solid #52694a;border-radius:26px;background:radial-gradient(ellipse at 85% 0%,#38533166,transparent 45%),linear-gradient(145deg,#17291f,#0e1914 75%);box-shadow:0 12px 35px #0005}
+.profile-close{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;border:1px solid #71865c;border-radius:11px;background:#0d1912;color:#eaf3e3;font-size:23px;line-height:1;cursor:pointer}.profile-close:hover{background:#30452b;color:#fff}
 .profile-identity{display:flex;align-items:center;gap:15px}.profile-avatar{width:72px;height:72px;border:2px solid #b9ef55;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#385c3b,#101b15);font-size:29px;font-weight:900;color:#d9ff91;box-shadow:0 0 22px #a5e74b22}
 .profile-kicker{font-size:10px;letter-spacing:2px;color:#a6c58e;font-weight:800}.profile-identity h1{font-size:25px;margin:3px 0}.profile-level{font-size:12px;color:#b5c3b0}
 .profile-wallet{display:flex;gap:10px;margin-top:22px}.profile-wallet>div{flex:1;min-width:0;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 8px;padding:10px 12px;border:1px solid #52664c;border-radius:13px;background:#07110c99}.profile-wallet b{font-size:19px}.profile-wallet small{grid-column:2;color:#a5b5a0;font-size:10px}.profile-currency-icon,.profile-cash-icon{grid-row:1/3;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#c9a83b;color:#172014;font-weight:1000;font-size:10px}.profile-cash-icon{background:#4b9d65;color:#fff}
@@ -337,6 +338,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <section class="section" id="profile">
  <div class="profile-page">
   <div class="profile-hero">
+   <button class="profile-close" id="profileCloseButton" type="button" aria-label="Закрыть профиль" title="Закрыть профиль">×</button>
    <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">T</div><div><div class="profile-kicker">ПРОФИЛЬ ИГРОКА</div><h1 id="profileName">Игрок TOTTIFC</h1><div class="profile-level" id="profileLevel">Уровень клуба · 1</div></div></div>
    <div class="profile-edit-tools">
     <div class="profile-edit-name"><input id="profileNicknameInput" type="text" maxlength="20" placeholder="Твой ник (2–20 символов)"><button id="profileSaveNickname" type="button">СОХРАНИТЬ НИК</button></div>
@@ -652,6 +654,7 @@ supabaseClient.auth.onAuthStateChange((event)=>{
   }
 });
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
+$("profileCloseButton").onclick=()=>showTab("home");
 $("signInButton").onclick=()=>authAction("signin");
 $("signUpButton").onclick=()=>authAction("signup");
 $("closeAuthButton").onclick=closeAuth;
