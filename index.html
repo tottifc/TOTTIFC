@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-109"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-110"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1513,6 +1513,7 @@ document.addEventListener("click",event=>{const button=event.target.closest("but
 document.querySelectorAll(".navbtn").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
 document.querySelectorAll(".mobile-nav-btn").forEach(button=>button.addEventListener("click",()=>{
  const tab=button.dataset.mobileTab;
+ if(!tab)return;
  document.querySelectorAll(".mobile-nav-btn").forEach(item=>item.classList.toggle("active",item===button));
  if(tab==="ranking"){showTab("squad");setTimeout(()=>document.getElementById("rankingList")?.scrollIntoView({behavior:"smooth",block:"start"}),120);return}
  showTab(tab);
@@ -2831,7 +2832,7 @@ function renderDailyLogin(){
   const n=i+1,done=n<=days,active=!claimed&&n===days+1;
   const label=typeof reward==="number"?"+"+reward+" FC":"TOTTI ULTIMATE EDITION";
    const totti=DB.find(p=>p.id==="francesco-totti-limited");
-   const cardPreview=i===6&&totti?'<div class="daily-totti-preview">'+makeCard({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION"})+'</div>':"";
+   const cardPreview=i===6&&totti?'<div style="width:112px;height:150px;overflow:hidden;margin-top:8px"><div style="width:224px;transform:scale(.5);transform-origin:top left">'+makeCard({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION"})+'</div></div>':"";
   return '<div style="position:relative;min-height:67px;padding:10px;border-radius:11px;border:1px solid '+(done?'#d5b45e':active?'#e7d28d':'#3b4a40')+';background:'+(done?'linear-gradient(145deg,#594722,#302713)':active?'linear-gradient(145deg,#384b3e,#1b2b21)':'#101914')+';opacity:'+(done||active?'1':'.76')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:10px;color:#e5d39a">ДЕНЬ '+n+'</b><span style="font-size:11px;color:'+(done?'#f3d783':'#aebbb0')+'">'+(done?'✓':active?'СЕГОДНЯ':'🔒')+'</span></div><div style="margin-top:8px;font-size:'+(i===6?'12px':'16px')+';font-weight:950;color:'+(i===6?'#f3d783':'#fff')+'">'+label+'</div>'+cardPreview+'</div>';
  }).join("");
  const button=$("dailyLoginClaim");button.disabled=claimed;button.textContent=claimed?"ПОЛУЧЕНО СЕГОДНЯ":days>=6?"ЗАБРАТЬ TOTTI":"ЗАБРАТЬ НАГРАДУ";
