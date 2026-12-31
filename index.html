@@ -1648,8 +1648,13 @@ function applyRankedMatchRow(row){
  // Не даём повторным Realtime-событиям скрывать уже показанный экран результата.
  if(onlineFinishHandledMatchId===row.id)return;
  const isP1=row.player1===currentUser.id;
+ const previousMatch=activeMatch?.id===row.id?activeMatch:null;
  const ownLineup=normalizedRankedLineup(isP1?row.player1_lineup:row.player2_lineup);
  const opponentLineup=normalizedRankedLineup(isP1?row.player2_lineup:row.player1_lineup);
+ // Some match updates may arrive with an older lineup snapshot. Keep the
+ // avatar already received for this match instead of clearing it on rerender.
+ ownLineup.profileAvatar=ownLineup.profileAvatar||previousMatch?.user?.profileAvatar||(save.profileAvatar||"");
+ opponentLineup.profileAvatar=opponentLineup.profileAvatar||previousMatch?.ai?.profileAvatar||"";
  const ownPower=Number(isP1?row.player1_power:row.player2_power)||60;
  const ownName=isP1?row.player1_name:row.player2_name;
  const opponentName=isP1?row.player2_name:row.player1_name;
