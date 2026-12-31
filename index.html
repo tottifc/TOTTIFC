@@ -613,7 +613,7 @@ const DAILY_QUESTS=[
  {id:"squad",title:"Собери полный состав",target:1,reward:100}
 ];
 function ensureDailyQuests(){
- const today=new Date().toISOString().slice(0,10);
+ const today=getLocalDayKey();
  if(!save.dailyQuests||save.dailyQuests.date!==today)save.dailyQuests={date:today,progress:{},claimed:{}};
  if(!save.dailyQuests.progress||typeof save.dailyQuests.progress!=="object")save.dailyQuests.progress={};
  if(!save.dailyQuests.claimed||typeof save.dailyQuests.claimed!=="object")save.dailyQuests.claimed={};
@@ -635,7 +635,7 @@ function mergeDailyQuestStates(remote,local){
  if(!valid(remote))return valid(local)?JSON.parse(JSON.stringify(local)):null;
  if(!valid(local))return JSON.parse(JSON.stringify(remote));
  if(remote.date!==local.date)return JSON.parse(JSON.stringify(remote.date>local.date?remote:local));
- const merged={date:remote.date,progress:{},claimed:{}};
+ const merged={date:remote.date,progress:{},claimed:{},squadCompletionProof:!!(remote.squadCompletionProof||local.squadCompletionProof)};
  DAILY_QUESTS.forEach(q=>{
   merged.progress[q.id]=Math.max(Number(remote.progress?.[q.id])||0,Number(local.progress?.[q.id])||0);
   merged.claimed[q.id]=!!(remote.claimed?.[q.id]||local.claimed?.[q.id]);
