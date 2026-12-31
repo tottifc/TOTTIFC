@@ -306,7 +306,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  </div>
  <div class="match-live" id="matchLive" hidden>
   <div class="match-progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon">♧</span><b id="matchUserName">ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon">♜</span><b id="matchAiName">ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
+  <div class="match-scoreboard"><div class="match-team"><span class="match-team-icon" id="matchUserAvatar">♧</span><b id="matchUserName">ТВОЙ КЛУБ</b><small>Сила <strong id="matchUserPower">0</strong></small></div><div class="match-score"><small id="matchMinute">1′</small><strong><span id="matchUserGoals">0</span> : <span id="matchAiGoals">0</span></strong><small id="matchEpisode">Эпизод 1/8</small></div><div class="match-team ai"><span class="match-team-icon" id="matchAiAvatar">♜</span><b id="matchAiName">ТИМА</b><small>Сила <strong id="matchAiPower">0</strong></small></div></div>
   <div class="match-powerline"><span>Баланс</span><i><b id="matchPowerBar"></b></i><span>Контратака</span></div>
   <div class="match-scene"><div class="match-scene-label" id="matchSceneLabel">ВАША ЗАЩИТА · ПОСТРОЕНИЕ</div><div class="match-scene-pitch"><div class="match-pitch-box"></div><div class="match-pitch-circle"></div><div class="match-card-slot keeper" id="matchCard0"></div><div class="match-card-slot left" id="matchCard1"></div><div class="match-card-slot right" id="matchCard2"></div><div class="match-card-slot lower" id="matchCard3"></div><div class="match-danger" id="matchDanger">Опасность: средняя</div></div><div class="match-scene-footer"><span id="matchFormation">Построение 4-3-3</span><span>Опасность: <b id="matchDangerText">Средняя</b></span></div></div>
   <div class="match-event" id="matchEvent">Соперник начинает атаку. Выбери действие в защите.</div><div class="match-actions" id="matchActions"></div><div class="match-next"><span id="matchNext">Выберите действие</span><b id="matchTurnCount">8 эпизодов</b></div><div class="match-log" id="matchLog"></div><button type="button" class="match-exit" id="matchExit">ЗАВЕРШИТЬ МАТЧ</button>
@@ -1467,7 +1467,9 @@ function renderMatch(){
  const myTurn=!m.online||m.currentTurn===m.playerId;
  const attacking=m.online?m.attacker===m.playerId:false;
  $("matchUserGoals").textContent=m.userGoals;$("matchAiGoals").textContent=m.aiGoals;$("matchMinute").textContent=m.minute+"′";$("matchEpisode").textContent="Эпизод "+m.episode+"/8";
- $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchUserName").textContent=m.userName||"Ты";$("matchAiName").textContent=m.opponentName||m.ai.name||"Соперник";$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
+ $("matchUserPower").textContent=m.userPower;$("matchAiPower").textContent=m.aiPower;$("matchUserName").textContent=m.userName||"Ты";$("matchAiName").textContent=m.opponentName||m.ai.name||"Соперник";
+ const avatarHtml=value=>value?'<img alt="Аватар игрока" src="'+value.replace(/"/g,"&quot;")+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"> ':"♧";
+ $("matchUserAvatar").innerHTML=avatarHtml(m.user?.profileAvatar);$("matchAiAvatar").innerHTML=avatarHtml(m.ai?.profileAvatar);$("matchPowerBar").style.width=(m.userPower/(m.userPower+m.aiPower)*100)+"%";
  const phaseLabel=m.online?(m.phase==="attack"?(attacking?"ВАША АТАКА":"АТАКА СОПЕРНИКА"):(attacking?"ЗАЩИТА СОПЕРНИКА":"ВАША ЗАЩИТА")):(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
  $("matchSceneLabel").textContent=phaseLabel;
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
@@ -1512,7 +1514,7 @@ function finishMatch(){
 }
 
 function rankedLineupPayload(team){
- return {gk:team.gk,def:team.def,mid:team.mid,att:team.att};
+ return {gk:team.gk,def:team.def,mid:team.mid,att:team.att,profileAvatar:String(save.profileAvatar||"")};
 }
 function escapeHtml(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1529,7 +1531,7 @@ function safeRankedPlayer(player){
 function normalizedRankedLineup(value){
  const x=value&&typeof value==="object"?value:{};
  const cleanList=list=>Array.isArray(list)?list.map(safeRankedPlayer).filter(Boolean):[];
- return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att)};
+ return {gk:safeRankedPlayer(x.gk),def:cleanList(x.def),mid:cleanList(x.mid),att:cleanList(x.att),profileAvatar:typeof x.profileAvatar==="string"&&x.profileAvatar.startsWith("data:image/")?x.profileAvatar:""};
 }
 function rankedDisplayName(){return rankedNickname||"Игрок";}
 async function rankedRpcWithTimeout(name,args){
