@@ -579,16 +579,21 @@ function remapSquadCardIndexes(squad,indexMap){
     .map(x=>({...x,i:indexMap[Number(x.i)]}));
 }
 async function syncUser(user){
+  // Проверяем, что JWT уже принадлежит именно тому аккаунту, чей профиль загружаем.
+  const {data:verifiedAuth,error:verifyError}=await supabaseClient.auth.getUser();
+  if(verifyError||verifiedAuth?.user?.id!==user.id){
+    notify("Сессия ещё переключается. Повтори вход в аккаунт.");
+    return;
+  }
   currentUser=user;
   updateAccountButton();
   const saveOwner=localStorage.getItem("fc_ultimate_save_owner");
   if(saveOwner&&saveOwner!==user.id)save={coins:1000,packs:0,cards:[],squad:[],lastDailyReward:null,dailyQuests:null,penaltyGame:null,rankedRating:1000};
 
-  // Загружаем облачное сохранение, рейтинг и ник параллельно вместо трёх последовательных запросов.
-  const [saveResult,ratingResult,nicknameResult]=await Promise.all([
+  // Читаем профиль напрямую по ID после проверки JWT. RPC с auth.uid() мог вернуть рейтинг предыдущей сессии.
+  const [saveResult,profileResult]=await Promise.all([
     supabaseClient.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle(),
-    supabaseClient.rpc("get_my_ranked_rating"),
-    supabaseClient.rpc("get_my_ranked_nickname")
+    supabaseClient.from("ranked_profiles").select("rating,nickname").eq("user_id",user.id).maybeSingle()
   ]);
 
   // Не применяем ответ старого аккаунта, если пользователь успел переключиться.
@@ -626,18 +631,16 @@ async function syncUser(user){
     notify("Переносим текущее сохранение в облако");
   }
 
-  if(ratingResult.error||ratingResult.data===null||ratingResult.data===undefined){
-    if(ratingResult.error)notify("Не удалось загрузить личный рейтинг: "+ratingResult.error.message);
-    // Не затираем существующий рейтинг резервным значением 1000 при сбое RPC.
+  if(profileResult.error){
+    notify("Не удалось загрузить рейтинг профиля: "+profileResult.error.message);
     save.rankedRating=Math.max(0,Math.round(Number(save.rankedRating)||1000));
-  }else{
-    const serverRating=Number(ratingResult.data);
-    if(Number.isFinite(serverRating)&&serverRating>=0)save.rankedRating=Math.round(serverRating);
-  }
-  if(nicknameResult.error){
-    notify("Не удалось загрузить ник: "+nicknameResult.error.message);
     rankedNickname="Игрок";
-  }else rankedNickname=String(nicknameResult.data||"Игрок").slice(0,20);
+  }else{
+    const profile=profileResult.data;
+    const serverRating=Number(profile?.rating);
+    if(Number.isFinite(serverRating)&&serverRating>=0)save.rankedRating=Math.round(serverRating);
+    rankedNickname=String(profile?.nickname||"Игрок").slice(0,20);
+  }
   updateAccountButton();
 
   if(!save.testUpgradeBonusGranted){
@@ -675,7 +678,12 @@ async function authAction(mode){
     setAuthStatus("Аккаунт создан. Подтверди почту по письму, затем войди.");
     return;
   }
-  if(result.data.user){await syncUser(result.data.user);setAuthStatus("Вход выполнен. Сохранение синхронизировано.");setTimeout(closeAuth,900)}
+  if(result.data.user&&result.data.session){
+    const {error:sessionError}=await supabaseClient.auth.setSession({access_token:result.data.session.access_token,refresh_token:result.data.session.refresh_token});
+    if(sessionError){setAuthStatus("Не удалось подтвердить сессию: "+sessionError.message);return}
+    await syncUser(result.data.user);
+    if(currentUser?.id===result.data.user.id){setAuthStatus("Вход выполнен. Сохранение синхронизировано.");setTimeout(closeAuth,900)}
+  }
 }
 $("resetPasswordButton").onclick=async()=>{
   const email=$("authEmail").value.trim();
