@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-60"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-61"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1047,7 +1047,7 @@ function makeCard(p){
 let a=p.stats||{},stats=[a.pac??p.ovr-3,a.sho??p.ovr-2,a.pas??p.ovr-1,a.dri??p.ovr+1,a.def??p.ovr-2,a.phy??p.ovr-1];
 let initials=p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
 let photo=(p.id==="francesco-totti-limited"||p.name==="Francesco Totti"||p.name==="Totti")?"https://cloud.rtl.it/RTLFM/News/Article/600x600/francesco-totti-infinito-mentre-icardi-rilancia-l-inter-sdcs7.jpg":(PLAYER_PHOTOS[p.name]||"");
-let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+p.name+'" loading="eager" onerror="this.insertAdjacentHTML(\'beforebegin\',\'<span class=&quot;initials&quot;>'+initials+'</span>\');this.remove();this.parentElement.classList.remove(\'has-photo\')">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
+let portrait=photo?'<img class="player-photo" src="'+photo+'" alt="'+escapeHtml(p.name)+'" data-player="'+escapeHtml(p.name)+'" loading="eager" onload="markStaticPhotoLoaded(this.dataset.player)" onerror="handleStaticPhotoError(this)">':'<span class="initials">'+initials+'</span><img class="player-photo wiki-player-photo" data-player="'+p.name.replace(/"/g,"&quot;")+'" alt="'+p.name+'" decoding="async">';
 const evoStyle=p.evolved?(p.evoStyle==="royal"?"royal":"phantom"):"";
 return '<article class="fc-card '+p.rarity.toLowerCase()+(p.evolved?' evolved '+evoStyle:'')+'"><div class="fc-top"><div><div class="fc-ovr">'+p.ovr+'</div><div class="fc-pos">'+p.pos+'</div><div class="fc-card-crest">'+clubBadge(p.club)+'</div></div><div class="fc-country"><span class="fc-flag">'+nationFlag(p.nation)+'</span><span class="fc-watermark">TOTTIFC</span></div></div><div class="fc-player '+(photo?'has-photo':'')+'">'+portrait+'</div><div class="fc-name">'+p.name+'</div><div class="fc-club"><div class="fc-clubline">'+clubBadge(p.club)+'<span class="fc-clubname">'+p.club+'</span></div></div><div class="fc-rarity">'+(p.evolved?(evoStyle==="royal"?"ROYAL EVO · ":"PHANTOM EVO · "):'')+p.rarity.toUpperCase()+'</div><div class="fc-stats"><span>PAC '+stats[0]+'</span><span>SHO '+stats[1]+'</span><span>PAS '+stats[2]+'</span><span>DRI '+stats[3]+'</span><span>DEF '+stats[4]+'</span><span>PHY '+stats[5]+'</span></div></article>';
 }
@@ -1057,16 +1057,37 @@ const sportsPhotoCache=new Map();
 const sportsPhotoQueue=[];
 let sportsPhotoBusy=false;
 const sportsPhotoStorageKey="tottifc_player_photos_v2";
-const sportsPhotoMissStorageKey="tottifc_player_photo_misses_v2";
+const sportsPhotoMissStorageKey="tottifc_player_photo_misses_v3";
 const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
 const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,apiErrors:0,lastError:""};
 const photoFoundNames=new Set(),photoLoadedNames=new Set(),photoMissingNames=new Set();
+function markStaticPhotoLoaded(name){
+ if(name&&!photoLoadedNames.has(name)){photoLoadedNames.add(name);updatePhotoStatus()}
+}
+function handleStaticPhotoError(img){
+ const name=img?.dataset?.player||"";
+ const parent=img?.parentElement;
+ if(parent){
+  const initials=String(name).split(/\\s+/).map(part=>part[0]||"").slice(0,2).join("").toUpperCase();
+  img.insertAdjacentHTML("beforebegin",'<span class="initials">'+escapeHtml(initials)+'</span>');
+  parent.classList.remove("has-photo");
+ }
+ photoLoadedNames.delete(name);
+ delete PLAYER_PHOTOS[name];
+ if(img)img.remove();
+ updatePhotoStatus();
+}
 
 function updatePhotoStatus(){
  const el=$("photoStatus");
  if(!el)return;
  const pending=sportsPhotoQueue.length;
- const parts=["В очереди: "+pending,"запросов: "+photoStats.requested,"найдено: "+photoStats.found,"показано: "+photoStats.loaded,"не найдено: "+photoStats.notFound,"ошибок API: "+photoStats.apiErrors];
+ const known=new Set([...Object.keys(PLAYER_PHOTOS),...Object.keys(savedSportsPhotos),...photoFoundNames]);
+ const total=DB.length;
+ const found=DB.filter(player=>known.has(player.name)).length;
+ photoStats.found=found;
+ photoStats.loaded=photoLoadedNames.size;
+ const parts=["в базе: "+total,"с фото: "+found+"/"+total,"в очереди: "+pending,"запросов: "+photoStats.requested,"показано: "+photoStats.loaded,"не найдено: "+photoStats.notFound,"ошибок API: "+photoStats.apiErrors];
  if(photoStats.loadFailed)parts.push("ошибок изображений: "+photoStats.loadFailed);
  if(photoStats.lastError)parts.push("последняя ошибка: "+photoStats.lastError);
  el.textContent="Фото игроков — "+parts.join(" · ");
