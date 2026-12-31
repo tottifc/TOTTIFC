@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-85"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-86"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1740,9 +1740,15 @@ $("upgradeContent").addEventListener("click",e=>{
 $("upgradeClose").onclick=()=>$("upgradeOverlay").classList.remove("open");
 $("upgradeOverlay").addEventListener("click",e=>{if(e.target===$("upgradeOverlay"))$("upgradeOverlay").classList.remove("open")});
 function renderClub(){
-  const arr=save.cards.map((p,i)=>({p,i})).filter(x=>clubFilter==="All"||x.p.rarity===clubFilter).reverse();
-  $("clubCards").innerHTML=arr.length?'<div style="grid-column:1/-1;color:#91a1b3;font-size:12px;margin-bottom:2px">Нажми на карточку игрока, чтобы открыть прокачку.</div>'+arr.map(({p,i})=>'<div class="owned-card" role="button" tabindex="0" data-owned-index="'+i+'">'+makeCard(p)+'</div>').join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';
-  $("clubCount").textContent=save.cards.length+" КАРТОЧЕК";
+  const seen=new Set(),arr=[];
+  save.cards.map((p,i)=>({p,i})).reverse().forEach(item=>{
+    if(clubFilter!=="All"&&item.p.rarity!==clubFilter)return;
+    const key=playerCardIdentity(item.p);
+    if(seen.has(key))return;
+    seen.add(key);arr.push(item);
+  });
+  $("clubCards").innerHTML=arr.length?'<div style="grid-column:1/-1;color:#91a1b3;font-size:12px;margin-bottom:2px">Повторные копии скрыты. Нажми на карточку, чтобы открыть прокачку.</div>'+arr.map(({p,i})=>'<div class="owned-card" role="button" tabindex="0" data-owned-index="'+i+'">'+makeCard(p)+'</div>').join(""):'<div class="empty">Здесь пока нет карточек. Перейди в магазин и открой набор.</div>';
+  $("clubCount").textContent=arr.length+" УНИКАЛЬНЫХ КАРТОЧЕК";
 }
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{clubFilter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));renderClub()});
 let dbRenderToken=0;
