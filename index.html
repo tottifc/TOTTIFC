@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-98"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-99"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -421,7 +421,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 <button class="dashboard-tile dashboard-store" type="button" onclick="showTab('store')"><span class="dashboard-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></span><b>Магазин</b><small>Наборы и новые игроки</small><span class="dashboard-arrow">›</span></button>
 </div>
 <div class="dashboard-shortcuts"><button type="button" onclick="showTab('club')"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg> Моя коллекция</button><button type="button" onclick="showTab('database')"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> База игроков</button><button type="button" onclick="showTab('news')"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg> Новости</button></div>
-<div class="daily-quests-panel"><div class="daily-quests-heading"><div><div class="kicker">DAILY CHALLENGES</div><h2>Ежедневные задания</h2></div><small>Обновляются каждый день</small></div><div id="dailyQuests" class="daily-quests-list"></div></div><div class="section-title"><h2>Последнее приобретение</h2><small>ТВОЯ НОВАЯ КАРТОЧКА</small></div><div id="lastCard" class="lastcard"><div class="empty">Здесь появится твой последний футболист.<br>Открой набор в магазине.</div></div></section>
+<div class="section-title"><h2>Последнее приобретение</h2><small>ТВОЯ НОВАЯ КАРТОЧКА</small></div><div id="lastCard" class="lastcard"><div class="empty">Здесь появится твой последний футболист.<br>Открой набор в магазине.</div></div></section>
 <section class="section" id="store"><div class="welcome"><div><div class="kicker">TRANSFER MARKET</div><h1>Магазин наборов</h1><p>Каждый игрок имеет постоянный рейтинг из базы данных.</p></div></div><div class="packlayout"><div class="packfeature"><div class="pack-stage"><div class="packvisual"><b>FC</b><span>ULTIMATE PACK</span></div><div id="packReveal" class="pack-reveal-stage" aria-live="polite"></div></div><h3>ULTIMATE PLAYER PACK</h3><p>1 футболист · рейтинг и редкость определены базой</p><button class="mainbtn" id="openPack">ОТКРЫТЬ НАБОР · 100 FC</button><button class="secondary" id="dailyReward" style="margin-top:10px;width:100%;padding:11px;border:1px solid #53677a;border-radius:9px;background:#253746;color:#eef6ff;font-weight:900">ПОЛУЧИТЬ ЕЖЕДНЕВНЫЕ 100 FC</button><p id="rewardStatus" style="font-size:11px;color:#aab8c5;margin:8px 0 0">Бесплатная награда раз в сутки.</p></div><aside class="odds"><h3>Вероятность редкости</h3><div class="odd"><span><i class="dot" style="background:#e8c66c"></i>Limited</span>0,1%</div><div class="odd"><span><i class="dot" style="background:#51e4d7"></i>Ultimate</span>0,2%</div><div class="odd"><span><i class="dot" style="background:#fff0bd"></i>Icon</span>1%</div><div class="odd"><span><i class="dot gold"></i>Legendary</span>4%</div><div class="odd"><span><i class="dot purple"></i>Elite</span>12%</div><div class="odd"><span><i class="dot blue"></i>Rare</span>35%</div><div class="odd"><span><i class="dot gray"></i>Common</span>47,7%</div><p style="color:#8193a5;font-size:11px">Рейтинг не генерируется случайно. У каждого игрока фиксированный OVR в базе.</p></aside></div><div class="section-title"><h2>Последний выпавший игрок</h2></div><div id="storeLast" class="lastcard"><div class="empty">Пока наборы не открывались.</div></div></section>
 <section class="section" id="club"><div class="welcome"><div><div class="kicker">PLAYER COLLECTION</div><h1>Мой клуб</h1><p>Твои карточки и футбольная коллекция.</p></div></div><div class="filterbar" id="filters"><button class="active" data-filter="All">Все</button><button data-filter="Limited">Limited</button><button data-filter="Ultimate">Ultimate</button><button data-filter="Icon">Icon</button><button data-filter="Legendary">Legendary</button><button data-filter="Elite">Elite</button><button data-filter="Rare">Rare</button><button data-filter="Common">Common</button></div><div class="section-title"><h2>Коллекция игроков</h2><small id="clubCount">0 КАРТОЧЕК</small></div><div class="cardgrid" id="clubCards"></div></section>
 <section class="section" id="squad"><div class="welcome"><div><div class="kicker">SQUAD BUILDER</div><h1>Твой состав</h1><p>Собери стартовые 11 игроков в схеме 4-3-3.</p></div></div><button type="button" class="squad-tactics-open" id="openSquadTactics"><span class="squad-tactics-icon">⚙</span><span><b>Тактика команды</b><small id="squadTacticsSummary">4-3-3 · Баланс</small></span><span class="squad-tactics-arrow">›</span></button>
@@ -500,6 +500,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  <div class="welcome"><div><div class="kicker">CLUB PROGRESS</div><h1>Достижения</h1><p>Ежедневные испытания и постоянные цели твоего клуба.</p></div></div>
  <div class="achievement-tabs"><button type="button" class="achievement-tab active" data-achievement-view="daily">ВРЕМЕННЫЕ <small>Обновляются каждый день</small></button><button type="button" class="achievement-tab" data-achievement-view="permanent">ПОСТОЯННЫЕ <small>Остаются навсегда</small></button></div>
  <div id="achievementDailyPanel">
+  <div class="daily-quests-panel"><div class="daily-quests-heading"><div><div class="kicker">DAILY CHALLENGES</div><h2>Ежедневные задания</h2></div><small>Обновляются каждый день</small></div><div id="dailyQuests" class="daily-quests-list"></div></div>
   <div class="achievement-daily-head"><div><b>Задания на сегодня</b><small id="achievementDate"></small></div><span id="achievementSummary">0 / 4 выполнено</span></div>
   <div id="dailyAchievements" class="achievement-grid"></div>
   <div class="achievement-footer">Ежедневные задания обновляются по местному времени. Незабранные награды после обновления сгорают.</div>
@@ -644,6 +645,18 @@ function persist(){
     }).catch(e=>notify("Ошибка синхронизации: "+e.message));
   }
 }
+function persistProgressState(){
+  localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
+  if(!currentUser)return;
+  const userId=currentUser.id;
+  localStorage.setItem("fc_ultimate_save_owner",userId);
+  const snapshot=JSON.parse(JSON.stringify(save));
+  cloudWriteQueue=cloudWriteQueue.then(async()=>{
+    if(!currentUser||currentUser.id!==userId)return;
+    const {error}=await supabaseClient.from("player_saves").upsert({user_id:userId,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error)notify("Ошибка сохранения прогресса: "+error.message);
+  }).catch(e=>notify("Ошибка синхронизации: "+e.message));
+}
 const DAILY_QUESTS=[
  {id:"pack",title:"Открой 1 набор",target:1,reward:50},
  {id:"upgrade",title:"Улучши карточку игрока",target:1,reward:75},
@@ -669,6 +682,7 @@ function recordDailyQuest(id){
  const state=ensureDailyQuests(),quest=DAILY_QUESTS.find(q=>q.id===id);
  if(!quest||state.claimed[id])return;
  state.progress[id]=Math.min(quest.target,(Number(state.progress[id])||0)+1);
+ persistProgressState();
 }
 function mergeMatchHistoryStates(remote,local){
  const byId=new Map();
@@ -758,6 +772,7 @@ function recordDailyAchievementMatch(entry){
  recordDailyAchievementProgress("match",1);
  if(entry.result==="ПОБЕДА")recordDailyAchievementProgress("win",1);
  recordDailyAchievementProgress("goals",Math.max(0,Number(entry.scoreFor)||0));
+ persistProgressState();
 }
 function recordPermanentAchievementMatch(entry){
  if(!entry||entry.mode==="ТРЕНИРОВКА")return;
@@ -765,6 +780,7 @@ function recordPermanentAchievementMatch(entry){
  p.stats.matches++;
  if(entry.result==="ПОБЕДА")p.stats.wins++;
  p.stats.goals+=Math.max(0,Number(entry.scoreFor)||0);
+ persistProgressState();
 }
 function mergePermanentAchievementStates(remote,local){
  const a=remote&&typeof remote==="object"?remote:{},b=local&&typeof local==="object"?local:{};
@@ -2012,6 +2028,7 @@ function recordSquadQuestAfterUserAction(){
  if(state.progress.squad>=1||state.claimed.squad)return;
  state.progress.squad=1;
  state.squadCompletionProof=true;
+ persistProgressState();
 }
 function renderSquad(){
  let out="";
