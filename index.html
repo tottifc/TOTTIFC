@@ -1634,7 +1634,7 @@ function openPack(){
   cardSlot.innerHTML=makeCard(p);
   overlay.querySelector(".pack-cine-name").textContent=p.name+" · "+p.ovr+" OVR";
   save.coins-=100;save.packs++;
-  if(!isDuplicate)save.cards.push(p);
+  save.cards.push(p);
   recordDailyQuest("pack");persist();
   reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");
   $("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")});
