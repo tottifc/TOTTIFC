@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-107"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-108"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2813,7 +2813,7 @@ $("matchExit").onclick=async()=>{
 const DAILY_LOGIN_REWARDS=[100,150,200,250,300,400,"TOTTI ULTIMATE EDITION"];
 function mergeDailyLoginStates(remote,local){
  const a=remote&&typeof remote==="object"?remote:{},b=local&&typeof local==="object"?local:{};
- const valid=x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x||""));
+ const valid=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
  const ad=valid(a.lastClaimDate)?a.lastClaimDate:"",bd=valid(b.lastClaimDate)?b.lastClaimDate:"";
  const latest=ad>bd?a:bd>ad?b:(Number(a.streak)||0)>=(Number(b.streak)||0)?a:b;
  return {lastClaimDate:latest.lastClaimDate||"",streak:Math.max(0,Math.min(7,Math.floor(Number(latest.streak)||0)))};
