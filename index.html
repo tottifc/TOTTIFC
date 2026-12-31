@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-72"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-73"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1033,14 +1033,16 @@ async function handleFriendMatchClick(event){
    if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
    const {error}=await supabaseClient.rpc("invite_friend_match",{p_friend_id:b.dataset.friendMatchInvite,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
    if(error)throw error;
-   $("friendsFeedback").textContent="Приглашение отправлено. Ждём ответа друга.";
+   $("friendsFeedback").textContent="Приглашение отправлено. Матч начнётся, когда друг примет его.";
+   window.friendMatchInviteSignature=undefined;
   }else if(b.dataset.friendMatchAccept){
    const team=matchLineup(false);
    if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
    const {data,error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchAccept,p_accept:true,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
    if(error)throw error;
    if(!data?.match_id)throw new Error("Сервер не вернул созданный матч.");
-   $("friendsFeedback").textContent="Матч создан. Подключаемся...";
+   $("friendsFeedback").textContent="Друг принял приглашение. Запускаем матч...";
+   window.friendMatchInviteSignature=undefined;
    await loadRankedMatch(data.match_id);
   }else{
    const {error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchDecline,p_accept:false});
@@ -1052,7 +1054,19 @@ async function handleFriendMatchClick(event){
 }
 $("friendsAccepted").addEventListener("click",handleFriendMatchClick);
 $("friendsIncoming").addEventListener("click",handleFriendMatchClick);
-if(!window.friendMatchInvitePoll)window.friendMatchInvitePoll=setInterval(()=>{if(currentUser&&$("friendsPage")?.classList.contains("active"))renderFriends()},5000);
+async function pollFriendMatchInvites(){
+ if(!currentUser||!$("friendsPage")?.classList.contains("active")||window.friendMatchInvitePolling)return;
+ window.friendMatchInvitePolling=true;
+ try{
+  const {data,error}=await supabaseClient.from("friend_match_invites").select("id,status,match_id,updated_at").or("inviter_id.eq."+currentUser.id+",invitee_id.eq."+currentUser.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(20);
+  if(error)throw error;
+  const signature=JSON.stringify((data||[]).map(x=>[x.id,x.status,x.match_id,x.updated_at]));
+  if(window.friendMatchInviteSignature!==undefined&&signature!==window.friendMatchInviteSignature)await renderFriends();
+  window.friendMatchInviteSignature=signature;
+ }catch(e){$("friendsFeedback").textContent="Ошибка проверки приглашений: "+(e.message||String(e))}
+ finally{window.friendMatchInvitePolling=false}
+}
+if(!window.friendMatchInvitePoll)window.friendMatchInvitePoll=setInterval(pollFriendMatchInvites,3000);
 
 function showTab(id){const target=document.getElementById(id);if(!target||!target.classList.contains("section"))return false;document.querySelectorAll(".section").forEach(section=>{const active=section===target;section.classList.toggle("active",active);section.style.display=active?"block":"none"});document.querySelectorAll(".navbtn").forEach(button=>button.classList.toggle("active",button.dataset.tab===id));const homeButton=document.getElementById("sectionHomeButton");if(homeButton)homeButton.classList.toggle("visible",id!=="home");if(id==="database")renderDB();if(id==="squad")loadClubRanking();if(id==="profile")renderProfile();if(id==="friendsPage")renderFriends();window.scrollTo(0,0);return true}
 window.showTab=showTab;
