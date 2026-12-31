@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-66"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-67"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -373,9 +373,9 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 /* Cinematic pack reveal */
 .pack-cinematic{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#263d35 0%,#09130f 48%,#030605 100%);opacity:0;pointer-events:none;transition:opacity .35s ease}
 .pack-cinematic.active{opacity:1;pointer-events:auto}
-.pack-cinematic:before{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 48%,#f8d77b00 0deg,#f8d77b12 2deg,#f8d77b00 5deg);animation:cinSpin 18s linear infinite}
+.pack-cinematic:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#ffffff0d,transparent 58%);pointer-events:none}
 .pack-cinematic:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,#000b 100%);pointer-events:none}
-.pack-cine-lights{position:absolute;width:min(90vw,680px);height:min(90vw,680px);border:1px solid #e8c66c66;border-radius:50%;box-shadow:0 0 35px #e8c66c33,inset 0 0 35px #e8c66c22;animation:cinRing 3s ease-in-out infinite}
+.pack-cine-lights{position:absolute;width:min(90vw,680px);height:min(90vw,680px);border:1px solid #e8c66c44;border-radius:50%;box-shadow:0 0 28px #e8c66c22,inset 0 0 28px #e8c66c16;transform:rotateX(65deg) scaleY(.5)}
 .pack-cine-lights:before,.pack-cine-lights:after{content:"";position:absolute;inset:9%;border:1px solid #fff3;border-radius:50%;transform:rotateX(68deg) scaleY(.5)}
 .pack-cine-lights:after{inset:19%;transform:rotateX(68deg) scaleY(.5)}
 .pack-cine-beam{position:absolute;width:2px;height:120vh;background:linear-gradient(transparent,#f8df98,transparent);filter:drop-shadow(0 0 12px #f8d77b);opacity:0;animation:cinBeam 2.4s ease-in-out infinite}
@@ -384,8 +384,8 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .pack-cine-card:before{content:"";position:absolute;inset:-55px;border-radius:50%;background:radial-gradient(circle,var(--cine-glow,#e8c66c) 0%,transparent 68%);opacity:0;filter:blur(15px);z-index:-1}
 .pack-cinematic.revealing .pack-cine-card:before{animation:cinBurst .9s ease-out forwards}
 .pack-cine-card .fc-card{width:190px;height:270px;max-width:190px;transform:none;box-shadow:0 0 0 2px var(--cine-glow,#e8c66c),0 0 35px 12px var(--cine-glow,#e8c66c),0 25px 55px #000b}
-.pack-cine-title{position:absolute;z-index:3;top:10%;left:0;right:0;text-align:center;color:#fff4d2;font-size:12px;font-weight:950;letter-spacing:5px;text-shadow:0 0 16px var(--cine-glow,#e8c66c);opacity:0;transform:translateY(-10px)}
-.pack-cinematic.revealing .pack-cine-title{animation:cinTitle .6s .45s forwards}
+.pack-cine-title{position:absolute;z-index:3;top:10%;left:0;right:0;text-align:center;color:#fff4d2;font-size:13px;font-weight:950;letter-spacing:3px;text-shadow:0 0 16px var(--cine-glow,#e8c66c);opacity:0;transform:translateY(-10px)}.pack-cine-title.rarity-called{font-size:19px;letter-spacing:4px;text-transform:uppercase}
+.pack-cinematic.active .pack-cine-title{opacity:1;transform:none}.pack-cinematic.revealing .pack-cine-title{animation:cinTitle .6s .05s forwards}
 .pack-cine-skip{position:absolute;z-index:5;right:18px;top:18px;border:1px solid #ffffff66;border-radius:30px;background:#050907aa;color:#fff;padding:10px 16px;font-weight:900}
 .pack-cine-name{position:absolute;z-index:3;bottom:9%;left:10px;right:10px;text-align:center;color:white;font-size:22px;font-weight:1000;text-shadow:0 2px 15px #000,0 0 18px var(--cine-glow,#e8c66c);opacity:0}
 .pack-cinematic.revealing .pack-cine-name{animation:cinTitle .55s .65s forwards}
@@ -394,7 +394,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .pack-cinematic.rarity-legendary{background:radial-gradient(ellipse at 50% 42%,#493719 0%,#171107 48%,#030302 100%)}
 .pack-cinematic.rarity-elite{background:radial-gradient(ellipse at 50% 42%,#39254e 0%,#100b19 48%,#030204 100%)}
 .pack-cinematic.rarity-rare{background:radial-gradient(ellipse at 50% 42%,#1d3d5a 0%,#091421 48%,#020509 100%)}
-@keyframes cinSpin{to{transform:rotate(360deg)}}@keyframes cinRing{0%,100%{transform:scale(.82) rotateX(65deg);opacity:.35}50%{transform:scale(1.05) rotateX(65deg);opacity:.9}}@keyframes cinBeam{0%{opacity:0;transform:rotate(-25deg) translateY(-30%)}45%{opacity:.9}100%{opacity:0;transform:rotate(25deg) translateY(30%)}}@keyframes cinBurst{0%{opacity:0;transform:scale(.35)}45%{opacity:1;transform:scale(1.5)}100%{opacity:.4;transform:scale(1.9)}}@keyframes cinTitle{to{opacity:1;transform:translateY(0)}}
+@keyframes cinBeam{0%{opacity:0;transform:rotate(-25deg) translateY(-30%)}45%{opacity:.9}100%{opacity:0;transform:rotate(25deg) translateY(30%)}}@keyframes cinBurst{0%{opacity:0;transform:scale(.35)}45%{opacity:1;transform:scale(1.5)}100%{opacity:.4;transform:scale(1.9)}}@keyframes cinTitle{to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.pack-cine-card,.pack-cine-card .fc-card{width:165px;height:235px;max-width:165px}.pack-cine-title{top:15%;letter-spacing:3px}.pack-cine-name{bottom:13%}}
 @media(prefers-reduced-motion:reduce){.pack-cinematic:before,.pack-cine-lights,.pack-cine-beam{animation:none}.pack-cinematic.revealing .pack-cine-card{transition:none}}
 
@@ -1277,7 +1277,7 @@ function openPack(){
  const glow=colors[rarity]||colors.common;
  const overlay=document.createElement("div");
  overlay.className="pack-cinematic rarity-"+rarity;
- overlay.innerHTML='<div class="pack-cine-lights"></div><div class="pack-cine-beam"></div><div class="pack-cine-title">PLAYER REVEAL</div><button type="button" class="pack-cine-skip">Пропустить »</button><div class="pack-cine-card"></div><div class="pack-cine-name"></div>';
+ overlay.innerHTML='<div class="pack-cine-lights"></div><div class="pack-cine-beam"></div><div class="pack-cine-title">ОПРЕДЕЛЯЕМ РЕДКОСТЬ</div><button type="button" class="pack-cine-skip">Пропустить »</button><div class="pack-cine-card"></div><div class="pack-cine-name"></div>';
  overlay.style.setProperty("--cine-glow",glow);
  document.body.appendChild(overlay);
  const cardSlot=overlay.querySelector(".pack-cine-card");
@@ -1301,6 +1301,8 @@ function openPack(){
  };
  overlay.querySelector(".pack-cine-skip").onclick=finish;
  requestAnimationFrame(()=>overlay.classList.add("active"));
+ const rarityLabels={common:"ОБЫЧНАЯ",rare:"РЕДКАЯ",elite:"ЭЛИТНАЯ",legendary:"ЛЕГЕНДАРНАЯ",icon:"ICON",ultimate:"ULTIMATE",limited:"LIMITED"};
+ setTimeout(()=>{if(!overlay.isConnected||finished)return;const title=overlay.querySelector(".pack-cine-title");title.textContent=rarityLabels[rarity]||"РЕДКОСТЬ";title.classList.add("rarity-called")},1750);
  setTimeout(finish,3300);
 }
 $("openPack").onclick=openPack;
