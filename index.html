@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-87"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-88"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -689,9 +689,7 @@ function openAuth(){
 function closeAuth(){ if(!currentUser){setAuthStatus("Сначала войди или создай аккаунт.");return} $("authOverlay").classList.remove("open"); }
 function updateAccountButton(){ $("accountButton").textContent=currentUser?"ПРОФИЛЬ":"ВОЙТИ"; }
 function playerCardIdentity(card){
- const id=String(card?.id||"").trim();
- if(id)return "id:"+id;
- return ["name","rarity","ovr","pos","club"].map(k=>String(k==="name"?normalizePlayerName(card?.[k]):card?.[k]??"").toLowerCase()).join("|");
+ return [normalizePlayerName(card?.name),String(card?.rarity||"Common").trim().toLowerCase(),String(Number(card?.ovr)||0),String(card?.pos||"").trim().toLowerCase(),String(card?.club||"").trim().toLowerCase()].join("|");
 }
 function mergeUniquePlayerCards(primary,secondary){
  const cards=[],primaryMap=[],secondaryMap=[],remoteCounts=new Map(),localCounts=new Map(),addedCounts=new Map();
