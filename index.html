@@ -1170,7 +1170,28 @@ function renderDB(){
   appendBatch();
 }
 document.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{dbFilter=b.dataset.db;document.querySelectorAll("[data-db]").forEach(x=>x.classList.toggle("active",x===b));renderDB()});$("search").oninput=renderDB;$("positionFilter").onchange=renderDB;
-const slots=[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]];
+const FORMATION_SLOTS={
+ "4-4-2":[["ST","ST"],["LM","CM","CM","RM"],["LB","CB","CB","RB"],["GK"]],
+ "4-3-3":[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]],
+ "3-5-2":[["ST","ST"],["LM","CM","CDM","CM","RM"],["CB","CB","CB"],["GK"]],
+ "3-4-3":[["LW","ST","RW"],["LM","CM","CM","RM"],["CB","CB","CB"],["GK"]],
+ "4-5-1":[["ST"],["LM","CM","CDM","CM","RM"],["LB","CB","CB","RB"],["GK"]],
+ "5-3-2":[["ST","ST"],["CM","CDM","CAM"],["LWB","CB","CB","CB","RWB"],["GK"]],
+ "5-4-1":[["ST"],["LM","CM","CM","RM"],["LWB","CB","CB","CB","RWB"],["GK"]],
+ "4-2-3-1":[["ST"],["LW","CAM","RW"],["CDM","CDM"],["LB","CB","CB","RB"],["GK"]]
+};
+let slots=FORMATION_SLOTS[save.squadFormation]||FORMATION_SLOTS["4-3-3"];
+function changeSquadFormation(next){
+ const formation=FORMATION_SLOTS[next]?next:"4-3-3";
+ const previous=save.squad.map(item=>({player:save.cards[item.i],i:item.i}));
+ save.squadFormation=formation;slots=FORMATION_SLOTS[formation];
+ const used=new Set(),mapped=[];
+ slots.forEach((line,li)=>line.forEach((pos,si)=>{
+  const found=previous.find(v=>v.player&&v.player.pos===pos&&!used.has(v.i));
+  if(found){used.add(found.i);mapped.push({li,si,i:found.i});}
+ }));
+ save.squad=mapped;persist();renderSquad();renderSquadSettings();
+}
 const squadSeen=new Set(),squadNames=new Set();
 save.squad=(Array.isArray(save.squad)?save.squad:[]).filter(item=>{if(!item||!Number.isInteger(item.li)||!Number.isInteger(item.si)||!Number.isInteger(item.i)||!slots[item.li]||!slots[item.li][item.si]||!save.cards[item.i]||save.cards[item.i].pos!==slots[item.li][item.si]||squadSeen.has(item.i))return false;const name=normalizePlayerName(save.cards[item.i].name);if(!name||squadNames.has(name))return false;squadSeen.add(item.i);squadNames.add(name);return true});
 const SQUAD_TACTICS={balance:{name:"Баланс",desc:"Универсальная игра. Хороший выбор для первого матча."},pressing:{name:"Прессинг",desc:"Активное давление на соперника и быстрый возврат мяча."},control:{name:"Контроль",desc:"Упор на владение мячом, короткие передачи и терпеливое построение атак."},counter:{name:"Контратака",desc:"Компактная оборона и быстрые переходы в атаку."}};
@@ -1198,7 +1219,7 @@ function renderSquadSettings(){
  captain.innerHTML='<option value="">Не выбран</option>'+players.map(v=>'<option value="'+v.x.i+'">'+v.p.name+'</option>').join("");
  captain.value=players.some(v=>String(v.x.i)===String(current))?String(current):"";
 }
-$("squadFormation")?.addEventListener("change",e=>{save.squadFormation=e.target.value;persist();renderSquadSettings();notify("Расстановка сохранена")});
+$("squadFormation")?.addEventListener("change",e=>{changeSquadFormation(e.target.value);notify("Расстановка изменена: "+save.squadFormation)});
 $("squadTactic")?.addEventListener("change",e=>{save.squadTactic=e.target.value;persist();renderSquadSettings()});
 $("squadCaptain")?.addEventListener("change",e=>{save.squadCaptain=e.target.value;persist();notify(e.target.value?"Капитан выбран":"Капитан не выбран")});
 function renderSquad(){
