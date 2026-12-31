@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-50"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-51"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -613,6 +613,9 @@ async function syncUser(user){
       packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
       cards:merged.cards,
       squad:remoteSquad.length?remoteSquad:localSquad,
+      squadFormation:["4-4-2","4-3-3","3-5-2","3-4-3","4-5-1","5-3-2","5-4-1","4-2-3-1"].includes(remote.squadFormation)?remote.squadFormation:(["4-4-2","4-3-3","3-5-2","3-4-3","4-5-1","5-3-2","5-4-1","4-2-3-1"].includes(local.squadFormation)?local.squadFormation:"4-3-3"),
+      squadTactic:["balance","pressing","control","counter"].includes(remote.squadTactic)?remote.squadTactic:(["balance","pressing","control","counter"].includes(local.squadTactic)?local.squadTactic:"balance"),
+      squadCaptain:String(remote.squadCaptain??local.squadCaptain??""),
       lastDailyReward:[remote.lastDailyReward,local.lastDailyReward].filter(Boolean).sort().at(-1)||null,
       testUpgradeBonusGranted:!!(remote.testUpgradeBonusGranted||local.testUpgradeBonusGranted),
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
