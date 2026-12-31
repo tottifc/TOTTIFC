@@ -1651,10 +1651,16 @@ function applyRankedMatchRow(row){
  const previousMatch=activeMatch?.id===row.id?activeMatch:null;
  const ownLineup=normalizedRankedLineup(isP1?row.player1_lineup:row.player2_lineup);
  const opponentLineup=normalizedRankedLineup(isP1?row.player2_lineup:row.player1_lineup);
- // Some match updates may arrive with an older lineup snapshot. Keep the
- // avatar already received for this match instead of clearing it on rerender.
- ownLineup.profileAvatar=ownLineup.profileAvatar||previousMatch?.user?.profileAvatar||(save.profileAvatar||"");
- opponentLineup.profileAvatar=opponentLineup.profileAvatar||previousMatch?.ai?.profileAvatar||"";
+ // Realtime payloads can omit JSONB lineup fields. Never replace a populated
+ // lineup with an empty snapshot while the same match is active.
+ const keepLineup=(fresh,previous,avatarFallback="")=>{
+  if(!fresh.gk&&previous?.gk)fresh.gk=previous.gk;
+  for(const key of ["def","mid","att"])if(!fresh[key]?.length&&previous?.[key]?.length)fresh[key]=previous[key];
+  fresh.profileAvatar=fresh.profileAvatar||previous?.profileAvatar||avatarFallback||"";
+  return fresh;
+ };
+ keepLineup(ownLineup,previousMatch?.user,save.profileAvatar||"");
+ keepLineup(opponentLineup,previousMatch?.ai);
  const ownPower=Number(isP1?row.player1_power:row.player2_power)||60;
  const ownName=isP1?row.player1_name:row.player2_name;
  const opponentName=isP1?row.player2_name:row.player1_name;
@@ -1769,7 +1775,8 @@ $("matchExit").onclick=async()=>{
    const {data:row,error:readError}=await supabaseClient.from("ranked_matches").select("*").eq("id",matchId).single();
    if(readError||!row)throw new Error(error?.message||readError?.message||"Не удалось получить результат матча");
    if(row.status==="finished"){
-    onlineFinishHandledMatchId=null;
+    // Realtime/polling may have processed the same finish first.
+    // Keep the idempotency guard intact to avoid rendering the result twice.
     finishOnlineMatch(row);
     return;
    }
