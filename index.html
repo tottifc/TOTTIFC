@@ -631,7 +631,7 @@ function recordDailyQuest(id){
  state.progress[id]=Math.min(quest.target,(Number(state.progress[id])||0)+1);
 }
 function mergeDailyQuestStates(remote,local){
- const valid=x=>x&&typeof x==="object"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date||"");
+ const valid=x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"");
  if(!valid(remote))return valid(local)?JSON.parse(JSON.stringify(local)):null;
  if(!valid(local))return JSON.parse(JSON.stringify(remote));
  if(remote.date!==local.date)return JSON.parse(JSON.stringify(remote.date>local.date?remote:local));
