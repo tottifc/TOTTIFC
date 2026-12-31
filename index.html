@@ -1193,11 +1193,10 @@ async function marketBuyListing(id,button){
  try{
   const {data,error}=await supabaseClient.rpc("market_buy_listing",{p_listing_id:id});
   if(error)throw error;
-  const {data:listing,error:readError}=await supabaseClient.from("market_listings").select("card_data,price").eq("id",id).maybeSingle();
-  if(readError||!listing)throw readError||new Error("Не удалось получить карточку после покупки.");
-  save.coins=Math.max(0,(Number(save.coins)||0)-Number(data?.price??listing.price));
-  save.cards.push(listing.card_data);persist();
-  notify("Покупка завершена: "+listing.card_data.name+".");
+  if(!data?.card_data)throw new Error("Сервер не вернул купленную карточку.");
+  save.coins=Math.max(0,(Number(save.coins)||0)-Number(data.price||0));
+  save.cards.push(data.card_data);persist();
+  notify("Покупка завершена: "+data.card_data.name+".");
   await renderMarket();
  }catch(error){console.error("Market purchase failed:",error);notify("Покупка не выполнена: "+(error.message||"ошибка"));button.disabled=false}
 }
