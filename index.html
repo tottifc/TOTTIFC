@@ -590,6 +590,7 @@ let currentUser=null,cloudWriteQueue=Promise.resolve(),rankedNickname="",playerP
 let rankedQueueTimer=null,rankedQueueActive=false,rankedMatchChannel=null,rankedMatchPollTimer=null,onlineActionPending=false,onlineFinishHandledMatchId=null;
 let rankedLastHeartbeatAt=0;
 let save=JSON.parse(localStorage.getItem("fc_ultimate_save")||'{"coins":1000,"packs":0,"cards":[],"squad":[],"dailyQuests":null,"rankedRating":1000}');
+function getLocalDayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;}
 save.rankedRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
 let clubFilter="All",dbFilter="All";
 function persist(){
@@ -1395,7 +1396,7 @@ function openPack(){
  setTimeout(finish,3300);
 }
 $("openPack").onclick=openPack;
-$("dailyReward").onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
+$("dailyReward").onclick=()=>{const today=getLocalDayKey();if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
 const upgradeStats=[["pac","Скорость"],["sho","Удар"],["pas","Пас"],["dri","Дриблинг"],["def","Защита"],["phy","Физика"]];
 function ensureCardProgression(p){
   const defaults={pac:Number(p.ovr)-3,sho:Number(p.ovr)-2,pas:Number(p.ovr)-1,dri:Number(p.ovr)+1,def:Number(p.ovr)-2,phy:Number(p.ovr)-1};
@@ -2303,7 +2304,7 @@ $("matchExit").onclick=async()=>{
  }
  activeMatch=null;$("matchStart").disabled=false;$("matchQueueCancel").hidden=true;$("matchLive").hidden=true;$("matchFinish").hidden=true;$("matchLobby").hidden=false;
 };
-function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===new Date().toISOString().slice(0,10)?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
+function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===getLocalDayKey()?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
 
 // Автоматическая перезагрузка отключена: она мешала стабильной работе игры.
