@@ -688,7 +688,7 @@ $("profileSaveNickname").onclick=async()=>{
  const button=$("profileSaveNickname");button.disabled=true;
  const {data,error}=await supabaseClient.rpc("set_my_ranked_nickname",{p_nickname:nickname});
  button.disabled=false;
- if(error){notify("Не удалось сохранить ник: "+error.message);return}
+ if(error){notify(error.message&&error.message.includes("уже занят")?"Этот ник уже занят. Выбери другой.":"Не удалось сохранить ник: "+error.message);return}
  rankedNickname=String(data||nickname).slice(0,20);
  $("profileName").textContent=rankedNickname;
  $("profileAvatar").innerHTML=save.profileAvatar?'<img alt="Аватар профиля" src="'+save.profileAvatar+'">':(rankedNickname[0]||"T").toUpperCase();
