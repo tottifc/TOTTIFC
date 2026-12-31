@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-71"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-72"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -984,8 +984,15 @@ async function renderFriends(){
  $("friendsIncomingCount").textContent=incoming.length;
  $("friendsCount").textContent=accepted.length;
  $("friendsIncoming").innerHTML=incoming.length?incoming.map(r=>card(r.requester_id,'<button class="friend-action" data-friend-accept="'+r.id+'">ПРИНЯТЬ</button>',r.id)).join(""):'<div class="friend-empty">Новых запросов нет.</div>';
- $("friendsAccepted").innerHTML=accepted.length?accepted.map(r=>card(r.requester_id===currentUser.id?r.addressee_id:r.requester_id,"",r.id)).join(""):'<div class="friend-empty">Пока нет друзей.</div>';
+ $("friendsAccepted").innerHTML=accepted.length?accepted.map(r=>{const uid=r.requester_id===currentUser.id?r.addressee_id:r.requester_id;return card(uid,'<button class="friend-action" data-friend-match-invite="'+uid+'">МАТЧ</button>',r.id)}).join(""):'<div class="friend-empty">Пока нет друзей.</div>';
  $("friendsOutgoing").innerHTML=outgoing.length?outgoing.map(r=>card(r.addressee_id,'<span class="friends-feedback">Ожидает ответа</span>',r.id)).join(""):'<div class="friend-empty">Нет отправленных запросов.</div>';
+ const {data:invites,error:inviteError}=await supabaseClient.from("friend_match_invites").select("id,inviter_id,invitee_id,status,match_id,created_at").or("inviter_id.eq."+currentUser.id+",invitee_id.eq."+currentUser.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(20);
+ if(inviteError)feedback.textContent="Не удалось загрузить приглашения: "+inviteError.message;
+ const incomingInvites=(invites||[]).filter(x=>x.invitee_id===currentUser.id&&x.status==="pending");
+ const outgoingActive=(invites||[]).filter(x=>x.inviter_id===currentUser.id&&x.status==="accepted"&&x.match_id);
+ if(incomingInvites.length)$("friendsIncoming").innerHTML+='<div class="friend-empty"><b>Приглашения на матч</b></div>'+incomingInvites.map(x=>card(x.inviter_id,'<button class="friend-action" data-friend-match-accept="'+x.id+'">ПРИНЯТЬ</button> <button class="friend-action" data-friend-match-decline="'+x.id+'">ОТКЛОНИТЬ</button>',x.id)).join("");
+ const nextMatch=outgoingActive.find(x=>x.match_id&&x.match_id!==window.lastFriendMatchOpened);
+ if(nextMatch){window.lastFriendMatchOpened=nextMatch.match_id;await loadRankedMatch(nextMatch.match_id)}
 }
 $("friendsOpenButton").onclick=()=>{if(!currentUser){openAuth();return}showTab("friendsPage")};
 $("friendSendRequest").onclick=async()=>{
@@ -1014,6 +1021,38 @@ $("friendsIncoming").addEventListener("click",async event=>{
  $("friendsFeedback").textContent=error?"Не удалось принять запрос: "+error.message:"Запрос принят.";
  await renderFriends();
 });
+
+
+async function handleFriendMatchClick(event){
+ const b=event.target.closest("[data-friend-match-invite],[data-friend-match-accept],[data-friend-match-decline]");
+ if(!b||!currentUser)return;
+ b.disabled=true;
+ try{
+  if(b.dataset.friendMatchInvite){
+   const team=matchLineup(false);
+   if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
+   const {error}=await supabaseClient.rpc("invite_friend_match",{p_friend_id:b.dataset.friendMatchInvite,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
+   if(error)throw error;
+   $("friendsFeedback").textContent="Приглашение отправлено. Ждём ответа друга.";
+  }else if(b.dataset.friendMatchAccept){
+   const team=matchLineup(false);
+   if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
+   const {data,error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchAccept,p_accept:true,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
+   if(error)throw error;
+   if(!data?.match_id)throw new Error("Сервер не вернул созданный матч.");
+   $("friendsFeedback").textContent="Матч создан. Подключаемся...";
+   await loadRankedMatch(data.match_id);
+  }else{
+   const {error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchDecline,p_accept:false});
+   if(error)throw error;
+   $("friendsFeedback").textContent="Приглашение отклонено.";
+  }
+  await renderFriends();
+ }catch(e){$("friendsFeedback").textContent="Не удалось выполнить действие: "+(e.message||String(e));b.disabled=false}
+}
+$("friendsAccepted").addEventListener("click",handleFriendMatchClick);
+$("friendsIncoming").addEventListener("click",handleFriendMatchClick);
+if(!window.friendMatchInvitePoll)window.friendMatchInvitePoll=setInterval(()=>{if(currentUser&&$("friendsPage")?.classList.contains("active"))renderFriends()},5000);
 
 function showTab(id){const target=document.getElementById(id);if(!target||!target.classList.contains("section"))return false;document.querySelectorAll(".section").forEach(section=>{const active=section===target;section.classList.toggle("active",active);section.style.display=active?"block":"none"});document.querySelectorAll(".navbtn").forEach(button=>button.classList.toggle("active",button.dataset.tab===id));const homeButton=document.getElementById("sectionHomeButton");if(homeButton)homeButton.classList.toggle("visible",id!=="home");if(id==="database")renderDB();if(id==="squad")loadClubRanking();if(id==="profile")renderProfile();if(id==="friendsPage")renderFriends();window.scrollTo(0,0);return true}
 window.showTab=showTab;
@@ -2069,13 +2108,13 @@ function finishOnlineMatch(row){
  const myAfter=Number(isP1?row.player1_rating_after:row.player2_rating_after);
  const myDelta=Number(isP1?row.player1_rating_delta:row.player2_rating_delta)||0;
  const oldRating=Number(save.rankedRating)||1000;
- if(Number.isFinite(myAfter)&&myAfter>=0)save.rankedRating=myAfter;
+ if(!row.is_friendly&&Number.isFinite(myAfter)&&myAfter>=0)save.rankedRating=myAfter;
  localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
  persist();
  const myScore=isP1?row.score1:row.score2,oppScore=isP1?row.score2:row.score1;
  const result=row.winner===null?"НИЧЬЯ":row.winner===currentUser.id?"ПОБЕДА":"ПОРАЖЕНИЕ";
  $("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
- $("matchFinish").innerHTML='<div class="kicker">РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p><p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
  $("matchAgain").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
 }
 async function submitOnlineAction(action){
