@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-108"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-109"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -362,10 +362,10 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  .dashboard-icon{font-size:29px;right:12px;top:10px}
  .dashboard-shortcuts{gap:6px}
  .dashboard-shortcuts button{flex:1 1 auto;padding:9px 8px;font-size:10px}
- .mobile-nav{position:fixed;z-index:9998;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:7px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #344656;background:#0c151fee;backdrop-filter:blur(16px)}
+ .mobile-nav{position:fixed;z-index:9998;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:7px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #344656;background:#0c151fee;backdrop-filter:blur(16px)}
  .mobile-nav-btn{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#91a4b5}
  .mobile-nav-btn span{font-size:20px;line-height:1.1}
- .mobile-nav-btn small{font-size:9px;font-weight:800}
+ .mobile-nav-btn small{font-size:8px;font-weight:800;white-space:nowrap}
  .mobile-nav-btn.active{background:#203343;color:#c9ff63}
 }
 
@@ -516,7 +516,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
  <div class="profile-page">
   <div class="profile-hero">
    <button class="profile-close" id="profileCloseButton" type="button" aria-label="Закрыть профиль" title="Закрыть профиль">×</button>
-   <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">T</div><div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="profile-kicker">ПРОФИЛЬ ИГРОКА</div><button id="dailyLoginCalendarOpen" type="button" onclick="openDailyLoginCalendar()" style="border:1px solid #b9964e;background:linear-gradient(145deg,#29352f,#121a16);color:#f3d88c;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:900;letter-spacing:.4px;white-space:nowrap">▦ КАЛЕНДАРЬ НАГРАД</button></div><h1 id="profileName">Игрок TOTTIFC</h1><div class="profile-level" id="profileLevel">Уровень клуба · 1</div></div></div>
+   <div class="profile-identity"><div class="profile-avatar" id="profileAvatar">T</div><div><div class="profile-kicker">ПРОФИЛЬ ИГРОКА</div><h1 id="profileName">Игрок TOTTIFC</h1><div class="profile-level" id="profileLevel">Уровень клуба · 1</div></div></div>
    <div class="profile-edit-tools">
     <div class="profile-edit-name"><input id="profileNicknameInput" type="text" maxlength="20" placeholder="Твой ник (2–20 символов)"><button id="profileSaveNickname" type="button">СОХРАНИТЬ НИК</button></div>
     <div class="profile-edit-avatar"><label for="profileAvatarFile">СМЕНИТЬ АВАТАРКУ</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
@@ -579,7 +579,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
   </div>
 </section>
 
-</main><nav class="mobile-nav" aria-label="Основная навигация"><button type="button" class="mobile-nav-btn active" data-mobile-tab="home"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><small>Главная</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="market"><span>⇄</span><small>Рынок</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="friendsPage"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 2 3.5V21"/></svg></span><small>Друзья</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="ranking"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span><small>Рейтинг</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="profile"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><small>Профиль</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="achievements"><span>★</span><small>Достижения</small></button></nav></div></div><div class="toast" id="toast"></div><div class="profile-picker-overlay" id="profilePickerOverlay" aria-hidden="true"><div class="profile-picker-panel" role="dialog" aria-modal="true" aria-label="Выбрать карточку"><div class="profile-picker-head"><div><h2>Выбрать карточку</h2><small id="profilePickerPlace">Место 1 из 3</small></div><button type="button" id="profilePickerClose" aria-label="Закрыть">×</button></div><div class="profile-picker-search"><input id="profilePickerSearch" type="search" placeholder="Имя игрока"><button type="button" id="profilePickerSearchButton">Найти</button></div><button type="button" class="profile-picker-remove" id="profilePickerRemove" hidden>Убрать с витрины</button><div class="profile-picker-grid" id="profilePickerGrid"></div></div></div>
+</main><nav class="mobile-nav" aria-label="Основная навигация"><button type="button" class="mobile-nav-btn active" data-mobile-tab="home"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><small>Главная</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="market"><span>⇄</span><small>Рынок</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="friendsPage"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 2 3.5V21"/></svg></span><small>Друзья</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="ranking"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span><small>Рейтинг</small></button><button type="button" class="mobile-nav-btn" data-daily-login-open onclick="openDailyLoginCalendar()"><span>▦</span><small>Награды</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="profile"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><small>Профиль</small></button><button type="button" class="mobile-nav-btn" data-mobile-tab="achievements"><span>★</span><small>Достижения</small></button></nav></div></div><div class="toast" id="toast"></div><div class="profile-picker-overlay" id="profilePickerOverlay" aria-hidden="true"><div class="profile-picker-panel" role="dialog" aria-modal="true" aria-label="Выбрать карточку"><div class="profile-picker-head"><div><h2>Выбрать карточку</h2><small id="profilePickerPlace">Место 1 из 3</small></div><button type="button" id="profilePickerClose" aria-label="Закрыть">×</button></div><div class="profile-picker-search"><input id="profilePickerSearch" type="search" placeholder="Имя игрока"><button type="button" id="profilePickerSearchButton">Найти</button></div><button type="button" class="profile-picker-remove" id="profilePickerRemove" hidden>Убрать с витрины</button><div class="profile-picker-grid" id="profilePickerGrid"></div></div></div>
 <div class="upgrade-overlay" id="upgradeOverlay" aria-modal="true" role="dialog" aria-label="Улучшение игрока"><div class="upgrade-panel"><div class="upgrade-head"><h2>Развитие игрока</h2><button class="upgrade-close" id="upgradeClose" type="button">ЗАКРЫТЬ</button></div><div id="upgradeContent"></div></div></div>
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-box">
@@ -2812,26 +2812,29 @@ $("matchExit").onclick=async()=>{
 };
 const DAILY_LOGIN_REWARDS=[100,150,200,250,300,400,"TOTTI ULTIMATE EDITION"];
 function mergeDailyLoginStates(remote,local){
- const a=remote&&typeof remote==="object"?remote:{},b=local&&typeof local==="object"?local:{};
- const valid=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
- const ad=valid(a.lastClaimDate)?a.lastClaimDate:"",bd=valid(b.lastClaimDate)?b.lastClaimDate:"";
- const latest=ad>bd?a:bd>ad?b:(Number(a.streak)||0)>=(Number(b.streak)||0)?a:b;
- return {lastClaimDate:latest.lastClaimDate||"",streak:Math.max(0,Math.min(7,Math.floor(Number(latest.streak)||0)))};
+  const a=remote&&typeof remote==="object"?remote:{},b=local&&typeof local==="object"?local:{};
+  const valid=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
+  const ad=valid(a.lastClaimDate)?a.lastClaimDate:"",bd=valid(b.lastClaimDate)?b.lastClaimDate:"";
+  const latest=ad>bd?a:bd>ad?b:(Number(a.streak)||0)>=(Number(b.streak)||0)?a:b;
+  const claimedCandidates=[a.claimedRewardDate,b.claimedRewardDate].filter(valid).sort();
+  return {lastClaimDate:latest.lastClaimDate||"",streak:Math.max(0,Math.min(7,Math.floor(Number(latest.streak)||0))),claimedRewardDate:claimedCandidates.at(-1)||""};
 }
-function dailyLoginState(){if(!save.dailyLogin||typeof save.dailyLogin!=="object")save.dailyLogin={lastClaimDate:"",streak:0};save.dailyLogin=mergeDailyLoginStates(save.dailyLogin,{});return save.dailyLogin}
+function dailyLoginState(){if(!save.dailyLogin||typeof save.dailyLogin!=="object")save.dailyLogin={lastClaimDate:"",streak:0,claimedRewardDate:""};save.dailyLogin=mergeDailyLoginStates(save.dailyLogin,{});return save.dailyLogin}
 function openDailyLoginCalendar(){renderDailyLogin();const el=$("dailyLoginOverlay");if(el)el.style.display="flex"}
 function closeDailyLoginCalendar(){const el=$("dailyLoginOverlay");if(el)el.style.display="none"}
 function renderDailyLogin(){
  const root=$("dailyLoginDays");if(!root)return;
- const state=dailyLoginState(),today=getLocalDayKey(),claimed=state.lastClaimDate===today,days=Math.max(0,Math.min(7,Number(state.streak)||0));
+ const state=dailyLoginState(),today=getLocalDayKey(),claimed=state.claimedRewardDate===today,days=Math.max(0,Math.min(7,Number(state.streak)||0));
  $("dailyLoginCounter").textContent=days+" / 7 ДНЕЙ";
  $("dailyLoginSubtitle").textContent=claimed?"Сегодняшняя награда уже получена. Следующая будет доступна завтра.":"Забирай награду за сегодняшний вход. Пропуск дня сбрасывает серию.";
  root.innerHTML=DAILY_LOGIN_REWARDS.map((reward,i)=>{
   const n=i+1,done=n<=days,active=!claimed&&n===days+1;
-  const label=typeof reward==="number"?"+"+reward+" FC":"TOTTI";
-  return '<div style="position:relative;min-height:67px;padding:10px;border-radius:11px;border:1px solid '+(done?'#d5b45e':active?'#e7d28d':'#3b4a40')+';background:'+(done?'linear-gradient(145deg,#594722,#302713)':active?'linear-gradient(145deg,#384b3e,#1b2b21)':'#101914')+';opacity:'+(done||active?'1':'.76')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:10px;color:#e5d39a">ДЕНЬ '+n+'</b><span style="font-size:11px;color:'+(done?'#f3d783':'#aebbb0')+'">'+(done?'✓':active?'СЕГОДНЯ':'🔒')+'</span></div><div style="margin-top:8px;font-size:'+(i===6?'12px':'16px')+';font-weight:950;color:'+(i===6?'#f3d783':'#fff')+'">'+label+'</div></div>';
+  const label=typeof reward==="number"?"+"+reward+" FC":"TOTTI ULTIMATE EDITION";
+   const totti=DB.find(p=>p.id==="francesco-totti-limited");
+   const cardPreview=i===6&&totti?'<div class="daily-totti-preview">'+makeCard({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION"})+'</div>':"";
+  return '<div style="position:relative;min-height:67px;padding:10px;border-radius:11px;border:1px solid '+(done?'#d5b45e':active?'#e7d28d':'#3b4a40')+';background:'+(done?'linear-gradient(145deg,#594722,#302713)':active?'linear-gradient(145deg,#384b3e,#1b2b21)':'#101914')+';opacity:'+(done||active?'1':'.76')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:10px;color:#e5d39a">ДЕНЬ '+n+'</b><span style="font-size:11px;color:'+(done?'#f3d783':'#aebbb0')+'">'+(done?'✓':active?'СЕГОДНЯ':'🔒')+'</span></div><div style="margin-top:8px;font-size:'+(i===6?'12px':'16px')+';font-weight:950;color:'+(i===6?'#f3d783':'#fff')+'">'+label+'</div>'+cardPreview+'</div>';
  }).join("");
- const button=$("dailyLoginClaim");button.disabled=claimed;button.textContent=claimed?"УЖЕ ПОЛУЧЕНО":days>=6?"ЗАБРАТЬ TOTTI":"ЗАБРАТЬ НАГРАДУ";
+ const button=$("dailyLoginClaim");button.disabled=claimed;button.textContent=claimed?"ПОЛУЧЕНО СЕГОДНЯ":days>=6?"ЗАБРАТЬ TOTTI":"ЗАБРАТЬ НАГРАДУ";
  $("dailyLoginStatus").textContent=claimed?"Серия сохранена в аккаунте.":"Текущая серия: "+days+" из 7 дней.";
 }
 function claimDailyLogin(){
@@ -2845,7 +2848,7 @@ function claimDailyLogin(){
  if(state.streak===7){
   const totti=DB.find(p=>p.id==="francesco-totti-limited");
   if(!totti){state.streak=6;state.lastClaimDate="";notify("Карточка TOTTI не найдена в базе.");return}
-  save.cards.push({...totti,edition:"TOTTI ULTIMATE EDITION",rewardTag:"daily-login-"+today});
+  save.cards.push({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION",rewardTag:"daily-login-"+today});
   notify("Седьмой день! TOTTI ULTIMATE EDITION добавлен в коллекцию.");
  }else{
   const amount=DAILY_LOGIN_REWARDS[state.streak-1];
