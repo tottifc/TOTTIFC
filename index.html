@@ -617,6 +617,11 @@ function ensureDailyQuests(){
  if(!save.dailyQuests.progress||typeof save.dailyQuests.progress!=="object")save.dailyQuests.progress={};
  if(!save.dailyQuests.claimed||typeof save.dailyQuests.claimed!=="object")save.dailyQuests.claimed={};
  DAILY_QUESTS.forEach(q=>{save.dailyQuests.progress[q.id]=Math.max(0,Math.min(q.target,Number(save.dailyQuests.progress[q.id])||0));save.dailyQuests.claimed[q.id]=!!save.dailyQuests.claimed[q.id]});
+ // Старый renderSquad засчитывал задание при каждом отображении. Сбрасываем только
+ // неподтверждённое и ещё не забранное выполнение, чтобы вход/перерисовка не считались действием.
+ if(save.dailyQuests.progress.squad&&!save.dailyQuests.claimed.squad&&!save.dailyQuests.squadCompletionProof){
+  save.dailyQuests.progress.squad=0;
+ }
  return save.dailyQuests;
 }
 function recordDailyQuest(id){
@@ -1579,6 +1584,14 @@ function renderSquadSettings(){
 $("squadFormation")?.addEventListener("change",e=>{changeSquadFormation(e.target.value);notify("Расстановка изменена: "+save.squadFormation)});
 $("squadTactic")?.addEventListener("change",e=>{save.squadTactic=e.target.value;persist();renderSquadSettings()});
 $("squadCaptain")?.addEventListener("change",e=>{save.squadCaptain=e.target.value;persist();notify(e.target.value?"Капитан выбран":"Капитан не выбран")});
+function recordSquadQuestAfterUserAction(){
+ const picked=save.squad.map(x=>save.cards[x.i]).filter(Boolean);
+ if(picked.length!==11)return;
+ const state=ensureDailyQuests();
+ if(state.progress.squad>=1||state.claimed.squad)return;
+ state.progress.squad=1;
+ state.squadCompletionProof=true;
+}
 function renderSquad(){
  let out="";
  slots.forEach((line,li)=>{
@@ -1600,10 +1613,10 @@ function renderSquad(){
    if(save.cards[idx]?.pos!==slots[li][si]){notify("Игрок не подходит на эту позицию");renderSquad();return}
    save.squad.push({li,si,i:idx});
   }
+  recordSquadQuestAfterUserAction();
   persist();renderSquad();
  });
  let picked=save.squad.map(x=>save.cards[x.i]).filter(Boolean);
- if(picked.length===11)recordDailyQuest("squad");
  $("teamRating").textContent="Рейтинг: "+(picked.length?Math.round(picked.reduce((a,p)=>a+p.ovr,0)/picked.length):"—");
  $("teamCount").textContent=picked.length+" / 11 игроков";
  let clubLinks=0,nationLinks=0,playerChem=picked.map(()=>0);
@@ -1620,7 +1633,7 @@ function renderSquad(){
  $("chemistryLinks").textContent="Связи: "+clubLinks+" по клубу · "+nationLinks+" по стране";
  $("chemistryBonus").textContent="Бонус химии: +"+bonus;
 }
-$("autoTeam").onclick=()=>{let used=new Set(),usedNames=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&!usedNames.has(normalizePlayerName(x.p.name))&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.ovr)[0];if(c){used.add(c.i);usedNames.add(normalizePlayerName(c.p.name));arr.push({li,si,i:c.i})}}));save.squad=arr;persist();notify("Состав собран по родным позициям")};
+$("autoTeam").onclick=()=>{let used=new Set(),usedNames=new Set(),arr=[];slots.forEach((line,li)=>line.forEach((pos,si)=>{let c=save.cards.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)&&!usedNames.has(normalizePlayerName(x.p.name))&&x.p.pos===pos).sort((a,b)=>b.p.ovr-a.p.ovr)[0];if(c){used.add(c.i);usedNames.add(normalizePlayerName(c.p.name));arr.push({li,si,i:c.i})}}));save.squad=arr;recordSquadQuestAfterUserAction();persist();notify("Состав собран по родным позициям")};
 $("clearTeam").onclick=()=>{save.squad=[];persist();notify("Состав очищен")};
 
 const PENALTY_LEVELS={easy:{label:"Лёгкая",reward:20,keeperChance:.30,reach:0.58,reaction:520},medium:{label:"Средняя",reward:40,keeperChance:.62,reach:0.84,reaction:410},hard:{label:"Тяжёлая",reward:80,keeperChance:.90,reach:1.05,reaction:300}};
