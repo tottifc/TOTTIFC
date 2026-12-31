@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-110"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-111"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2839,24 +2839,25 @@ function renderDailyLogin(){
  $("dailyLoginStatus").textContent=claimed?"Серия сохранена в аккаунте.":"Текущая серия: "+days+" из 7 дней.";
 }
 function claimDailyLogin(){
- if(!currentUser){notify("Войди в аккаунт, чтобы получать ежедневные награды.");return}
- const state=dailyLoginState(),today=getLocalDayKey();
- if(state.lastClaimDate===today)return;
- const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
- const yesterdayKey=getLocalDayKey(yesterday);
- state.streak=state.lastClaimDate===yesterdayKey?Math.min(7,(Number(state.streak)||0)+1):1;
- state.lastClaimDate=today;
- if(state.streak===7){
-  const totti=DB.find(p=>p.id==="francesco-totti-limited");
-  if(!totti){state.streak=6;state.lastClaimDate="";notify("Карточка TOTTI не найдена в базе.");return}
-  save.cards.push({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION",rewardTag:"daily-login-"+today});
-  notify("Седьмой день! TOTTI ULTIMATE EDITION добавлен в коллекцию.");
- }else{
-  const amount=DAILY_LOGIN_REWARDS[state.streak-1];
-  save.coins=(Number(save.coins)||0)+amount;
-  notify("Награда за день "+state.streak+": +"+amount+" FC");
- }
- persist();renderDailyLogin();
+  if(!currentUser){notify("Войди в аккаунт, чтобы получать ежедневные награды.");return}
+  const state=dailyLoginState(),today=getLocalDayKey();
+  if(state.claimedRewardDate===today)return;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yesterdayKey=getLocalDayKey(yesterday);
+  if(state.lastClaimDate!==today)state.streak=state.lastClaimDate===yesterdayKey?Math.min(7,(Number(state.streak)||0)+1):1;
+  state.lastClaimDate=today;
+  if(state.streak===7){
+   const totti=DB.find(p=>p.id==="francesco-totti-limited");
+   if(!totti){state.streak=6;state.lastClaimDate="";notify("Карточка TOTTI не найдена в базе.");return}
+   save.cards.push({...totti,rarity:"Ultimate",edition:"TOTTI ULTIMATE EDITION",rewardTag:"daily-login-"+today});
+   notify("Седьмой день! TOTTI ULTIMATE EDITION добавлен в коллекцию.");
+  }else{
+   const amount=DAILY_LOGIN_REWARDS[state.streak-1];
+   save.coins=(Number(save.coins)||0)+amount;
+   notify("Награда за день "+state.streak+": +"+amount+" FC");
+  }
+  state.claimedRewardDate=today;
+  persist();renderDailyLogin();
 }
 function render(){ $("coins").textContent=save.coins;if($("rewardStatus"))$("rewardStatus").textContent=save.lastDailyReward===getLocalDayKey()?"Сегодняшняя награда уже получена.":"Ежедневная награда: +100 FC.";$("statCards").textContent=save.cards.length;$("statPacks").textContent=save.packs;$("statBest").textContent=save.cards.length?Math.max(...save.cards.map(p=>p.ovr)):"—";$("statUnique").textContent=new Set(save.cards.map(p=>p.name)).size;renderClub();renderSquad();renderDailyQuests();renderAchievements();renderPenaltyGame();if($("memoryBoard")&&!memoryDeck.length)startMemoryGame();if(save.cards.length){let p=save.cards[save.cards.length-1];$("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p)}}
 render();renderDB();
