@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-94"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-95"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -778,6 +778,7 @@ async function syncUser(user){
       maxCoinsTestGrant:!!(remote.maxCoinsTestGrant||local.maxCoinsTestGrant),
       dailyQuests:mergeDailyQuestStates(remote.dailyQuests,local.dailyQuests),
       matchHistory:mergeMatchHistoryStates(remote.matchHistory,local.matchHistory),
+      matchWinStreak:Math.max(0,Math.round(Number(remote.matchWinStreak??local.matchWinStreak)||0)),
       rankedRating:Math.max(0,Math.round(Number.isFinite(Number(remote.rankedRating))?Number(remote.rankedRating):Number(local.rankedRating)||1000)),
       penaltyGame:mergePenaltyGameStates(remote.penaltyGame,local.penaltyGame),
       profileAvatar:remote.profileAvatar||local.profileAvatar||"",
@@ -2271,7 +2272,18 @@ function finishMatch(){
  const m=activeMatch;if(!m||m.done)return;
  m.done=true;
  const result=m.userGoals>m.aiGoals?"ПОБЕДА":m.userGoals<m.aiGoals?"ПОРАЖЕНИЕ":"НИЧЬЯ";
- let ratingChange=0;
+ let ratingChange=0,coinReward=0,streakBonus=0,winStreak=Number(save.matchWinStreak)||0;
+ if(!m.training){
+  const baseReward=result==="ПОБЕДА"?50:result==="НИЧЬЯ"?20:10;
+  if(result==="ПОБЕДА"){
+   winStreak++;
+   if(winStreak%5===0)streakBonus=50;
+   else if(winStreak%3===0)streakBonus=25;
+  }else winStreak=0;
+  save.matchWinStreak=winStreak;
+  coinReward=baseReward+streakBonus;
+  save.coins=(Number(save.coins)||0)+coinReward;
+ }
  const oldRating=Math.max(0,Math.round(Number.isFinite(Number(save.rankedRating))?Number(save.rankedRating):1000));
  if(!m.training){
   ratingChange=rankedReward(result,oldRating);
@@ -2290,7 +2302,8 @@ function finishMatch(){
  recordMatchHistory({id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),mode:m.training?"ТРЕНИРОВКА":"МАТЧ",result,opponent:"ИИ",scoreFor:m.userGoals,scoreAgainst:m.aiGoals,ratingDelta:m.training?null:ratingChange});
  $("matchLobby").hidden=true;$("matchLive").hidden=true;$("matchHistoryPanel").hidden=true;$("matchFinish").hidden=false;
  const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating+' · Дивизион: '+rankedDivision(save.rankedRating);
- $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ const rewardLine=m.training?"За тренировку FC не начисляются.":'Награда за матч: +'+coinReward+' FC'+(streakBonus?' (бонус серии +'+streakBonus+' FC, серия: '+winStreak+')':'')+'.';
+ $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><p>'+rewardLine+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
  $("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
 }
 
@@ -2492,7 +2505,7 @@ function applyRankedMatchRow(row){
  if(row.status==="finished"){finishOnlineMatch(row);return}
  renderMatch();
 }
-function finishOnlineMatch(row){
+async function finishOnlineMatch(row){
  if(onlineFinishHandledMatchId===row.id)return;
  onlineFinishHandledMatchId=row.id;
  stopRankedMatchChannel();
@@ -2501,13 +2514,38 @@ function finishOnlineMatch(row){
  const myDelta=Number(isP1?row.player1_rating_delta:row.player2_rating_delta)||0;
  const oldRating=Number(save.rankedRating)||1000;
  if(!row.is_friendly&&Number.isFinite(myAfter)&&myAfter>=0)save.rankedRating=myAfter;
- localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
- persist();
  const myScore=isP1?row.score1:row.score2,oppScore=isP1?row.score2:row.score1;
  const result=row.winner===null?"НИЧЬЯ":row.winner===currentUser.id?"ПОБЕДА":"ПОРАЖЕНИЕ";
+ let rewardData=null,rewardError=null;
+ if(!row.is_friendly){
+  const claim=await supabaseClient.rpc("claim_ranked_match_reward",{p_match_id:row.id});
+  if(claim.error){rewardError=claim.error;notify("Не удалось начислить награду: "+claim.error.message)}
+  else{
+   rewardData=claim.data||{};
+   if(Number.isFinite(Number(rewardData.coins)))save.coins=Number(rewardData.coins);
+   if(Number.isFinite(Number(rewardData.win_streak)))save.rankedWinStreak=Number(rewardData.win_streak);
+  }
+ }
+ localStorage.setItem("fc_ultimate_save_owner",currentUser.id);
+ persist();
  recordMatchHistory({id:row.id,mode:row.is_friendly?"ДРУЖЕСКИЙ МАТЧ":"РЕЙТИНГОВЫЙ МАТЧ",result,opponent:isP1?row.player2_name:row.player1_name,scoreFor:myScore,scoreAgainst:oppScore,ratingDelta:row.is_friendly?null:myDelta});
  $("matchHistoryPanel").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
- $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ let rewardLine=row.is_friendly?"За дружеский матч FC не начисляются.":rewardError?"Награда пока не начислена. Попробуй повторить.":'Награда за рейтинговый матч: +'+(Number(rewardData?.total)||0)+' FC'+(Number(rewardData?.streak_bonus)>0?' (бонус серии +'+rewardData.streak_bonus+' FC)':'')+(rewardData?.already_claimed?' · уже была начислена':'')+'.';
+ const retryButton=rewardError?'<button class="match-secondary" type="button" id="matchRewardRetry">ПОВТОРИТЬ НАЧИСЛЕНИЕ</button>':'';
+ $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<p id="matchRewardLine">'+escapeHtml(rewardLine)+'</p>'+retryButton+'<button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ if(rewardError){
+  $("matchRewardRetry").onclick=async()=>{
+   const button=$("matchRewardRetry");button.disabled=true;
+   const retry=await supabaseClient.rpc("claim_ranked_match_reward",{p_match_id:row.id});
+   if(retry.error){notify("Не удалось начислить награду: "+retry.error.message);button.disabled=false;return}
+   const data=retry.data||{};
+   if(Number.isFinite(Number(data.coins)))save.coins=Number(data.coins);
+   if(Number.isFinite(Number(data.win_streak)))save.rankedWinStreak=Number(data.win_streak);
+   persist();
+   $("matchRewardLine").textContent='Награда за рейтинговый матч: +'+(Number(data.total)||0)+' FC'+(Number(data.streak_bonus)>0?' (бонус серии +'+data.streak_bonus+' FC)':'')+(data.already_claimed?' · уже была начислена':'')+'.';
+   button.remove();
+  };
+ }
  $("matchAgain").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
 }
 async function submitOnlineAction(action){
