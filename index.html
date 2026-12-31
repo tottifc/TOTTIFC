@@ -1208,6 +1208,31 @@ const savedSportsMisses=readSportsPhotoMisses();
 function normalizePlayerName(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
+async function loadSharedSportsPhotoCache(){
+ try{
+  photoStats.requested++;
+  updatePhotoStatus();
+  const response=await fetch("https://qbanisrbwhrdldeunrmu.supabase.co/functions/v1/player-photos?all=1",{mode:"cors",cache:"no-store"});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(!Array.isArray(data.players))return;
+  const namesByKey=new Map(DB.map(player=>[normalizePlayerName(player.name),player.name]));
+  let changedPhotos=false,changedMisses=false;
+  for(const row of data.players){
+   const playerName=namesByKey.get(String(row.player_name||""));
+   if(!playerName)continue;
+   if(row.found&&row.photo_url){
+    if(savedSportsPhotos[playerName]!==row.photo_url){savedSportsPhotos[playerName]=row.photo_url;changedPhotos=true}
+    if(savedSportsMisses[playerName]){delete savedSportsMisses[playerName];changedMisses=true}
+   }else if(!row.found){
+    if(!savedSportsMisses[playerName]){savedSportsMisses[playerName]=Date.now();changedMisses=true}
+   }
+  }
+  if(changedPhotos)saveSportsPhotoCache(savedSportsPhotos);
+  if(changedMisses)saveSportsPhotoMisses(savedSportsMisses);
+ }catch(error){console.warn("Shared player photo cache unavailable:",error)}
+}
+let sportsPhotoCacheReady=loadSharedSportsPhotoCache();
 async function findSportsDBPhoto(name){
  if(VERIFIED_PLAYER_PHOTOS[name])return VERIFIED_PLAYER_PHOTOS[name];
  if(savedSportsPhotos[name])return savedSportsPhotos[name];
@@ -1279,6 +1304,7 @@ async function enqueueSportsPhotos(root=document){
 async function runSportsPhotoQueue(){
  if(sportsPhotoBusy)return;
  sportsPhotoBusy=true;
+ await sportsPhotoCacheReady;
  while(sportsPhotoQueue.length){
   const img=sportsPhotoQueue.shift();
   if(!img||!img.isConnected)continue;
