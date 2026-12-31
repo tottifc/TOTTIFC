@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-74"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20261231-75"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1055,15 +1055,20 @@ async function handleFriendMatchClick(event){
 $("friendsAccepted").addEventListener("click",handleFriendMatchClick);
 $("friendsIncoming").addEventListener("click",handleFriendMatchClick);
 async function pollFriendMatchInvites(){
- if(!currentUser||!$("friendsPage")?.classList.contains("active")||window.friendMatchInvitePolling)return;
+ if(!currentUser||window.friendMatchInvitePolling)return;
  window.friendMatchInvitePolling=true;
  try{
-  const {data,error}=await supabaseClient.from("friend_match_invites").select("id,status,match_id,updated_at").or("inviter_id.eq."+currentUser.id+",invitee_id.eq."+currentUser.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(20);
+  const {data,error}=await supabaseClient.from("friend_match_invites").select("id,status,match_id,updated_at,inviter_id,invitee_id").or("inviter_id.eq."+currentUser.id+",invitee_id.eq."+currentUser.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(20);
   if(error)throw error;
   const signature=JSON.stringify((data||[]).map(x=>[x.id,x.status,x.match_id,x.updated_at]));
-  if(window.friendMatchInviteSignature!==undefined&&signature!==window.friendMatchInviteSignature)await renderFriends();
+  const acceptedMatch=(data||[]).find(x=>x.inviter_id===currentUser.id&&x.status==="accepted"&&x.match_id);
+  if(acceptedMatch&&window.lastFriendMatchOpened!==acceptedMatch.match_id&&activeMatch?.id!==acceptedMatch.match_id){
+   window.lastFriendMatchOpened=acceptedMatch.match_id;
+   await loadRankedMatch(acceptedMatch.match_id);
+  }
+  if(window.friendMatchInviteSignature!==undefined&&signature!==window.friendMatchInviteSignature&&$("friendsPage")?.classList.contains("active"))await renderFriends();
   window.friendMatchInviteSignature=signature;
- }catch(e){$("friendsFeedback").textContent="Ошибка проверки приглашений: "+(e.message||String(e))}
+ }catch(e){if($("friendsFeedback"))$("friendsFeedback").textContent="Ошибка проверки приглашений: "+(e.message||String(e))}
  finally{window.friendMatchInvitePolling=false}
 }
 if(!window.friendMatchInvitePoll)window.friendMatchInvitePoll=setInterval(pollFriendMatchInvites,3000);
