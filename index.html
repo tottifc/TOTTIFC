@@ -1031,14 +1031,14 @@ async function handleFriendMatchClick(event){
   if(b.dataset.friendMatchInvite){
    const team=matchLineup(false);
    if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
-   const {error}=await supabaseClient.rpc("invite_friend_match",{p_friend_id:b.dataset.friendMatchInvite,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
+   const {error}=await supabaseClient.rpc("invite_friend_match",{p_friend_id:b.dataset.friendMatchInvite,p_team_power:matchPower(team),p_lineup:await rankedLineupPayload(team)});
    if(error)throw error;
    $("friendsFeedback").textContent="Приглашение отправлено. Матч начнётся, когда друг примет его.";
    window.friendMatchInviteSignature=undefined;
   }else if(b.dataset.friendMatchAccept){
    const team=matchLineup(false);
    if(team.all.length!==11||!team.gk)throw new Error("Для дружеского матча нужен полный состав 11/11.");
-   const {data,error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchAccept,p_accept:true,p_team_power:matchPower(team),p_lineup:rankedLineupPayload(team)});
+   const {data,error}=await supabaseClient.rpc("respond_friend_match_invite",{p_invite_id:b.dataset.friendMatchAccept,p_accept:true,p_team_power:matchPower(team),p_lineup:await rankedLineupPayload(team)});
    if(error)throw error;
    if(!data?.match_id)throw new Error("Сервер не вернул созданный матч.");
    $("friendsFeedback").textContent="Друг принял приглашение. Запускаем матч...";
@@ -1952,10 +1952,26 @@ function finishMatch(){
  $("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
 }
 
-function rankedLineupPayload(team){
+async function rankedLineupPayload(team){
  const compact=p=>p?{id:p.id,ovr:Number(p.ovr)||60,stats:Object.fromEntries(["pac","sho","pas","dri","def","phy"].map(k=>[k,Number(p.stats?.[k])||Number(p.ovr)||60])),evolved:!!p.evolved}:null;
- const avatar=String(save.profileAvatar||"");
- return {gk:compact(team.gk),def:(team.def||[]).map(compact).filter(Boolean),mid:(team.mid||[]).map(compact).filter(Boolean),att:(team.att||[]).map(compact).filter(Boolean),profileAvatar:avatar.length<=4000?avatar:"",tactic:["balance","pressing","control","counter"].includes(save.squadTactic)?save.squadTactic:"balance"};
+ let avatar="";
+ const source=String(save.profileAvatar||"");
+ if(source.startsWith("data:image/")){
+  if(source.length<=4000)avatar=source;
+  else try{
+   const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=source});
+   for(const size of [64,48,32]){
+    const canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+    canvas.getContext("2d").drawImage(img,0,0,size,size);
+    for(const quality of [.42,.30,.22]){
+     const compactAvatar=canvas.toDataURL("image/jpeg",quality);
+     if(compactAvatar.length<=4000){avatar=compactAvatar;break}
+    }
+    if(avatar)break;
+   }
+  }catch(e){avatar=""}
+ }
+ return {gk:compact(team.gk),def:(team.def||[]).map(compact).filter(Boolean),mid:(team.mid||[]).map(compact).filter(Boolean),att:(team.att||[]).map(compact).filter(Boolean),profileAvatar:avatar,tactic:["balance","pressing","control","counter"].includes(save.squadTactic)?save.squadTactic:"balance"};
 }
 function escapeHtml(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2012,7 +2028,7 @@ async function startRankedOnline(){
    p_rating:Math.max(0,Math.round(Number(save.rankedRating)||1000)),
    p_team_power:matchPower(user),
    p_display_name:rankedDisplayName(),
-   p_lineup:rankedLineupPayload(user)
+   p_lineup:await rankedLineupPayload(user)
   });
   if(error)throw new Error(error.message||"Ошибка join_ranked_queue");
   if(data?.status==="matched"||data?.status==="active"){
@@ -2110,7 +2126,7 @@ function applyRankedMatchRow(row){
  const opponentName=isP1?row.player2_name:row.player1_name;
  const opponentPower=Number(isP1?row.player2_power:row.player1_power)||60;
  activeMatch={
-  online:true,id:row.id,playerId:currentUser.id,player1:row.player1,player2:row.player2,
+  online:true,isFriendly:!!row.is_friendly,id:row.id,playerId:currentUser.id,player1:row.player1,player2:row.player2,
   user:ownLineup,ai:{...opponentLineup,name:opponentName},userName:ownName||"Игрок",opponentName:opponentName||"Игрок",
   userPower:ownPower,aiPower:opponentPower,
   userGoals:isP1?row.score1:row.score2,aiGoals:isP1?row.score2:row.score1,
@@ -2216,6 +2232,10 @@ document.addEventListener("click",e=>{const training=e.target.closest("#matchTra
 $("matchExit").onclick=async()=>{
  const m=activeMatch;
  if(m?.online){
+  const prompt=m.isFriendly
+   ?"Завершить дружеский матч? Соперник получит победу, а матч будет закрыт."
+   :"Завершить рейтинговый матч? Это засчитает поражение.";
+  if(!window.confirm(prompt))return;
   const matchId=m.id;
   $("matchExit").disabled=true;
   try{
