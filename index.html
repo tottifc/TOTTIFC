@@ -899,6 +899,7 @@ const sportsPhotoMissStorageKey="tottifc_player_photo_misses_v2";
 const sportsPhotoCooldownKey="tottifc_player_photos_cooldown";
 const photoStats={queued:0,requested:0,found:0,notFound:0,loaded:0,loadFailed:0,apiErrors:0,lastError:""};
 const photoFoundNames=new Set(),photoLoadedNames=new Set(),photoMissingNames=new Set();
+const photoFoundNames=new Set(),photoLoadedNames=new Set(),photoMissingNames=new Set();
 function updatePhotoStatus(){
  const el=$("photoStatus");
  if(!el)return;
