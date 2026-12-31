@@ -1749,7 +1749,7 @@ function applyRankedMatchRow(row){
   episode:Math.min(8,Number(row.episode)||1),minute:Math.min(90,Math.max(1,(Number(row.episode)||1)*11)),
   phase:row.phase,progress:Number(row.progress)||0,danger:Number(row.danger)||0,
   attacker:row.attacker,currentTurn:row.current_turn,updatedAt:row.updated_at,training:false,
-  userEnergy:Math.max(0,Math.min(100,Number(isP1?row.player1_energy:row.player2_energy) || 100)),aiEnergy:Math.max(0,Math.min(100,Number(isP1?row.player2_energy:row.player1_energy) || 100)),
+  userEnergy:Math.max(0,Math.min(100,Number((isP1?row.player1_energy:row.player2_energy) ?? 100))),aiEnergy:Math.max(0,Math.min(100,Number((isP1?row.player2_energy:row.player1_energy) ?? 100))),
   done:row.status==="finished",log:activeMatch?.id===row.id?(activeMatch.log||[]):["Онлайн-матч начался. Ходы выполняются по очереди."]
  };
  $("matchLobby").hidden=true;$("matchFinish").hidden=true;$("matchLive").hidden=false;
