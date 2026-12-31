@@ -1528,22 +1528,27 @@ $("memoryRestart")?.addEventListener("click",startMemoryGame);
 /* Reference-style eight-episode tactical match against AI */
 let activeMatch=null;
 function matchLineup(training=false){
- const positions=[["LW","ST","RW"],["CM","CDM","CAM"],["LB","CB","CB","RB"],["GK"]];
- const used=new Set();
+ const used=new Set(),selected=[];
  const pick=(pos,li,si)=>{
   const chosen=(Array.isArray(save.squad)?save.squad:[]).find(x=>x&&x.li===li&&x.si===si);
   let p=chosen&&save.cards[chosen.i];
-  if(p&&p.pos===pos&&!used.has(p.id||p.name)){used.add(p.id||p.name);return p}
+  const key=p&&(p.id||normalizePlayerName(p.name));
+  if(p&&p.pos===pos&&!used.has(key)){used.add(key);return p}
   if(!training)return null;
-  p=DB.filter(x=>x.pos===pos&&!used.has(x.id||x.name)).sort((a,b)=>(b.ovr||0)-(a.ovr||0))[0]||DB.find(x=>x.pos===pos);
-  if(p)used.add(p.id||p.name);
+  p=DB.filter(x=>x.pos===pos&&!used.has(x.id||normalizePlayerName(x.name))).sort((a,b)=>(b.ovr||0)-(a.ovr||0))[0]||DB.find(x=>x.pos===pos);
+  if(p)used.add(p.id||normalizePlayerName(p.name));
   return p||null;
  };
- const att=positions[0].map((p,i)=>pick(p,0,i)).filter(Boolean);
- const mid=positions[1].map((p,i)=>pick(p,1,i)).filter(Boolean);
- const def=positions[2].map((p,i)=>pick(p,2,i)).filter(Boolean);
- const gk=pick("GK",3,0);
- return {all:[...att,...mid,...def,gk].filter(Boolean),att,mid,def,gk};
+ // Берём игроков по текущим слотам выбранной схемы, а не по координатам 4-3-3.
+ slots.forEach((line,li)=>line.forEach((pos,si)=>{
+  const player=pick(pos,li,si);
+  if(player)selected.push(player);
+ }));
+ const att=selected.filter(p=>["LW","RW","ST"].includes(p.pos));
+ const mid=selected.filter(p=>["LM","RM","CM","CDM","CAM"].includes(p.pos));
+ const def=selected.filter(p=>["LB","CB","RB","LWB","RWB"].includes(p.pos));
+ const gk=selected.find(p=>p.pos==="GK")||null;
+ return {all:selected,att,mid,def,gk};
 }
 const matchBotNames=["IronFalcon","BlueStorm","ShadowFC","RapidWolf","NeonUnited","KingTactics","FrostByte","RedComet","TurboEagle","NightRider","Vortex11","GoldenBoot","SilentPress","NovaAthletic","PixelStriker","ThunderXI","WildOrbit","PrimeKeeper","AeroClub","StormRangers"];
 function buildAiLineup(targetPower=75){
