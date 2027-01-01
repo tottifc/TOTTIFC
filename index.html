@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-178"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-179"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2125,8 +2125,24 @@ $("logoutButton").onclick=logoutAccount;
 $("profileLogoutButton").onclick=logoutAccount;
 $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
 (async()=>{
-  // Force server-side refresh before trusting a cached session: global logout revokes refresh tokens,
-  // while an old access JWT can remain locally cached until its expiry.
+  // В Telegram Mini App личность Telegram — главный источник аккаунта.
+  // Не доверяем сохранённой Supabase-сессии из предыдущего Telegram-профиля/окна:
+  // сначала запрашиваем аккаунт, привязанный к текущему Telegram initData.
+  if(window.Telegram?.WebApp?.initData){
+    await supabaseClient.auth.signOut({scope:"local"});
+    currentUser=null;rankedNickname="";playerPublicId="";
+    updateAccountButton();lockApp();
+    const telegramSignedIn=await telegramAutoLogin();
+    if(!telegramSignedIn){
+      openAuth();
+      if(!telegramLoginNeedsManual){
+        setAuthStatus("Для первого входа войди в существующий аккаунт TOTTIFC по почте и паролю. После этого Telegram будет привязан автоматически.");
+      }
+    }
+    return;
+  }
+
+  // В обычном браузере проверяем сохранённую Supabase-сессию.
   const {data,error}=await supabaseClient.auth.refreshSession();
   if(!error&&data.session){
     await syncUser(data.session.user);
@@ -2134,11 +2150,7 @@ $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
     await supabaseClient.auth.signOut({scope:"local"});
     currentUser=null;rankedNickname="";playerPublicId="";
     updateAccountButton();lockApp();
-    const telegramSignedIn=await telegramAutoLogin();
-    if(!telegramSignedIn){
-      openAuth();
-      if(window.Telegram?.WebApp?.initData&&!telegramLoginNeedsManual)setAuthStatus("Для первого входа войди в существующий аккаунт TOTTIFC по почте и паролю. После этого Telegram будет привязан автоматически.");
-    }
+    openAuth();
   }
 })();
 function notify(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2200)}
