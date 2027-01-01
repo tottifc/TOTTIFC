@@ -1921,9 +1921,11 @@ async function authAction(mode){
     if(sessionError){setAuthStatus("Не удалось подтвердить сессию: "+sessionError.message);return}
     await syncUser(result.data.user);
     if(currentUser?.id===result.data.user.id){
-      if(window.Telegram?.WebApp?.initData)await linkTelegramAccount();
-      setAuthStatus(window.Telegram?.WebApp?.initData?"Вход выполнен. Telegram привязан, сохранение синхронизировано.":"Вход выполнен. Сохранение синхронизировано.");
-      setTimeout(closeAuth,900);
+      const telegramLinked=window.Telegram?.WebApp?.initData?await linkTelegramAccount():true;
+      if(telegramLinked){
+        setAuthStatus(window.Telegram?.WebApp?.initData?"Вход выполнен. Telegram привязан, сохранение синхронизировано.":"Вход выполнен. Сохранение синхронизировано.");
+        setTimeout(closeAuth,900);
+      }
     }
   }
 }
