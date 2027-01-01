@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-173"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-174"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2005,7 +2005,38 @@ supabaseClient.auth.onAuthStateChange((event)=>{
   if(event==="PASSWORD_RECOVERY"||(recoveryRedirectDetected&&(event==="INITIAL_SESSION"||event==="SIGNED_IN"))){
     showPasswordRecoveryForm();
   }
+  if(event==="SIGNED_OUT"&&currentUser){
+    currentUser=null;rankedNickname="";playerPublicId="";
+    updateAccountButton();refreshTelegramLoginButtons();lockApp();
+    $("nicknamePanel").style.display="none";
+    openAuth();
+    setAuthStatus("Сессия завершена. Войди снова, чтобы продолжить.");
+  }
 });
+// Telegram может открывать несколько независимых окон Mini App. При возвращении
+// в окно проверяем сессию на сервере: глобальный выход отзывает refresh-токены,
+// а getUser обнаруживает завершённую сессию, даже если локальное окно её сохранило.
+let sessionRecheckPending=false;
+async function recheckActiveSession(){
+  if(!currentUser||sessionRecheckPending||document.visibilityState==="hidden")return;
+  sessionRecheckPending=true;
+  try{
+    const {data,error}=await supabaseClient.auth.getUser();
+    const invalid=!!error&&(error.status===401||error.status===403||/invalid refresh token|refresh token not found|session.*not found/i.test(error.message||""));
+    if(invalid||(!error&&!data?.user)){
+      await supabaseClient.auth.signOut({scope:"local"});
+      currentUser=null;rankedNickname="";playerPublicId="";
+      updateAccountButton();refreshTelegramLoginButtons();lockApp();
+      $("nicknamePanel").style.display="none";
+      openAuth();
+      setAuthStatus("Ты вышел из аккаунта в другом окне. Войди снова, чтобы продолжить.");
+    }
+  }catch(error){console.debug("Проверка сессии:",error)}
+  finally{sessionRecheckPending=false}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheckActiveSession()});
+window.addEventListener("focus",recheckActiveSession);
+window.addEventListener("pageshow",recheckActiveSession);
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
 let telegramLoginPending=false;
 function refreshTelegramLoginButtons(){
@@ -2066,14 +2097,14 @@ $("saveNicknameButton").onclick=async()=>{
 async function logoutAccount(){
  const button=$("profileLogoutButton"),oldText=button?.textContent;
  if(button){button.disabled=true;button.textContent="ВЫХОД…"}
- const {error}=await supabaseClient.auth.signOut({scope:"local"});
+ const {error}=await supabaseClient.auth.signOut({scope:"global"});
  if(button){button.disabled=false;button.textContent=oldText||"ВЫЙТИ ИЗ АККАУНТА"}
- if(error){notify("Не удалось выйти: "+error.message);return}
+ if(error){notify("Не удалось завершить выход на всех устройствах: "+error.message);return}
  currentUser=null;rankedNickname="";playerPublicId="";updateAccountButton();refreshTelegramLoginButtons();lockApp();
  $("nicknamePanel").style.display="none";
  openAuth();
- setAuthStatus("Ты вышел из аккаунта. Чтобы войти снова, используй почту и пароль или Telegram.");
- notify("Выход выполнен. Аккаунт отключён.");
+ setAuthStatus("Выход выполнен на всех устройствах и окнах. Чтобы войти снова, используй почту и пароль или Telegram.");
+ notify("Выход из аккаунта выполнен.");
 }
 $("logoutButton").onclick=logoutAccount;
 $("profileLogoutButton").onclick=logoutAccount;
