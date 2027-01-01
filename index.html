@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-170"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-171"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1400,6 +1400,7 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
     <div class="profile-edit-name"><input id="profileNicknameInput" type="text" maxlength="20" placeholder="Твой ник (2–20 символов)"><button id="profileSaveNickname" type="button">СОХРАНИТЬ НИК</button></div>
     <div class="profile-edit-avatar"><label for="profileAvatarFile">СМЕНИТЬ АВАТАРКУ</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
    </div>
+   <div class="auth-actions" style="margin-top:12px"><button id="profileTelegramButton" class="secondary" type="button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button></div>
    <div class="profile-public-id"><span>ID ДЛЯ ДОБАВЛЕНИЯ В ДРУЗЬЯ</span><b id="profilePublicId">Загрузка...</b><button id="copyPlayerPublicId" type="button">КОПИРОВАТЬ ID</button></div>
    <div class="profile-wallet"><div><span class="profile-currency-icon">FC</span><b id="profileCoins">0</b><small>Монеты</small></div><div><span class="profile-cash-icon">◆</span><b id="profilePacks">0</b><small>Наборы открыты</small></div></div>
    
@@ -1962,6 +1963,7 @@ supabaseClient.auth.onAuthStateChange((event)=>{
   }
 });
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
+$("profileTelegramButton").onclick=()=>openAuth();
 $("profileCloseButton").onclick=()=>showTab("home");
 $("signInButton").onclick=()=>authAction("signin");
 $("telegramSignInButton").onclick=async()=>{
