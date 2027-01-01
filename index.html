@@ -3832,7 +3832,8 @@ if("serviceWorker" in navigator){
   const manifest=await readJson("version.json");
   const target=String(manifest.version||"");
   if(!target)throw new Error("Нет номера версии");
-  if(target===localVersion){try{sessionStorage.removeItem("tottifc_reload_target")}catch(e){}}
+  // A stale manifest must never force an older build over the page already loaded.
+  if(target===localVersion||target<localVersion){try{sessionStorage.removeItem("tottifc_reload_target")}catch(e){}return "current"}
   if(target!==localVersion&&!reloadStarted){
     let previousAttempt="";try{previousAttempt=sessionStorage.getItem("tottifc_reload_target")||""}catch(e){}
     if(previousAttempt===target)throw new Error("Версия не обновилась после перезапуска. Повторную перезагрузку остановил.");
@@ -3868,14 +3869,10 @@ if("serviceWorker" in navigator){
     if(attempt===0)await wait(800);
    }
   }
-  busy=false;
-  label.textContent="НЕ УДАЛОСЬ ПРОВЕРИТЬ ОБНОВЛЕНИЕ";
-  controls.style.display="flex";
-  if(!controls.isConnected)label.parentElement.appendChild(controls);
-  if(!controls.children.length){
-   makeButton("ПОВТОРИТЬ",startupCheck);
-   makeButton("ПРОДОЛЖИТЬ",()=>{bootFinished=true;hideScreen()});
-  }
+  // Update verification is non-blocking: network/CDN failures must not prevent game startup.
+  busy=false;bootFinished=true;
+  label.textContent="ИГРА ЗАПУСКАЕТСЯ · ПРОВЕРКА ОБНОВЛЕНИЯ НЕДОСТУПНА";
+  setTimeout(hideScreen,500);
  }
  // Скрипт находится в конце body: DOM уже готов. Не ждём window.load,
  // потому что внешние изображения и другие ресурсы могут задержать это событие.
