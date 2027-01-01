@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-156"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-157"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1176,6 +1176,59 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
  .team-modal .squad-card .fc-card>.fc-club .fc-clubline{height:16px!important;line-height:16px!important}
  .team-modal .squad-card .fc-card>.fc-club .fc-clubname{line-height:16px!important}
 }
+
+
+/* Clean independent squad cards; do not reuse the full collection card layout */
+.team-modal .squad-card{width:100%;height:154px;overflow:hidden;border-radius:10px;display:block}
+.team-modal .squad-player-card{
+ width:100%;height:154px;min-width:0;box-sizing:border-box;
+ display:flex;flex-direction:column;overflow:hidden;position:relative;
+ border:2px solid #d5e7f2;border-radius:10px;padding:4px;
+ background:linear-gradient(155deg,#253b50,#101b28 68%,#0b141e);
+ box-shadow:inset 0 0 0 1px #ffffff35,0 4px 12px #0008;
+}
+.team-modal .squad-player-card.rare{background:linear-gradient(155deg,#1765a0,#10263c 72%,#0b1725);border-color:#9bdcff}
+.team-modal .squad-player-card.elite{background:linear-gradient(155deg,#9b7828,#352a17 72%,#17130c);border-color:#f5d477}
+.team-modal .squad-player-card.legendary,.team-modal .squad-player-card.icon{background:linear-gradient(155deg,#7051a6,#281d42 72%,#120d20);border-color:#d6b8ff}
+.team-modal .squad-player-card.ultimate,.team-modal .squad-player-card.limited{background:linear-gradient(155deg,#a77b32,#392b16 72%,#171108);border-color:#ffe19a}
+.team-modal .squad-player-top{
+ flex:0 0 27px;height:27px;min-height:27px;
+ display:flex;align-items:center;gap:4px;position:relative;z-index:2;
+ color:#fff;white-space:nowrap;
+}
+.team-modal .squad-player-top b{font-size:clamp(16px,4.7vw,22px);line-height:1}
+.team-modal .squad-player-top>span:nth-child(2){font-size:clamp(7px,2vw,10px);font-weight:900}
+.team-modal .squad-player-flag{margin-left:auto;font-size:15px}
+.team-modal .squad-player-portrait{
+ flex:1 1 auto;min-height:0;position:relative;overflow:hidden;
+ display:flex;align-items:flex-start;justify-content:center;
+ background:linear-gradient(180deg,#ffffff10,transparent);
+}
+.team-modal .squad-portrait-img{
+ display:block;position:absolute;top:0;left:50%;
+ width:100%;height:100%;max-width:none;
+ object-fit:cover;object-position:center 16%;
+ transform:translateX(-50%) scale(1.15);transform-origin:top center;
+}
+.team-modal .squad-portrait-initials{position:absolute;top:15px;font-size:20px;font-weight:900;color:#fff9}
+.team-modal .squad-player-name{
+ flex:0 0 22px;height:22px;min-height:22px;
+ display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;width:100%;padding:0 2px;
+ color:#fff;background:#08121bdc;border-top:1px solid #ffffff44;
+ font-size:clamp(6px,1.9vw,9px);font-weight:950;
+ text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.team-modal .squad-player-club{
+ flex:0 0 18px;height:18px;min-height:18px;
+ display:flex;align-items:center;justify-content:center;gap:3px;
+ box-sizing:border-box;width:100%;padding:0 2px;
+ color:#fff;background:#08121be8;font-size:clamp(5px,1.65vw,7px);
+ white-space:nowrap;overflow:hidden;
+}
+.team-modal .squad-player-club img{width:12px;height:12px;max-width:12px;max-height:12px;object-fit:contain;flex:0 0 12px}
+.team-modal .squad-player-club span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.team-modal .squad-card .fc-card{display:none!important}
 
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
@@ -2814,6 +2867,19 @@ function recordSquadQuestAfterUserAction(){
  state.squadCompletionProof=true;
  persistProgressState();
 }
+function makeSquadCard(p){
+ const initials=String(p.name||"").split(/\s+/).map(x=>x[0]||"").slice(0,2).join("").toUpperCase();
+ const photo=p.photo||(p.id==="francesco-totti-limited"||p.name==="Francesco Totti"||p.name==="Totti"?"https://cloud.rtl.it/RTLFM/News/Article/600x600/francesco-totti-infinito-mentre-icardi-rilancia-l-inter-sdcs7.jpg":(VERIFIED_PLAYER_PHOTOS[p.name]||savedSportsPhotos[p.name]||PLAYER_PHOTOS[p.name]||""));
+ const portrait=photo
+  ?'<img class="squad-portrait-img" src="'+photo+'" alt="'+escapeHtml(p.name)+'" data-player="'+escapeHtml(p.name)+'" loading="eager" onload="pinOwnedPlayerPhoto(this.dataset.player,this.currentSrc||this.src);markStaticPhotoLoaded(this.dataset.player)" onerror="handleStaticPhotoError(this)">'
+  :'<span class="squad-portrait-initials">'+initials+'</span><img class="squad-portrait-img wiki-player-photo" data-player="'+String(p.name||"").replace(/"/g,"&quot;")+'" alt="'+escapeHtml(p.name)+'" decoding="async">';
+ return '<article class="squad-player-card '+String(p.rarity||"common").toLowerCase()+'">'+
+  '<div class="squad-player-top"><b>'+p.ovr+'</b><span>'+escapeHtml(p.pos||"")+'</span><span class="squad-player-flag">'+nationFlag(p.nation)+'</span></div>'+
+  '<div class="squad-player-portrait">'+portrait+'</div>'+
+  '<div class="squad-player-name">'+escapeHtml(p.name||"")+'</div>'+
+  '<div class="squad-player-club">'+clubBadge(p.club)+'<span>'+escapeHtml(p.club||"")+'</span></div>'+
+ '</article>';
+}
 function renderSquad(){
  let out="";
  slots.forEach((line,li)=>{
@@ -2821,7 +2887,7 @@ function renderSquad(){
    let item=save.squad.find(x=>x.li===li&&x.si===si),p=item?save.cards[item.i]:null;
    let usedElsewhere=new Set(save.squad.filter(x=>!(x.li===li&&x.si===si)).map(x=>normalizePlayerName(save.cards[x.i]?.name)));
    let opts=save.cards.map((x,i)=>({x,i})).filter(v=>v.x.pos===pos&&(!usedElsewhere.has(normalizePlayerName(v.x.name))||item&&item.i===v.i)).map(({x,i})=>'<option value="'+i+'" '+(item&&item.i===i?'selected':'')+'>'+x.name+' '+x.ovr+'</option>').join("");
-   let card=p?'<div class="squad-card">'+makeCard(p)+'</div>':'<div class="squad-empty">＋<small>'+pos+'</small></div>';
+   let card=p?'<div class="squad-card">'+makeSquadCard(p)+'</div>':'<div class="squad-empty">＋<small>'+pos+'</small></div>';
    return '<div class="player-slot">'+card+'<select data-li="'+li+'" data-si="'+si+'"><option value="">Пусто</option>'+opts+'</select></div>';
   }).join("")+'</div>';
  });
