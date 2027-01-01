@@ -4,7 +4,8 @@ const GOLD := Color("#e6b84e")
 const PANEL := Color("#111c2c")
 const LIGHT_TEXT := Color("#f4f0e5")
 
-var pack: MeshInstance3D
+var pack: Node3D
+var pack_lid: MeshInstance3D
 var status_label: Label
 
 func _ready() -> void:
@@ -43,20 +44,105 @@ func _build_world() -> void:
 	add_child(world)
 
 func _build_pack() -> void:
-	pack = MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.65, 2.25, 0.28)
-	pack.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#14263b")
-	mat.metallic = 0.72
-	mat.roughness = 0.24
-	mat.emission_enabled = true
-	mat.emission = Color("#6d4a19")
-	mat.emission_energy_multiplier = 0.22
-	pack.material_override = mat
-	pack.position = Vector3(0, 0.35, 0)
+	pack = Node3D.new()
+	pack.position = Vector3(0, 0.25, 0)
 	add_child(pack)
+
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(1.85, 2.45, 0.38)
+	body.mesh = body_mesh
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color("#173b5b")
+	body_mat.metallic = 0.62
+	body_mat.roughness = 0.28
+	body.material_override = body_mat
+	pack.add_child(body)
+
+	var front := MeshInstance3D.new()
+	var front_mesh := BoxMesh.new()
+	front_mesh.size = Vector3(1.63, 2.22, 0.035)
+	front.mesh = front_mesh
+	front.position.z = 0.211
+	var front_mat := StandardMaterial3D.new()
+	front_mat.albedo_color = Color("#102b45")
+	front_mat.metallic = 0.48
+	front_mat.roughness = 0.3
+	front.material_override = front_mat
+	pack.add_child(front)
+
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = GOLD
+	gold.metallic = 0.78
+	gold.roughness = 0.2
+	for x in [-0.79, 0.79]:
+		_add_pack_bar(Vector3(x, 0, 0.24), Vector3(0.035, 2.16, 0.035), gold)
+	for y in [-1.08, 1.08]:
+		_add_pack_bar(Vector3(0, y, 0.24), Vector3(1.62, 0.035, 0.035), gold)
+	_add_pack_bar(Vector3(0, 0.73, 0.245), Vector3(1.56, 0.025, 0.025), gold)
+	_add_pack_bar(Vector3(0, -0.73, 0.245), Vector3(1.56, 0.025, 0.025), gold)
+
+	var crest := MeshInstance3D.new()
+	var crest_mesh := CylinderMesh.new()
+	crest_mesh.top_radius = 0.42
+	crest_mesh.bottom_radius = 0.42
+	crest_mesh.height = 0.055
+	crest.mesh = crest_mesh
+	crest.rotation_degrees.x = 90
+	crest.position = Vector3(0, 0.05, 0.29)
+	var crest_mat := StandardMaterial3D.new()
+	crest_mat.albedo_color = Color("#d5a83f")
+	crest_mat.metallic = 0.82
+	crest_mat.roughness = 0.2
+	crest.material_override = crest_mat
+	pack.add_child(crest)
+
+	var crest_inner := MeshInstance3D.new()
+	var inner_mesh := CylinderMesh.new()
+	inner_mesh.top_radius = 0.34
+	inner_mesh.bottom_radius = 0.34
+	inner_mesh.height = 0.06
+	crest_inner.mesh = inner_mesh
+	crest_inner.rotation_degrees.x = 90
+	crest_inner.position = Vector3(0, 0.05, 0.34)
+	var inner_mat := StandardMaterial3D.new()
+	inner_mat.albedo_color = Color("#153653")
+	inner_mat.metallic = 0.65
+	crest_inner.material_override = inner_mat
+	pack.add_child(crest_inner)
+
+	var crest_text := Label3D.new()
+	crest_text.text = "T"
+	crest_text.font_size = 128
+	crest_text.pixel_size = 0.006
+	crest_text.modulate = GOLD
+	crest_text.position = Vector3(0, -0.13, 0.39)
+	pack.add_child(crest_text)
+
+	var title := Label3D.new()
+	title.text = "TOTTIFC"
+	title.font_size = 42
+	title.pixel_size = 0.006
+	title.modulate = Color("#f5e5b7")
+	title.position = Vector3(0, -0.72, 0.27)
+	pack.add_child(title)
+
+	pack_lid = MeshInstance3D.new()
+	var lid_mesh := BoxMesh.new()
+	lid_mesh.size = Vector3(1.96, 0.16, 0.48)
+	pack_lid.mesh = lid_mesh
+	pack_lid.position = Vector3(0, 1.3, 0)
+	pack_lid.material_override = gold
+	pack.add_child(pack_lid)
+
+func _add_pack_bar(pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var bar := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	bar.mesh = mesh
+	bar.position = pos
+	bar.material_override = material
+	pack.add_child(bar)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -64,10 +150,6 @@ func _build_ui() -> void:
 	var ui := Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(ui)
-	var bg := ColorRect.new()
-	bg.color = Color(0.025, 0.035, 0.055, 0.76)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(bg)
 
 	var header := _label("T O T T I F C", 34, GOLD)
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -132,11 +214,23 @@ func _add_button(parent: VBoxContainer, title: String, primary: bool, action: Ca
 	parent.add_child(button)
 
 func _on_pack_pressed() -> void:
-	status_label.text = "ПАК ГОТОВ К АНИМАЦИИ ОТКРЫТИЯ"
+	status_label.text = "ОТКРЫВАЕМ ПАК..."
 	if is_instance_valid(pack):
 		var tween := create_tween()
-		tween.tween_property(pack, "scale", Vector3(1.14, 1.14, 1.14), 0.18)
-		tween.tween_property(pack, "scale", Vector3.ONE, 0.25)
+		tween.tween_property(pack, "scale", Vector3(1.12, 1.12, 1.12), 0.18)
+		tween.parallel().tween_property(pack, "rotation:y", deg_to_rad(14), 0.18)
+		tween.tween_property(pack, "rotation:y", deg_to_rad(-12), 0.2)
+		tween.tween_property(pack, "rotation:y", 0.0, 0.18)
+		if is_instance_valid(pack_lid):
+			tween.parallel().tween_property(pack_lid, "position:y", 1.8, 0.28)
+			tween.parallel().tween_property(pack_lid, "rotation:x", deg_to_rad(-55), 0.28)
+		tween.tween_property(pack, "scale", Vector3.ONE, 0.2)
+		tween.tween_callback(func():
+			if is_instance_valid(pack_lid):
+				pack_lid.position.y = 1.3
+				pack_lid.rotation = Vector3.ZERO
+			status_label.text = "ПАК ОТКРЫТ · КАРТОЧКИ СКОРО ПОЯВЯТСЯ"
+		)
 
 func _on_collection_pressed() -> void:
 	status_label.text = "КОЛЛЕКЦИЯ БУДЕТ ПЕРЕНЕСЕНА СЛЕДУЮЩЕЙ"
