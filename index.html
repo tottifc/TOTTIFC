@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-148"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-149"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -753,6 +753,34 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
  .fc-card{height:238px}
  .fc-card .fc-ovr{font-size:32px}
  .fc-card .fc-player{bottom:41px}
+}
+
+/* v149 portrait safe zones: keep photo clear of OVR, flag and club labels */
+.fc-card .fc-player{
+ position:absolute;
+ inset:48px 0 69px;
+ height:auto;
+ overflow:hidden;
+ z-index:1;
+}
+.fc-card .fc-player .player-photo{
+ object-fit:cover;
+ object-position:center 16%;
+}
+.fc-card .fc-player.has-photo:before{
+ display:block;
+ background:linear-gradient(180deg,#07111b12 0%,transparent 38%,#07111b20 67%,#07111bd9 100%);
+}
+.fc-card .fc-top{z-index:4}
+.fc-card .fc-name,.fc-card .fc-club,.fc-card .fc-rarity{z-index:5}
+.fc-card .fc-club{min-height:20px;display:flex;align-items:center;justify-content:center}
+.fc-card .fc-clubline{max-width:100%;overflow:hidden}
+.fc-card .fc-clubname{min-width:0}
+.fc-card .fc-ovr,.fc-card .fc-pos,.fc-card .fc-flag{position:relative;z-index:5}
+@media(max-width:600px){
+ .fc-card{height:238px}
+ .fc-card .fc-player{inset:46px 0 66px}
+ .fc-card .fc-ovr{font-size:32px}
 }
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
@@ -1907,7 +1935,7 @@ Object.assign(VERIFIED_PLAYER_PHOTOS,{
 Object.assign(PLAYER_PHOTOS,VERIFIED_PLAYER_PHOTOS);
 PLAYER_PHOTOS["Francesco Totti"]="https://tottifc.github.io/TOTTIFC/assets/cards/totti-portrait.webp";
 PLAYER_PHOTOS["Totti"]="https://tottifc.github.io/TOTTIFC/assets/cards/totti-portrait.webp";
-const NATION_FLAG_CODES={"Argentina":"ar","Portugal":"pt","France":"fr","Norway":"no","England":"gb","Brazil":"br","Belgium":"be","Egypt":"eg","Spain":"es","Croatia":"hr","Netherlands":"nl","Poland":"pl","South Korea":"kr","Uruguay":"uy","Morocco":"ma","Germany":"de","Italy":"it","Denmark":"dk","Cameroon":"cm","Slovenia":"si","Nigeria":"ng","Georgia":"ge","Sweden":"se","Hungary":"hu","USA":"us","Turkey":"tr","Austria":"at","Switzerland":"ch","Algeria":"dz","Senegal":"sn","Ecuador":"ec"};
+const NATION_FLAG_CODES={"Argentina":"ar","Portugal":"pt","France":"fr","Norway":"no","England":"gb","Brazil":"br","Belgium":"be","Egypt":"eg","Spain":"es","Croatia":"hr","Netherlands":"nl","Poland":"pl","South Korea":"kr","Uruguay":"uy","Morocco":"ma","Germany":"de","Italy":"it","Denmark":"dk","Cameroon":"cm","Slovenia":"si","Nigeria":"ng","Georgia":"ge","Sweden":"se","Hungary":"hu","USA":"us","Turkey":"tr","Austria":"at","Switzerland":"ch","Algeria":"dz","Senegal":"sn","Mali":"ml","Ecuador":"ec"};
 function nationFlag(nation){const code=NATION_FLAG_CODES[nation];return code?'<img class="fc-flag-img" src="https://flagcdn.com/w40/'+code+'.png?v=2" alt="'+nation+'" title="'+nation+'" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.textContent="🌍";">':'<span class="fc-flag-missing">🌍</span>';}
 const CLUB_BADGE_URLS={"Real Madrid":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/real-madrid.png","Barcelona":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/fc-barcelona.png","Atletico Madrid":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/atletico-de-madrid.png","Real Betis":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/real-betis-balompie.png","Athletic Club":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/spain/athletic-bilbao.png","Roma":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/as-roma.png","Inter":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/inter-milan.png","AC Milan":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/ac-milan.png","Juventus":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/juventus-fc.png","Como":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/italy/como-1907.png","Manchester City":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/manchester-city.png","Liverpool":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/liverpool-fc.png","Arsenal":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/arsenal-fc.png","Chelsea":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/chelsea-fc.png","Tottenham":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/tottenham-hotspur.png","Manchester United":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/manchester-united.png","Newcastle":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/newcastle-united.png","Newcastle United":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/newcastle-united.png","Crystal Palace":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/crystal-palace.png","Aston Villa":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/england/aston-villa.png","Bayern Munich":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/bayern-munich.png","Leverkusen":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/bayer-04-leverkusen.png","Leipzig":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/germany/rb-leipzig.png","PSG":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/france/paris-saint-germain.png","Galatasaray":"https://cdn.jsdelivr.net/gh/leoratzlaff/football-badges@master/logos/turkiye/galatasaray.png","Inter Miami":"https://cdn.sportmonks.com/images/soccer/teams/3/239235.png","Al Nassr":"https://brandlogos.net/wp-content/uploads/2025/05/al_nassr_fc_2025-logo_brandlogos.net_5kv0c.png?v=20261230","Al Hilal":"https://upload.wikimedia.org/wikipedia/commons/0/04/Logo_Al_Hilal.png?v=20261231","Santos":"https://upload.wikimedia.org/wikipedia/commons/3/35/Santos_logo.svg","Monterrey":"https://media.api-sports.io/football/teams/2283.png","Al Ahli":"https://media.api-sports.io/football/teams/2934.png","Al Ittihad":"https://media.api-sports.io/football/teams/2933.png"};
 Object.assign(CLUB_BADGE_URLS,{
