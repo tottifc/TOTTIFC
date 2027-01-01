@@ -1841,6 +1841,7 @@ async function syncUser(user){
     rankedNickname=String(profile?.nickname||"Игрок").slice(0,20);
   }
   updateAccountButton();
+  refreshTelegramLoginButtons();
   renderRankedRating();
 
   if(!save.testUpgradeBonusGranted){
@@ -1963,25 +1964,46 @@ supabaseClient.auth.onAuthStateChange((event)=>{
   }
 });
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
-$("profileTelegramButton").onclick=()=>openAuth();
+let telegramLoginPending=false;
+function refreshTelegramLoginButtons(){
+  const signedIn=!!currentUser;
+  const profileButton=$("profileTelegramButton"),authButton=$("telegramSignInButton");
+  if(profileButton){
+    profileButton.disabled=signedIn;
+    profileButton.textContent=signedIn?"ВЫ УЖЕ ВОШЛИ":"ВОЙТИ ЧЕРЕЗ TELEGRAM";
+    profileButton.title=signedIn?"Аккаунт уже авторизован":"Войти через Telegram";
+  }
+  if(authButton){
+    authButton.disabled=signedIn||telegramLoginPending;
+    authButton.textContent=signedIn?"ВХОД ВЫПОЛНЕН":telegramLoginPending?"ПРОВЕРЯЕМ…":"ВОЙТИ ЧЕРЕЗ TELEGRAM";
+  }
+}
+$("profileTelegramButton").onclick=()=>{if(currentUser){notify("Ты уже вошёл в аккаунт TOTTIFC.");return}openAuth()};
 $("profileCloseButton").onclick=()=>showTab("home");
 $("signInButton").onclick=()=>authAction("signin");
 $("telegramSignInButton").onclick=async()=>{
+  if(currentUser){setAuthStatus("Ты уже вошёл в аккаунт TOTTIFC. Повторный вход не требуется.");refreshTelegramLoginButtons();return}
+  if(telegramLoginPending)return;
   const tg=window.Telegram&&window.Telegram.WebApp;
   if(!tg?.initData){setAuthStatus("Открой TOTTIFC через кнопку «Играть» в Telegram-боте.");return}
-  $("telegramSignInButton").disabled=true;
+  telegramLoginPending=true;refreshTelegramLoginButtons();
   setAuthStatus("Проверяем Telegram...");
-  const result=await telegramAuthRequest("login");
-  $("telegramSignInButton").disabled=false;
-  if(result.needs_link){
-    setAuthStatus("Этот Telegram ещё не привязан. Один раз войди по почте и паролю — аккаунт привяжется автоматически. После этого сможешь входить этой кнопкой.");
-    return;
+  try{
+    const result=await telegramAuthRequest("login");
+    if(result.needs_link){
+      setAuthStatus("Этот Telegram ещё не привязан. Один раз войди по почте и паролю — аккаунт привяжется автоматически. После этого сможешь входить этой кнопкой.");
+      return;
+    }
+    if(!result.ok||!result.token_hash){setAuthStatus(result.error||"Не удалось войти через Telegram.");return}
+    const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
+    if(error||!data.user){setAuthStatus("Вход не завершился. Попробуй ещё раз или войди по почте.");return}
+    await syncUser(data.user);
+    if(currentUser?.id===data.user.id){setAuthStatus("Вход через Telegram выполнен. Ты уже авторизован.");setTimeout(closeAuth,900)}
+  }catch(error){
+    setAuthStatus(error?.message||"Не удалось завершить вход через Telegram.");
+  }finally{
+    telegramLoginPending=false;refreshTelegramLoginButtons();
   }
-  if(!result.ok||!result.token_hash){setAuthStatus(result.error||"Не удалось войти через Telegram.");return}
-  const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
-  if(error||!data.user){setAuthStatus("Вход не завершился. Попробуй ещё раз или войди по почте.");return}
-  await syncUser(data.user);
-  if(currentUser?.id===data.user.id){setAuthStatus("Вход через Telegram выполнен.");setTimeout(closeAuth,900)}
 };
 $("signUpButton").onclick=()=>authAction("signup");
 $("closeAuthButton").onclick=closeAuth;
@@ -1999,7 +2021,7 @@ $("saveNicknameButton").onclick=async()=>{
 $("logoutButton").onclick=async()=>{
  const {error}=await supabaseClient.auth.signOut();
  if(error){setAuthStatus("Не удалось выйти: "+error.message);return}
- currentUser=null;rankedNickname="";updateAccountButton();lockApp();
+ currentUser=null;rankedNickname="";updateAccountButton();refreshTelegramLoginButtons();lockApp();
  $("nicknamePanel").style.display="none";openAuth();notify("Вы вышли из аккаунта.");
 };
 $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
