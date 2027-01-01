@@ -1829,11 +1829,9 @@ async function syncUser(user){
     };
     notify("Сохранение синхронизировано");
   }else{
-    const localCards=Array.isArray(save.cards)?save.cards:[];
-    const merged=mergeUniquePlayerCards(localCards,[]);
-    save.cards=merged.cards;
-    save.squad=remapSquadCardIndexes(save.squad,merged.primaryMap);
-    notify("Переносим текущее сохранение в облако");
+    // Новый аккаунт всегда начинает с чистого сохранения и ровно 1000 FC.
+    save={coins:1000,packs:0,cards:[],squad:[],lastDailyReward:null,dailyQuests:null,penaltyGame:null,rankedRating:1000};
+    notify("Создано новое сохранение: 1000 FC");
   }
 
   if(profileResult.error){
@@ -1850,16 +1848,6 @@ async function syncUser(user){
   refreshTelegramLoginButtons();
   renderRankedRating();
 
-  if(!save.testUpgradeBonusGranted){
-    save.coins=(Number(save.coins)||0)+3000;
-    save.testUpgradeBonusGranted=true;
-    notify("Тестовый бонус +3000 FC зачислен один раз");
-  }
-  if(!save.maxCoinsTestGrant){
-    save.coins=999999999;
-    save.maxCoinsTestGrant=true;
-    notify("Тестовый баланс: 999 999 999 FC");
-  }
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
   localStorage.setItem("fc_ultimate_save_owner",user.id);
   render();
