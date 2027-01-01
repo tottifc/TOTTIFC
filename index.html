@@ -2027,9 +2027,10 @@ async function recheckActiveSession(){
   if(!currentUser||sessionRecheckPending||document.visibilityState==="hidden")return;
   sessionRecheckPending=true;
   try{
-    const {data,error}=await supabaseClient.auth.getUser();
-    const invalid=!!error&&(error.status===401||error.status===403||/invalid refresh token|refresh token not found|session.*not found/i.test(error.message||""));
-    if(invalid||(!error&&!data?.user)){
+    // Force refresh so a revoked refresh token is detected immediately.
+    const {data,error}=await supabaseClient.auth.refreshSession();
+    const invalid=!!error&&(error.status===401||error.status===403||/invalid refresh token|refresh token not found|session.*not found|refresh_token_not_found/i.test(error.message||""));
+    if(invalid||(!error&&!data?.session?.user)){
       await supabaseClient.auth.signOut({scope:"local"});
       currentUser=null;rankedNickname="";playerPublicId="";
       updateAccountButton();refreshTelegramLoginButtons();lockApp();
