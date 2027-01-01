@@ -25,6 +25,8 @@ var memory_locked := false
 var memory_pairs := 0
 var memory_moves := 0
 var memory_seconds := 0
+var penalty_shots := 0
+var penalty_goals := 0
 var memory_timer: Timer
 
 const NAV_ITEMS := [
@@ -271,7 +273,7 @@ func _panel(title: String, description := "") -> VBoxContainer:
 	var panel := VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 10)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#101d2d")
+	style.bg_color = Color(0.055, 0.10, 0.16, 0.78)
 	style.border_color = Color("#344b64")
 	style.set_border_width_all(1)
 	style.corner_radius_top_left = 14
@@ -351,6 +353,10 @@ func _draw_player() -> Dictionary:
 		if String(player.get("rarity", "Common")) == rarity:
 			pool.append(player)
 	if pool.is_empty():
+		for player in players:
+			if String(player.get("rarity", "Common")) == "Common":
+				pool.append(player)
+	if pool.is_empty():
 		pool = players
 	var chosen: Dictionary = pool[randi_range(0, pool.size() - 1)].duplicate(true)
 	chosen["rarity"] = rarity
@@ -369,6 +375,8 @@ func _open_pack() -> void:
 	var player := _draw_player()
 	save_data.cards.append(player)
 	save_data.packs = int(save_data.packs) + 1
+	_track_daily("pack")
+	_track_stat("packs", 1)
 	last_player = player
 	_persist()
 	var tween := create_tween()
@@ -462,6 +470,7 @@ func _add_to_squad(index: int) -> void:
 		_notice("Этот игрок уже в составе.")
 		return
 	save_data.squad.append(index)
+	if save_data.squad.size() == 11: _track_daily("squad")
 	_persist()
 	_show_screen("club")
 	_notice("Игрок добавлен в состав.")
@@ -637,8 +646,10 @@ func _finish_match() -> void:
 	save_data.match_history.push_front({"date": Time.get_datetime_string_from_system(), "score": "%s:%s" % [match_score[0], match_score[1]], "result": result})
 	if save_data.match_history.size() > 50:
 		save_data.match_history.resize(50)
+	_track_stat("matches", 1)
 	if result == "ПОБЕДА":
 		save_data.coins = int(save_data.coins) + 50
+		_track_stat("wins", 1)
 	_persist()
 	_show_screen("match")
 	_notice("%s · %s:%s. За победу +50 FC." % [result, match_score[0], match_score[1]])
@@ -661,20 +672,40 @@ func _screen_minigames() -> void:
 	_button(m, "НАЧАТЬ ИГРУ", _start_memory, true)
 
 func _start_penalties() -> void:
+	penalty_shots = 0
+	penalty_goals = 0
+	_render_penalties()
+
+func _render_penalties() -> void:
 	for child in body.get_children(): child.queue_free()
-	_heading("ПЕНАЛЬТИ", "Выбери угол ворот. Пять попыток.")
-	var p := _panel("УДАР", "Каждый удар — отдельная попытка.")
-	for direction in ["ЛЕВЫЙ ВЕРХНИЙ", "ЦЕНТР", "ПРАВЫЙ ВЕРХНИЙ", "ЛЕВЫЙ НИЖНИЙ", "ПРАВЫЙ НИЖНИЙ"]:
-		_button(p, direction, _penalty_shot.bind(direction))
+	_heading("ПЕНАЛЬТИ", "Пять ударов · выбери направление.")
+	var p := _panel("СЧЁТ · %s / 5 УДАРОВ" % penalty_shots, "Забито: %s" % penalty_goals)
+	if penalty_shots >= 5:
+		var reward := penalty_goals * 20
+		p.add_child(_label("Серия завершена. Награда: %s FC." % reward, 18, GOLD))
+		_button(p, "ЗАБРАТЬ НАГРАДУ", _finish_penalties, true)
+	else:
+		for direction in ["ЛЕВЫЙ ВЕРХНИЙ", "ЦЕНТР", "ПРАВЫЙ ВЕРХНИЙ", "ЛЕВЫЙ НИЖНИЙ", "ПРАВЫЙ НИЖНИЙ"]:
+			_button(p, direction, _penalty_shot.bind(direction))
 	_button(p, "НАЗАД К МИНИ-ИГРАМ", _show_screen.bind("minigames"))
 
 func _penalty_shot(direction: String) -> void:
-	var goal := randf() > 0.42
-	if goal:
+	if penalty_shots >= 5: return
+	penalty_shots += 1
+	if randf() > 0.42:
+		penalty_goals += 1
 		_notice("ГОЛ! Удар в %s угол." % direction)
 	else:
 		_notice("Вратарь отбил удар.")
-	_start_penalties()
+	_render_penalties()
+
+func _finish_penalties() -> void:
+	var reward := penalty_goals * 20
+	save_data.coins = int(save_data.coins) + reward
+	_track_stat("goals", penalty_goals)
+	_persist()
+	_show_screen("minigames")
+	_notice("Серия завершена: %s из 5. Получено %s FC." % [penalty_goals, reward])
 
 func _start_memory() -> void:
 	memory_deck.clear()
@@ -752,13 +783,84 @@ func _screen_market() -> void:
 	_button(p, "МОЯ КОЛЛЕКЦИЯ", _show_screen.bind("club"))
 
 func _screen_achievements() -> void:
-	_heading("ДОСТИЖЕНИЯ", "Временные задания и постоянный прогресс.")
-	var daily := _panel("ВРЕМЕННЫЕ · СЕГОДНЯ", "Открой набор, сыграй матч, забей голы и собери состав.")
-	var quests := [["Открой один набор", "pack"], ["Сыграй матч", "match"], ["Собери 11 игроков", "squad"]]
+	_heading("ДОСТИЖЕНИЯ", "Ежедневные задания обновляются каждый день. Постоянные остаются навсегда.")
+	var daily := _panel("ВРЕМЕННЫЕ · СЕГОДНЯ", "Награды выдаются за выполнение заданий.")
+	var qstate: Dictionary = _ensure_daily_quests()
+	var quests := [{"id":"pack","title":"Открой 1 набор","target":1,"reward":50},{"id":"match","title":"Сыграй 1 матч","target":1,"reward":50},{"id":"squad","title":"Собери полный состав","target":1,"reward":100}]
+	var all_done := true
 	for q in quests:
-		_button(daily, q[0], _notice.bind("Задание засчитывается при выполнении действия в игре."))
-	var permanent := _panel("ПОСТОЯННЫЕ", "10 матчей · 50 матчей · 10 побед · 50 побед · 50 голов · 250 голов · 10/50 наборов.")
-	permanent.add_child(_label("Награды и синхронизация прогресса будут перенесены из старой версии следующим этапом.", 14, MUTED))
+		var progress := int(qstate.progress.get(q.id, 0))
+		var claimed := bool(qstate.claimed.get(q.id, false))
+		if progress < q.target: all_done = false
+		var line := "%s · %s/%s · %s FC" % [q.title, progress, q.target, q.reward]
+		_button(daily, line + (" · ПОЛУЧЕНО" if claimed else (" · ЗАБРАТЬ" if progress >= q.target else "")), _claim_daily_quest.bind(q.id, q.reward), progress >= q.target and not claimed)
+	if all_done and not bool(qstate.get("bonus_claimed", false)):
+		_button(daily, "БОНУС ЗА ВСЕ ЗАДАНИЯ · +200 FC", _claim_daily_bonus, true)
+	var permanent := _panel("ПОСТОЯННЫЕ ДОСТИЖЕНИЯ", "Статистика сохраняется на устройстве.")
+	var stats: Dictionary = save_data.get("stats", {"matches":0,"wins":0,"goals":0,"packs":0})
+	for achievement in [{"id":"matches10","stat":"matches","target":10,"reward":150,"title":"10 матчей"},{"id":"matches50","stat":"matches","target":50,"reward":500,"title":"50 матчей"},{"id":"wins10","stat":"wins","target":10,"reward":250,"title":"10 побед"},{"id":"wins50","stat":"wins","target":50,"reward":1000,"title":"50 побед"},{"id":"goals50","stat":"goals","target":50,"reward":250,"title":"50 голов"},{"id":"goals250","stat":"goals","target":250,"reward":1000,"title":"250 голов"},{"id":"packs10","stat":"packs","target":10,"reward":200,"title":"10 наборов"},{"id":"packs50","stat":"packs","target":50,"reward":750,"title":"50 наборов"}]:
+		var progress := int(stats.get(achievement.stat, 0))
+		var claimed := bool(save_data.get("permanent_claimed", {}).get(achievement.id, false))
+		var ready := progress >= achievement.target and not claimed
+		_button(permanent, "%s · %s/%s · %s FC%s" % [achievement.title, progress, achievement.target, achievement.reward, " · ПОЛУЧЕНО" if claimed else ""], _claim_permanent.bind(achievement.id, achievement.stat, achievement.target, achievement.reward), ready)
+
+func _ensure_daily_quests() -> Dictionary:
+	var today := Time.get_date_string_from_system()
+	var state: Dictionary = save_data.get("daily_quests", {})
+	if String(state.get("date", "")) != today:
+		state = {"date": today, "progress": {}, "claimed": {}, "bonus_claimed": false}
+	if not state.has("progress"): state.progress = {}
+	if not state.has("claimed"): state.claimed = {}
+	save_data.daily_quests = state
+	return state
+
+func _track_daily(quest_id: String) -> void:
+	var state := _ensure_daily_quests()
+	state.progress[quest_id] = mini(1, int(state.progress.get(quest_id, 0)) + 1)
+	save_data.daily_quests = state
+	_persist()
+
+func _track_stat(stat: String, amount: int) -> void:
+	var stats: Dictionary = save_data.get("stats", {"matches":0,"wins":0,"goals":0,"packs":0})
+	stats[stat] = int(stats.get(stat, 0)) + amount
+	save_data.stats = stats
+
+func _claim_daily_quest(quest_id: String, reward: int) -> void:
+	var state := _ensure_daily_quests()
+	if int(state.progress.get(quest_id, 0)) < 1 or bool(state.claimed.get(quest_id, false)):
+		_notice("Задание ещё не выполнено или награда уже получена.")
+		return
+	state.claimed[quest_id] = true
+	save_data.coins = int(save_data.coins) + reward
+	_persist()
+	_show_screen("achievements")
+	_notice("Получено %s FC." % reward)
+
+func _claim_daily_bonus() -> void:
+	var state := _ensure_daily_quests()
+	if bool(state.get("bonus_claimed", false)):
+		return
+	for id in ["pack", "match", "squad"]:
+		if int(state.progress.get(id, 0)) < 1:
+			_notice("Сначала выполни все ежедневные задания.")
+			return
+	state.bonus_claimed = true
+	save_data.coins = int(save_data.coins) + 200
+	_persist()
+	_show_screen("achievements")
+	_notice("Бонус получен: +200 FC.")
+
+func _claim_permanent(id: String, stat: String, target: int, reward: int) -> void:
+	var stats: Dictionary = save_data.get("stats", {})
+	var claimed: Dictionary = save_data.get("permanent_claimed", {})
+	if int(stats.get(stat, 0)) < target or bool(claimed.get(id, false)):
+		return
+	claimed[id] = true
+	save_data.permanent_claimed = claimed
+	save_data.coins = int(save_data.coins) + reward
+	_persist()
+	_show_screen("achievements")
+	_notice("Награда за достижение: +%s FC." % reward)
 
 func _screen_database() -> void:
 	_heading("БАЗА ИГРОКОВ", "%s футболистов в исходной базе TOTTIFC." % players.size())
