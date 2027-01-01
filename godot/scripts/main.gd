@@ -6,6 +6,7 @@ const LIGHT_TEXT := Color("#f4f0e5")
 
 var pack: Node3D
 var pack_lid: MeshInstance3D
+var pack_opening := false
 var status_label: Label
 
 func _ready() -> void:
@@ -14,7 +15,7 @@ func _ready() -> void:
 	_build_ui()
 
 func _process(delta: float) -> void:
-	if is_instance_valid(pack):
+	if is_instance_valid(pack) and not pack_opening:
 		pack.rotation.y += delta * 0.38
 		pack.rotation.x = sin(Time.get_ticks_msec() * 0.00055) * 0.045
 
@@ -215,7 +216,8 @@ func _add_button(parent: VBoxContainer, title: String, primary: bool, action: Ca
 
 func _on_pack_pressed() -> void:
 	status_label.text = "ОТКРЫВАЕМ ПАК..."
-	if is_instance_valid(pack):
+	if is_instance_valid(pack) and not pack_opening:
+		pack_opening = true
 		var tween := create_tween()
 		tween.tween_property(pack, "scale", Vector3(1.12, 1.12, 1.12), 0.18)
 		tween.parallel().tween_property(pack, "rotation:y", deg_to_rad(14), 0.18)
@@ -229,6 +231,7 @@ func _on_pack_pressed() -> void:
 			if is_instance_valid(pack_lid):
 				pack_lid.position.y = 1.3
 				pack_lid.rotation = Vector3.ZERO
+			pack_opening = false
 			status_label.text = "ПАК ОТКРЫТ · КАРТОЧКИ СКОРО ПОЯВЯТСЯ"
 		)
 
