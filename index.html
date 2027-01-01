@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-141"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-142"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -465,6 +465,24 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 @keyframes cineCardArrival{0%{opacity:0;transform:translateY(45px) scale(.42) rotateY(180deg)}70%{opacity:1;transform:translateY(-8px) scale(1.04) rotateY(-8deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
 @media(max-width:600px){.pack-cine-pack{width:165px;height:235px;top:49%}.cine-pack-box{transform:scale(.88) rotateY(-18deg) rotateX(7deg);transform-origin:top left}.pack-cinematic.revealing .pack-cine-pack{transform:translate(-50%,-62%) scale(.6) rotateY(30deg)}}
 @media(prefers-reduced-motion:reduce){.pack-cinematic.active .pack-cine-pack,.pack-cinematic.active .cine-pack-box,.pack-cinematic.active .cine-pack-lid,.pack-cinematic.revealing .pack-cine-card,.pack-cinematic.revealing .pack-cine-lights{animation:none!important}.pack-cine-pack{transition:none}}
+
+
+/* Pack visual correction: remove crossing beam/ribbon and color the pack by actual rarity */
+.pack-cine-beam{display:none!important}
+.cine-pack-ribbon{display:none!important}
+.cine-pack-face{border-color:var(--cine-glow,#aeb8c4)!important;background:linear-gradient(112deg,color-mix(in srgb,var(--cine-glow,#aeb8c4) 48%,#101722) 0%,color-mix(in srgb,var(--cine-glow,#aeb8c4) 78%,#27313d) 28%,color-mix(in srgb,var(--cine-glow,#aeb8c4) 35%,#0b1119) 62%,color-mix(in srgb,var(--cine-glow,#aeb8c4) 65%,#18212c) 100%)!important;box-shadow:inset 0 0 0 5px #111923,inset 0 0 28px #ffffff20,0 0 26px color-mix(in srgb,var(--cine-glow,#aeb8c4) 38%,transparent)!important;color:#f5f7fa!important}
+.cine-pack-face:before{border-color:color-mix(in srgb,var(--cine-glow,#aeb8c4) 70%,white)!important;box-shadow:inset 0 0 12px #ffffff12!important}
+.cine-pack-face>b{text-shadow:0 2px 0 color-mix(in srgb,var(--cine-glow,#aeb8c4) 65%,white),0 5px 8px #000b!important;color:#fff!important}
+.cine-pack-face small,.cine-pack-crown,.cine-pack-face i{color:#fff!important;text-shadow:0 2px 6px #000b!important}
+.cine-pack-side{background:linear-gradient(90deg,color-mix(in srgb,var(--cine-glow,#aeb8c4) 45%,#111923),#090e15)!important;border-color:var(--cine-glow,#aeb8c4)!important}
+.cine-pack-lid{border-color:var(--cine-glow,#aeb8c4)!important;background:linear-gradient(110deg,#111923,color-mix(in srgb,var(--cine-glow,#aeb8c4) 75%,#101722) 32%,#18212c 68%,color-mix(in srgb,var(--cine-glow,#aeb8c4) 55%,#111923))!important}
+.pack-cinematic.rarity-common{--cine-glow:#aeb8c4!important}
+.pack-cinematic.rarity-rare{--cine-glow:#5daeff!important}
+.pack-cinematic.rarity-elite{--cine-glow:#b58aff!important}
+.pack-cinematic.rarity-legendary{--cine-glow:#f2bd4b!important}
+.pack-cinematic.rarity-icon{--cine-glow:#f4e3a2!important}
+.pack-cinematic.rarity-ultimate{--cine-glow:#48e4d4!important}
+.pack-cinematic.rarity-limited{--cine-glow:#ff7189!important}
 
 </style><style id="tottifc-2-5d-skin">
 /* TOTTIFC 2.5D visual layer — keeps the existing game logic and layout intact. */
@@ -2039,7 +2057,7 @@ function openPack(){
  const glow=colors[rarity]||colors.common;
  const overlay=document.createElement("div");
  overlay.className="pack-cinematic rarity-"+rarity;
- overlay.innerHTML='<div class="pack-cine-lights"></div><div class="pack-cine-beam"></div><div class="pack-cine-pack" aria-hidden="true"><div class="cine-pack-shadow"></div><div class="cine-pack-box"><div class="cine-pack-side"></div><div class="cine-pack-face"><span class="cine-pack-crown">♛</span><b>FC</b><small>ULTIMATE<br>PLAYER PACK</small><i>✦</i></div><div class="cine-pack-lid"></div><div class="cine-pack-ribbon"></div></div></div><div class="pack-cine-title">ОПРЕДЕЛЯЕМ РЕДКОСТЬ</div><button type="button" class="pack-cine-skip">Пропустить »</button><div class="pack-cine-card"></div><div class="pack-cine-name"></div>';
+ overlay.innerHTML='<div class="pack-cine-lights"></div><div class="pack-cine-beam"></div><div class="pack-cine-pack" aria-hidden="true"><div class="cine-pack-shadow"></div><div class="cine-pack-box"><div class="cine-pack-side"></div><div class="cine-pack-face"><span class="cine-pack-crown">♛</span><b>FC</b><small>ULTIMATE<br>PLAYER PACK</small><i>✦</i></div><div class="cine-pack-lid"></div></div></div><div class="pack-cine-title">ОПРЕДЕЛЯЕМ РЕДКОСТЬ</div><button type="button" class="pack-cine-skip">Пропустить »</button><div class="pack-cine-card"></div><div class="pack-cine-name"></div>';
  overlay.style.setProperty("--cine-glow",glow);
  document.body.appendChild(overlay);
  const cardSlot=overlay.querySelector(".pack-cine-card");
