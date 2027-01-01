@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate and export Godot project
         run: |
-          mkdir -p godot-web
+          mkdir -p godot/godot-web
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           wget -q "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -O /tmp/godot-templates.tpz
           mkdir -p /tmp/godot-templates
@@ -29,12 +29,12 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
           godot --headless --path godot --editor --quit
           godot --headless --path godot --export-release "Web" godot-web/index.html
-          test -s godot-web/index.html
-          test -s godot-web/index.pck
+          test -s godot/godot-web/index.html
+          test -s godot/godot-web/index.pck
       - name: Upload browser build
         uses: actions/upload-artifact@v4
         with:
           name: tottifc-godot-web
-          path: godot-web/
+          path: godot/godot-web/
           if-no-files-found: error
           retention-days: 14
