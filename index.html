@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-146"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-147"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2780,8 +2780,8 @@ function finishMatch(){
  $("matchLobby").hidden=true;$("matchLive").hidden=true;$("matchHistoryPanel").hidden=true;$("matchFinish").hidden=false;
  const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating+' · Дивизион: '+rankedDivision(save.rankedRating);
  const rewardLine=m.training?"За тренировку FC не начисляются.":'Награда за матч: +'+coinReward+' FC'+(streakBonus?' (бонус серии +'+streakBonus+' FC, серия: '+winStreak+')':'')+'.';
- $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><p>'+rewardLine+'</p><button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
- $("matchAgain").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
+ $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><p>'+rewardLine+'</p><button class="match-primary" type="button" class="match-return">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").querySelector(".match-return").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
 }
 
 async function rankedLineupPayload(team){
@@ -3009,7 +3009,7 @@ async function finishOnlineMatch(row){
  $("matchHistoryPanel").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
  let rewardLine=row.is_friendly?"За дружеский матч FC не начисляются.":rewardError?"Награда пока не начислена. Попробуй повторить.":'Награда за рейтинговый матч: +'+(Number(rewardData?.total)||0)+' FC'+(Number(rewardData?.streak_bonus)>0?' (бонус серии +'+rewardData.streak_bonus+' FC)':'')+(rewardData?.already_claimed?' · уже была начислена':'')+'.';
  const retryButton=rewardError?'<button class="match-secondary" type="button" id="matchRewardRetry">ПОВТОРИТЬ НАЧИСЛЕНИЕ</button>':'';
- $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<p id="matchRewardLine">'+escapeHtml(rewardLine)+'</p>'+retryButton+'<button class="match-primary" type="button" id="matchAgain">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<p id="matchRewardLine">'+escapeHtml(rewardLine)+'</p>'+retryButton+'<button class="match-primary" type="button" class="match-return">В МЕНЮ МАТЧЕЙ</button>';
  if(rewardError){
   $("matchRewardRetry").onclick=async()=>{
    const button=$("matchRewardRetry");button.disabled=true;
@@ -3023,7 +3023,7 @@ async function finishOnlineMatch(row){
    button.remove();
   };
  }
- $("matchAgain").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
+ $("matchFinish").querySelector(".match-return").onclick=()=>{$("matchFinish").hidden=true;$("matchLobby").hidden=false;$("matchStart").disabled=false;activeMatch=null;onlineFinishHandledMatchId=null;renderRankedRating()};
 }
 async function submitOnlineAction(action){
  const m=activeMatch;if(!m?.online||onlineActionPending||m.currentTurn!==currentUser.id)return;
