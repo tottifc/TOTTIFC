@@ -1868,7 +1868,7 @@ async function syncUser(user){
   unlockApp();
   startMarketAutoRefresh();
 }
-async function telegramAuthRequest(action,accessToken,nonce,manual=false){
+async function telegramAuthRequest(action,accessToken,nonce,manual=false,transfer=false){
   const tg=window.Telegram&&window.Telegram.WebApp;
   const initData=String(tg?.initData||"");
   if((action==="login"||action==="link"||action==="complete_handoff")&&!initData)return {ok:false,notTelegram:true};
@@ -1878,6 +1878,7 @@ async function telegramAuthRequest(action,accessToken,nonce,manual=false){
   if(initData)payload.initData=initData;
   if(nonce)payload.nonce=nonce;
   if(manual)payload.manual=true;
+  if(transfer)payload.transfer=true;
   try{
     const response=await fetch(SUPABASE_URL+"/functions/v1/telegram-auth",{method:"POST",headers,body:JSON.stringify(payload)});
     const data=await response.json().catch(()=>({}));
@@ -1925,8 +1926,8 @@ async function linkTelegramAccount(){
   if(!tg?.initData)return true;
   const {data,error}=await supabaseClient.auth.getSession();
   if(error||!data.session)return false;
-  const result=await telegramAuthRequest("link",data.session.access_token);
-  if(result.ok&&result.linked){notify("Telegram привязан к аккаунту TOTTIFC.");return true}
+  const result=await telegramAuthRequest("link",data.session.access_token,null,false,true);
+  if(result.ok&&result.linked){notify(result.transferred?"Telegram перепривязан к новому аккаунту TOTTIFC.":"Telegram привязан к аккаунту TOTTIFC.");return true}
   setAuthStatus(result.error||"Не удалось привязать Telegram.");
   return false;
 }
