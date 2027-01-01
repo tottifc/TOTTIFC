@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-151"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-152"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -912,6 +912,76 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
  .team-modal .squad-card .fc-pos{font-size:9px}
  .team-modal .squad-card .fc-name{height:22px;min-height:22px;line-height:20px;font-size:7.5px}
  .team-modal .squad-card .fc-club{height:18px;min-height:18px;line-height:17px}
+}
+
+
+/* Team layout correction: every formation line fits the phone viewport */
+.team-modal .pitch{
+ display:flex;flex-direction:column;overflow:hidden;
+ width:100%;box-sizing:border-box;padding:12px 5px;
+}
+.team-modal .pline{
+ display:flex;width:100%;min-width:0;box-sizing:border-box;
+ justify-content:center;align-items:flex-start;gap:5px;
+ margin:0 auto 13px;
+}
+.team-modal .player-slot{
+ flex:1 1 0;width:0;min-width:0;max-width:none;gap:4px;
+}
+.team-modal .squad-card{width:100%;min-width:0;overflow:hidden}
+.team-modal .squad-card .fc-card{
+ width:100%;min-width:0;max-width:none;height:clamp(128px,39vw,148px);
+ box-sizing:border-box;padding:4px 2px 3px;
+ display:grid;grid-template-rows:27px minmax(0,1fr) 21px 17px;gap:0;
+}
+.team-modal .squad-card .fc-top{
+ height:27px;min-height:27px;display:flex;align-items:flex-start;
+ justify-content:space-between;gap:1px;
+}
+.team-modal .squad-card .fc-top>div:first-child{display:flex;align-items:baseline;gap:2px;min-width:0}
+.team-modal .squad-card .fc-ovr{font-size:clamp(16px,5vw,21px);line-height:23px}
+.team-modal .squad-card .fc-pos{font-size:clamp(7px,2.1vw,9px);line-height:12px;white-space:nowrap}
+.team-modal .squad-card .fc-flag{font-size:clamp(11px,3.3vw,15px);margin:0}
+.team-modal .squad-card .fc-player{
+ position:relative;display:block;width:100%;height:auto;min-height:0;
+ overflow:hidden;align-self:stretch;
+}
+.team-modal .squad-card .fc-player .player-photo{
+ position:absolute;left:50%;top:0;width:100%;height:100%;
+ object-fit:cover;object-position:center 12%;
+ transform:translateX(-50%) scale(1.9);transform-origin:top center;
+}
+.team-modal .squad-card .fc-player:before,.team-modal .squad-card .fc-player:after{display:none}
+.team-modal .squad-card .fc-name{
+ height:21px;min-height:21px;line-height:19px;font-size:clamp(6px,2vw,8px);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px;
+}
+.team-modal .squad-card .fc-club{
+ display:block;height:17px;min-height:17px;line-height:16px;
+ margin:0;width:100%;overflow:hidden;font-size:clamp(5px,1.7vw,7px);
+}
+.team-modal .squad-card .fc-clubline{height:17px;gap:1px;overflow:hidden}
+.team-modal .squad-card .fc-clubline .fc-clublogo{
+ width:11px;height:11px;max-width:11px;max-height:11px;flex:0 0 11px;
+}
+.team-modal .squad-card .fc-clubname{font-size:clamp(5px,1.6vw,6.5px);line-height:10px}
+.team-modal .squad-card .fc-rarity,.team-modal .squad-card .fc-stats{display:none!important}
+.team-modal .player-slot select{
+ width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+ font-size:clamp(6px,2vw,8px);padding:5px 1px;line-height:1.15;
+}
+.team-modal .squad-empty{width:100%;min-width:0;height:clamp(128px,39vw,148px)}
+@media(max-width:520px){
+ .team-modal .pitch{padding:10px 3px;gap:0}
+ .team-modal .pline{gap:4px;margin-bottom:11px}
+ .team-modal .player-slot{flex:1 1 0}
+ .team-modal .squad-card .fc-card{height:clamp(126px,38vw,140px);grid-template-rows:25px minmax(0,1fr) 20px 16px}
+ .team-modal .squad-card .fc-top{height:25px;min-height:25px}
+ .team-modal .squad-card .fc-ovr{font-size:clamp(15px,4.7vw,19px)}
+ .team-modal .squad-card .fc-pos{font-size:7px}
+ .team-modal .squad-card .fc-name{height:20px;min-height:20px;line-height:18px;font-size:6px}
+ .team-modal .squad-card .fc-club{height:16px;min-height:16px;line-height:15px}
+ .team-modal .squad-empty{height:clamp(126px,38vw,140px)}
 }
 
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
