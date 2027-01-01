@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-176"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-177"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1867,7 +1867,7 @@ async function syncUser(user){
   unlockApp();
   startMarketAutoRefresh();
 }
-async function telegramAuthRequest(action,accessToken,nonce){
+async function telegramAuthRequest(action,accessToken,nonce,manual=false){
   const tg=window.Telegram&&window.Telegram.WebApp;
   const initData=String(tg?.initData||"");
   if((action==="login"||action==="link"||action==="complete_handoff")&&!initData)return {ok:false,notTelegram:true};
@@ -1876,6 +1876,7 @@ async function telegramAuthRequest(action,accessToken,nonce){
   const payload={action};
   if(initData)payload.initData=initData;
   if(nonce)payload.nonce=nonce;
+  if(manual)payload.manual=true;
   try{
     const response=await fetch(SUPABASE_URL+"/functions/v1/telegram-auth",{method:"POST",headers,body:JSON.stringify(payload)});
     const data=await response.json().catch(()=>({}));
@@ -1928,12 +1929,14 @@ async function linkTelegramAccount(){
   setAuthStatus(result.error||"Не удалось привязать Telegram.");
   return false;
 }
+let telegramLoginNeedsManual=false;
 async function telegramAutoLogin(){
   const tg=window.Telegram&&window.Telegram.WebApp;
   if(!tg?.initData)return false;
   const result=await telegramAuthRequest("login");
   if(result.notTelegram)return false;
   if(result.needs_link)return false;
+  if(result.needs_manual_login){telegramLoginNeedsManual=true;setAuthStatus("Ты вышел из аккаунта. Нажми «Войти через Telegram», чтобы войти снова.");return false}
   if(!result.ok||!result.token_hash){
     setAuthStatus(result.error||"Не удалось войти через Telegram.");
     return false;
@@ -2072,7 +2075,7 @@ $("telegramSignInButton").onclick=async()=>{
   telegramLoginPending=true;refreshTelegramLoginButtons();
   setAuthStatus("Проверяем Telegram...");
   try{
-    const result=await telegramAuthRequest("login");
+    const result=await telegramAuthRequest("login",null,null,true);
     if(result.needs_link){
       setAuthStatus("Этот Telegram ещё не привязан. Один раз войди по почте и паролю — аккаунт привяжется автоматически. После этого сможешь входить этой кнопкой.");
       return;
@@ -2104,6 +2107,11 @@ $("saveNicknameButton").onclick=async()=>{
 async function logoutAccount(){
  const button=$("profileLogoutButton"),oldText=button?.textContent;
  if(button){button.disabled=true;button.textContent="ВЫХОД…"}
+ const {data:sessionData}=await supabaseClient.auth.getSession();
+ if(sessionData.session){
+   const telegramLogout=await telegramAuthRequest("logout",sessionData.session.access_token);
+   if(!telegramLogout.ok){if(button){button.disabled=false;button.textContent=oldText||"ВЫЙТИ ИЗ АККАУНТА"}notify("Не удалось отключить автоматический вход Telegram: "+(telegramLogout.error||"ошибка сервера"));return}
+ }
  const {error}=await supabaseClient.auth.signOut({scope:"global"});
  if(button){button.disabled=false;button.textContent=oldText||"ВЫЙТИ ИЗ АККАУНТА"}
  if(error){notify("Не удалось завершить выход на всех устройствах: "+error.message);return}
@@ -2126,7 +2134,7 @@ $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
     const telegramSignedIn=await telegramAutoLogin();
     if(!telegramSignedIn){
       openAuth();
-      if(window.Telegram?.WebApp?.initData)setAuthStatus("Для первого входа войди в существующий аккаунт TOTTIFC по почте и паролю. После этого Telegram будет привязан автоматически.");
+      if(window.Telegram?.WebApp?.initData&&!telegramLoginNeedsManual)setAuthStatus("Для первого входа войди в существующий аккаунт TOTTIFC по почте и паролю. После этого Telegram будет привязан автоматически.");
     }
   }
 })();
