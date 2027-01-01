@@ -1,0 +1,35 @@
+name: Godot Web Prototype
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-web-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate and export Godot project
+        run: |
+          mkdir -p godot-web
+          godot --headless --path godot --editor --quit
+          godot --headless --path godot --export-release "Web" godot-web/index.html
+          test -s godot-web/index.html
+          test -s godot-web/index.pck
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tottifc-godot-web
+          path: godot-web/
+          if-no-files-found: error
+          retention-days: 14
