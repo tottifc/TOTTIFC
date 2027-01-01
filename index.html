@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-169"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-170"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1471,6 +1471,9 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
       <button id="signInButton" type="button">ВОЙТИ</button>
       <button id="signUpButton" type="button" class="secondary">РЕГИСТРАЦИЯ</button>
     </div>
+    <div class="auth-actions">
+      <button id="telegramSignInButton" type="button" class="secondary">ВОЙТИ ЧЕРЕЗ TELEGRAM</button>
+    </div>
     <div class="auth-actions"><button id="resetPasswordButton" type="button" class="secondary">ЗАБЫЛИ ПАРОЛЬ?</button><button id="saveNewPasswordButton" type="button" class="secondary" style="display:none">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button></div>
     <div id="nicknamePanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff18">
     <label for="nicknameInput" style="display:block;color:#9eafbf;font-size:12px">Твой ник в онлайн-матчах (2–20 символов)</label>
@@ -1961,6 +1964,23 @@ supabaseClient.auth.onAuthStateChange((event)=>{
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
 $("profileCloseButton").onclick=()=>showTab("home");
 $("signInButton").onclick=()=>authAction("signin");
+$("telegramSignInButton").onclick=async()=>{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(!tg?.initData){setAuthStatus("Открой TOTTIFC через кнопку «Играть» в Telegram-боте.");return}
+  $("telegramSignInButton").disabled=true;
+  setAuthStatus("Проверяем Telegram...");
+  const result=await telegramAuthRequest("login");
+  $("telegramSignInButton").disabled=false;
+  if(result.needs_link){
+    setAuthStatus("Этот Telegram ещё не привязан. Один раз войди по почте и паролю — аккаунт привяжется автоматически. После этого сможешь входить этой кнопкой.");
+    return;
+  }
+  if(!result.ok||!result.token_hash){setAuthStatus(result.error||"Не удалось войти через Telegram.");return}
+  const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
+  if(error||!data.user){setAuthStatus("Вход не завершился. Попробуй ещё раз или войди по почте.");return}
+  await syncUser(data.user);
+  if(currentUser?.id===data.user.id){setAuthStatus("Вход через Telegram выполнен.");setTimeout(closeAuth,900)}
+};
 $("signUpButton").onclick=()=>authAction("signup");
 $("closeAuthButton").onclick=closeAuth;
 $("saveNicknameButton").onclick=async()=>{
