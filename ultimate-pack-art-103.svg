@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 675 930">
+<defs>
+ <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5bd"/><stop offset=".13" stop-color="#d69d27"/><stop offset=".29" stop-color="#fff0a0"/><stop offset=".48" stop-color="#8b5b13"/><stop offset=".7" stop-color="#f8d76c"/><stop offset="1" stop-color="#9b681c"/></linearGradient>
+ <linearGradient id="goldFace" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0a0"/><stop offset=".2" stop-color="#e4b747"/><stop offset=".48" stop-color="#8c5a18"/><stop offset=".73" stop-color="#f9d66d"/><stop offset="1" stop-color="#6e4715"/></linearGradient>
+ <linearGradient id="blackFoil" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#34363a"/><stop offset=".18" stop-color="#11151b"/><stop offset=".45" stop-color="#05080d"/><stop offset=".7" stop-color="#202329"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#aeb4bb"/><stop offset=".48" stop-color="#f7f8fa"/><stop offset=".7" stop-color="#777f88"/><stop offset="1" stop-color="#e9edf0"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-30%" width="180%" height="170%"><feGaussianBlur stdDeviation="17"/></filter>
+ <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#fff" opacity=".22"/></pattern>
+ <pattern id="micro" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18L18 0" stroke="#fff" stroke-opacity=".045" stroke-width="2"/></pattern>
+</defs>
+<!-- dramatic angular gold shards in the background -->
+<path d="M0 0H120L0 170Z M675 0H565L675 130Z M0 580L135 520L85 690Z M675 430L540 535L675 570Z M0 930L165 820L80 930Z M675 930H545L675 760Z" fill="url(#goldFace)" opacity=".86"/>
+<path d="M0 260L88 120L55 335Z M675 205L585 335L675 300Z M0 760L130 670L70 850Z M675 650L570 735L675 730Z" fill="#e7b949" opacity=".38"/>
+<path d="M0 0L190 0L0 210Z M675 0L500 0L675 180Z M0 930L0 790L190 930Z M675 930L520 930L675 755Z" fill="#000" opacity=".48"/>
+<!-- soft ground shadow -->
+<ellipse cx="340" cy="875" rx="245" ry="33" fill="#000" opacity=".8" filter="url(#shadow)"/>
+<!-- foil packet body -->
+<path d="M174 75L486 54L526 105L552 822L516 874L170 891L132 842L143 111L174 75Z" fill="url(#foil)" stroke="#ffed9a" stroke-width="5"/>
+<path d="M183 91L477 73L511 116L534 811L505 852L179 868L151 831L160 123Z" fill="url(#blackFoil)" stroke="#fff0a0" stroke-width="3"/>
+<!-- serrated heat seals -->
+<path d="M174 75l12 15 11-16 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17 12 15 12-17" fill="none" stroke="#fff1a8" stroke-width="6" stroke-linejoin="round"/>
+<path d="M169 870l12-14 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15 12-15 12 15" fill="none" stroke="#f9df7f" stroke-width="6" stroke-linejoin="round"/>
+<!-- foil folds and angular gold panels -->
+<path d="M155 140L293 79L207 344L151 423Z" fill="url(#goldFace)"/>
+<path d="M158 156L260 105L191 287Z" fill="#fff4b8" opacity=".45"/>
+<path d="M508 103L543 330L431 442L476 165Z" fill="url(#goldFace)"/>
+<path d="M153 611L273 499L180 830L151 817Z" fill="url(#goldFace)"/>
+<path d="M532 555L514 818L383 865L478 698Z" fill="url(#goldFace)"/>
+<path d="M175 350L518 120L533 188L161 470Z" fill="#fff" opacity=".08"/>
+<path d="M148 530L524 270L530 322L149 590Z" fill="#fff" opacity=".06"/>
+<path d="M170 846L510 620L515 668L195 865Z" fill="#fff" opacity=".1"/>
+<!-- gloss streaks -->
+<path d="M183 105L205 100L165 820L153 788Z M484 95L496 90L526 790L513 822Z" fill="#fff" opacity=".18"/>
+<path d="M205 110L270 90L215 240L185 280Z" fill="url(#shine)" opacity=".45"/>
+<path d="M190 650L260 585L211 800L177 834Z" fill="url(#dots)"/>
+<path d="M425 125L500 90L516 165L456 208Z" fill="url(#micro)"/>
+<!-- crown -->
+<path d="M279 276L302 235L331 266L355 224L382 270L406 235L418 291L278 303Z" fill="url(#goldFace)" stroke="#ffed9a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M286 305H412L400 322H298Z" fill="#a77520" stroke="#f8dc7e" stroke-width="2"/>
+<g fill="#fff1ad"><circle cx="302" cy="235" r="5"/><circle cx="355" cy="224" r="5"/><circle cx="406" cy="235" r="5"/></g>
+<!-- repeated FC pattern on right side -->
+<g font-family="Arial,sans-serif" font-weight="900" font-style="italic" fill="#fff" opacity=".12" font-size="54"><text x="447" y="350">FC</text><text x="450" y="415">FC</text><text x="446" y="480">FC</text></g>
+<!-- main metallic lettering -->
+<text x="338" y="478" text-anchor="middle" font-family="Arial,sans-serif" font-size="178" font-weight="1000" font-style="italic" letter-spacing="-13" fill="#000" opacity=".6" transform="translate(5 8)">FC</text>
+<text x="338" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="178" font-weight="1000" font-style="italic" letter-spacing="-13" fill="url(#silver)" stroke="#f7f7f7" stroke-width="2">FC</text>
+<path d="M248 370L427 344L421 368L240 396Z" fill="#fff" opacity=".16"/>
+<text x="338" y="553" text-anchor="middle" font-family="Arial,sans-serif" font-size="40" font-weight="1000" font-style="italic" letter-spacing="2" fill="#f3f4f5">ULTIMATE</text>
+<text x="338" y="610" text-anchor="middle" font-family="Arial,sans-serif" font-size="61" font-weight="1000" font-style="italic" letter-spacing="1" fill="url(#goldFace)" stroke="#d7a93e" stroke-width="1">PACK</text>
+<!-- halftone and texture overlays -->
+<path d="M176 692L298 620L260 820L180 850Z" fill="url(#dots)" opacity=".9"/>
+<path d="M160 120H525V850H160Z" fill="url(#micro)" opacity=".85"/>
+<path d="M174 75L486 54L526 105L552 822L516 874L170 891L132 842L143 111Z" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>
+<path d="M155 116L500 92" stroke="#fff" stroke-opacity=".48" stroke-width="4"/>
+</svg>
