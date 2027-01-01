@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-179"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-180"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -2044,9 +2044,37 @@ async function recheckActiveSession(){
   }catch(error){console.debug("Проверка сессии:",error)}
   finally{sessionRecheckPending=false}
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recheckActiveSession()});
-window.addEventListener("focus",recheckActiveSession);
-window.addEventListener("pageshow",recheckActiveSession);
+// Telegram may reactivate the same Mini App webview after switching Telegram accounts.
+let activeTelegramUserId=String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"");
+let telegramIdentityCheckPending=false;
+async function refreshTelegramIdentity(){
+  const tg=window.Telegram?.WebApp;
+  if(!tg?.initData)return;
+  const nextId=String(tg.initDataUnsafe?.user?.id||"");
+  if(!nextId||telegramIdentityCheckPending)return;
+  if(!activeTelegramUserId){activeTelegramUserId=nextId;return}
+  if(nextId===activeTelegramUserId)return;
+  telegramIdentityCheckPending=true;
+  try{
+    // Do not carry the previous Telegram user's Supabase session or local save into this identity.
+    await supabaseClient.auth.signOut({scope:"local"});
+    currentUser=null;rankedNickname="";playerPublicId="";
+    save={coins:1000,packs:0,cards:[],squad:[],lastDailyReward:null,dailyQuests:null,penaltyGame:null,rankedRating:1000};
+    updateAccountButton();refreshTelegramLoginButtons();lockApp();
+    $("nicknamePanel").style.display="none";
+    activeTelegramUserId=nextId;
+    const signedIn=await telegramAutoLogin();
+    if(!signedIn){
+      openAuth();
+      if(!telegramLoginNeedsManual)setAuthStatus("Аккаунт Telegram изменился. Войди в привязанный аккаунт или привяжи новый.");
+    }
+  }catch(error){console.warn("Telegram account switch:",error)}
+  finally{telegramIdentityCheckPending=false}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshTelegramIdentity();recheckActiveSession()}});
+window.addEventListener("focus",()=>{refreshTelegramIdentity();recheckActiveSession()});
+window.addEventListener("pageshow",()=>{refreshTelegramIdentity();recheckActiveSession()});
+window.Telegram?.WebApp?.onEvent?.("activated",refreshTelegramIdentity);
 $("accountButton").onclick=()=>{if(currentUser){showTab("profile")}else openAuth()};
 let telegramLoginPending=false;
 function refreshTelegramLoginButtons(){
