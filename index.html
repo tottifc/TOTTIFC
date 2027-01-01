@@ -683,6 +683,17 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
 @keyframes revealLimited{0%{opacity:0;transform:translateY(145px) scale(.12) rotateY(300deg) rotateZ(-18deg)}35%{opacity:1;transform:translateY(-30px) scale(1.28) rotateY(-28deg) rotateZ(8deg)}62%{transform:translateY(8px) scale(.94) rotateY(9deg) rotateZ(-3deg)}82%{transform:translateY(-3px) scale(1.03) rotateY(-3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0) rotateZ(0)}}
 @keyframes rarityRing{0%{transform:rotateX(65deg) scale(.35);opacity:0}55%{transform:rotateX(65deg) scale(1.35);opacity:1}100%{transform:rotateX(65deg) scale(1.7);opacity:.45}}
 @media(prefers-reduced-motion:reduce){.pack-cinematic.revealing .pack-cine-card{animation:none!important;opacity:1;transform:none}.pack-cinematic.revealing .pack-cine-lights{animation:none!important}}
+
+/* Cards: hide all player attribute/stat rows globally */
+.fc-card .fc-stats,
+.squad-card .fc-stats,
+.memory-card .fc-stats,
+.profile-showcase-card .fc-stats,
+.profile-showcase-slot .fc-stats,
+.market-listing .fc-stats,
+.market-selected-preview .fc-stats,
+.market-history-item .fc-stats,
+.pack-cine-card .fc-stats{display:none!important}
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
 <div class="shell">
