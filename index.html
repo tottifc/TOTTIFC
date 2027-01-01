@@ -1804,8 +1804,8 @@ async function syncUser(user){
     const remoteSquad=remapSquadCardIndexes(remote.squad,merged.primaryMap);
     const localSquad=remapSquadCardIndexes(local.squad,merged.secondaryMap);
     save={
-      coins:Math.max(Number(remote.coins)||0,Number(local.coins)||0),
-      packs:Math.max(Number(remote.packs)||0,Number(local.packs)||0),
+      coins:Number.isFinite(Number(remote.coins))?Math.max(0,Number(remote.coins)):Math.max(0,Number(local.coins)||0),
+      packs:Number.isFinite(Number(remote.packs))?Math.max(0,Number(remote.packs)):Math.max(0,Number(local.packs)||0),
       cards:merged.cards,
       squad:remoteSquad.length?remoteSquad:localSquad,
       squadFormation:["4-4-2","4-3-3","3-5-2","3-4-3","4-5-1","5-3-2","5-4-1","4-2-3-1"].includes(remote.squadFormation)?remote.squadFormation:(["4-4-2","4-3-3","3-5-2","3-4-3","4-5-1","5-3-2","5-4-1","4-2-3-1"].includes(local.squadFormation)?local.squadFormation:"4-3-3"),
