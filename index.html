@@ -3131,7 +3131,8 @@ function updateSquadTacticsSummary(){
  const el=$("squadTacticsSummary");
  if(el)el.textContent=(save.squadFormation||"4-3-3")+" · "+(SQUAD_TACTICS[save.squadTactic]?.name||"Баланс");
 }
-const squadTacticsOverlay=$("squadTacticsOverlay");if(squadTacticsOverlay&&squadTacticsOverlay.parentElement!==document.body)document.body.appendChild(squadTacticsOverlay);\n$("openSquadTactics")?.addEventListener("click",()=>{const overlay=$("squadTacticsOverlay");if(!overlay)return;overlay.hidden=false;renderSquadSettings()});
+const squadTacticsOverlay=$("squadTacticsOverlay");if(squadTacticsOverlay&&squadTacticsOverlay.parentElement!==document.body)document.body.appendChild(squadTacticsOverlay);
+$("openSquadTactics")?.addEventListener("click",()=>{const overlay=$("squadTacticsOverlay");if(!overlay)return;overlay.hidden=false;renderSquadSettings()});
 $("closeSquadTactics")?.addEventListener("click",()=>{$("squadTacticsOverlay").hidden=true});
 $("squadTacticsOverlay")?.addEventListener("click",e=>{if(e.target.id==="squadTacticsOverlay")e.currentTarget.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("squadTacticsOverlay"))$("squadTacticsOverlay").hidden=true});
