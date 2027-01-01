@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-142"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-143"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -655,6 +655,34 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
 .memory-card.just-flipped{animation:memoryFlipIn .42s cubic-bezier(.2,.75,.2,1) both!important}
 .memory-card.matched{transform:none!important}
 @media(prefers-reduced-motion:reduce){.memory-card.just-flipped{animation:none!important}}
+
+/* Rarity-specific pack reveal choreography */
+.pack-cinematic.revealing .pack-cine-card{animation:none!important;transition:none!important}
+.pack-cinematic.revealing .pack-cine-card:before{animation:none!important;opacity:0}
+.pack-cinematic.revealing .pack-cine-lights{animation:rarityRing .9s ease-out both}
+.pack-cinematic.revealing.rarity-common .pack-cine-card{animation:revealCommon .72s cubic-bezier(.2,.8,.2,1) both!important}
+.pack-cinematic.revealing.rarity-rare .pack-cine-card{animation:revealRare .9s cubic-bezier(.16,.82,.22,1) both!important}
+.pack-cinematic.revealing.rarity-elite .pack-cine-card{animation:revealElite .95s cubic-bezier(.16,.9,.24,1) both!important}
+.pack-cinematic.revealing.rarity-legendary .pack-cine-card{animation:revealLegendary 1.15s cubic-bezier(.12,.85,.2,1) both!important}
+.pack-cinematic.revealing.rarity-icon .pack-cine-card{animation:revealIcon 1.35s cubic-bezier(.12,.8,.18,1) both!important}
+.pack-cinematic.revealing.rarity-ultimate .pack-cine-card{animation:revealUltimate 1.4s cubic-bezier(.12,.8,.18,1) both!important}
+.pack-cinematic.revealing.rarity-limited .pack-cine-card{animation:revealLimited 1.6s cubic-bezier(.12,.8,.18,1) both!important}
+.pack-cinematic.rarity-common .pack-cine-card .fc-card{box-shadow:0 0 0 1px #a9b5c1,0 0 14px 3px #a9b5c155,0 25px 55px #000b}
+.pack-cinematic.rarity-rare .pack-cine-card .fc-card{box-shadow:0 0 0 2px #7dc3f3,0 0 28px 8px #54b7ff99,0 25px 55px #000b}
+.pack-cinematic.rarity-elite .pack-cine-card .fc-card{box-shadow:0 0 0 2px #c4a0f4,0 0 38px 13px #a56bffbb,0 25px 55px #000b}
+.pack-cinematic.rarity-legendary .pack-cine-card .fc-card{box-shadow:0 0 0 3px #f4d57d,0 0 52px 18px #f2c34dcc,0 25px 55px #000b}
+.pack-cinematic.rarity-icon .pack-cine-card .fc-card{box-shadow:0 0 0 3px #fff0bd,0 0 60px 20px #fff0bdcc,0 25px 55px #000b}
+.pack-cinematic.rarity-ultimate .pack-cine-card .fc-card{box-shadow:0 0 0 3px #8bfff1,0 0 60px 22px #38e8dbcc,0 0 95px 30px #377dff88,0 25px 55px #000b}
+.pack-cinematic.rarity-limited .pack-cine-card .fc-card{box-shadow:0 0 0 4px #ff7777,0 0 70px 26px #ff334dcc,0 0 110px 35px #ff9a3d88,0 25px 55px #000b}
+@keyframes revealCommon{0%{opacity:0;transform:translateY(38px) scale(.82)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes revealRare{0%{opacity:0;transform:translateY(55px) scale(.55) rotateY(160deg)}75%{opacity:1;transform:translateY(-7px) scale(1.05) rotateY(-8deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
+@keyframes revealElite{0%{opacity:0;transform:translateY(70px) scale(.4) rotateY(200deg)}55%{opacity:1;transform:translateY(-15px) scale(1.12) rotateY(-18deg)}78%{transform:translateY(5px) scale(.96) rotateY(5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
+@keyframes revealLegendary{0%{opacity:0;transform:translateY(100px) scale(.25) rotateY(220deg)}48%{opacity:1;transform:translateY(-18px) scale(1.18) rotateY(-22deg)}68%{transform:translateY(5px) scale(.96) rotateY(7deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
+@keyframes revealIcon{0%{opacity:0;transform:translateY(80px) scale(.18) rotateY(260deg) rotateZ(-12deg)}42%{opacity:1;transform:translateY(-22px) scale(1.2) rotateY(-20deg) rotateZ(5deg)}68%{transform:translateY(4px) scale(.96) rotateY(5deg) rotateZ(-2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0) rotateZ(0)}}
+@keyframes revealUltimate{0%{opacity:0;transform:translateY(120px) scale(.2) rotateY(220deg)}38%{opacity:1;transform:translateY(-26px) scale(1.22) rotateY(-24deg)}65%{transform:translateY(6px) scale(.96) rotateY(8deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
+@keyframes revealLimited{0%{opacity:0;transform:translateY(145px) scale(.12) rotateY(300deg) rotateZ(-18deg)}35%{opacity:1;transform:translateY(-30px) scale(1.28) rotateY(-28deg) rotateZ(8deg)}62%{transform:translateY(8px) scale(.94) rotateY(9deg) rotateZ(-3deg)}82%{transform:translateY(-3px) scale(1.03) rotateY(-3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateY(0) rotateZ(0)}}
+@keyframes rarityRing{0%{transform:rotateX(65deg) scale(.35);opacity:0}55%{transform:rotateX(65deg) scale(1.35);opacity:1}100%{transform:rotateX(65deg) scale(1.7);opacity:.45}}
+@media(prefers-reduced-motion:reduce){.pack-cinematic.revealing .pack-cine-card{animation:none!important;opacity:1;transform:none}.pack-cinematic.revealing .pack-cine-lights{animation:none!important}}
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
 <div class="shell">
