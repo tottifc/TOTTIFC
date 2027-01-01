@@ -14,21 +14,22 @@ permissions:
 jobs:
   export-web:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.4.1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate and export Godot project
         run: |
-          mkdir -p godot/godot-web
+          mkdir -p godot/godot-web /tmp/godot-bin /tmp/godot-templates
+          wget -q "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" -O /tmp/godot-linux.zip
+          unzip -q /tmp/godot-linux.zip -d /tmp/godot-bin
+          GODOT_BIN="$(find /tmp/godot-bin -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$GODOT_BIN"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           wget -q "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -O /tmp/godot-templates.tpz
-          mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          godot --headless --path godot --editor --quit
-          godot --headless --path godot --export-release "Web" godot-web/index.html
+          "$GODOT_BIN" --headless --path godot --editor --quit
+          "$GODOT_BIN" --headless --path godot --export-release "Web" godot-web/index.html
           test -s godot/godot-web/index.html
           test -s godot/godot-web/index.pck
       - name: Upload browser build artifact
