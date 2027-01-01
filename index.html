@@ -95,7 +95,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1220px;margin:auto;padding:0
 .squad-tactics-open{width:100%;max-width:760px;margin:0 auto 14px;padding:15px 17px;display:flex;align-items:center;gap:13px;text-align:left;border:1px solid #3b5745;border-radius:16px;background:linear-gradient(130deg,#14271d,#0d1913);color:#f2f7f2}
 .squad-tactics-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#203b29;color:#c5f76a;font-size:21px}
 .squad-tactics-open b,.squad-tactics-open small{display:block}.squad-tactics-open b{font-size:15px}.squad-tactics-open small{margin-top:4px;color:#9eb1a5;font-size:12px}.squad-tactics-arrow{margin-left:auto;font-size:27px;color:#b9ef55}
-.squad-tactics-overlay{position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}
+.squad-tactics-overlay{position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;min-height:100vh;min-height:100dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
 .squad-tactics-overlay[hidden]{display:none}
 .squad-tactics-dialog{width:min(100%,560px);max-height:min(88vh,720px);overflow:auto;border:1px solid #3b5745;border-radius:22px;background:#101d16;box-shadow:0 24px 80px #000b;padding:17px}
 .squad-tactics-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid #ffffff1a}
@@ -3131,7 +3131,7 @@ function updateSquadTacticsSummary(){
  const el=$("squadTacticsSummary");
  if(el)el.textContent=(save.squadFormation||"4-3-3")+" · "+(SQUAD_TACTICS[save.squadTactic]?.name||"Баланс");
 }
-$("openSquadTactics")?.addEventListener("click",()=>{$("squadTacticsOverlay").hidden=false;renderSquadSettings()});
+const squadTacticsOverlay=$("squadTacticsOverlay");if(squadTacticsOverlay&&squadTacticsOverlay.parentElement!==document.body)document.body.appendChild(squadTacticsOverlay);\n$("openSquadTactics")?.addEventListener("click",()=>{const overlay=$("squadTacticsOverlay");if(!overlay)return;overlay.hidden=false;renderSquadSettings()});
 $("closeSquadTactics")?.addEventListener("click",()=>{$("squadTacticsOverlay").hidden=true});
 $("squadTacticsOverlay")?.addEventListener("click",e=>{if(e.target.id==="squadTacticsOverlay")e.currentTarget.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("squadTacticsOverlay"))$("squadTacticsOverlay").hidden=true});
