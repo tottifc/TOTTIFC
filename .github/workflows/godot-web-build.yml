@@ -31,10 +31,32 @@ jobs:
           godot --headless --path godot --export-release "Web" godot-web/index.html
           test -s godot/godot-web/index.html
           test -s godot/godot-web/index.pck
+      - name: Upload browser build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tottifc-godot-web
+          path: godot/godot-web/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-preview:
+    needs: export-web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download browser build
+        uses: actions/download-artifact@v4
+        with:
+          name: tottifc-godot-web
+          path: godot-web
       - name: Publish browser preview files
         run: |
           mkdir -p godot-preview
-          cp -a godot/godot-web/. godot-preview/
+          cp -a godot-web/. godot-preview/
           touch godot-preview/.nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,10 +65,3 @@ jobs:
             git commit -m "Publish Godot browser preview"
             git push
           fi
-      - name: Upload browser build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: tottifc-godot-web
-          path: godot/godot-web/
-          if-no-files-found: error
-          retention-days: 14
