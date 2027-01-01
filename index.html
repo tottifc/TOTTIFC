@@ -1863,6 +1863,7 @@ async function syncUser(user){
   localStorage.setItem("fc_ultimate_save",JSON.stringify(save));
   localStorage.setItem("fc_ultimate_save_owner",user.id);
   render();
+  renderProfile(); // Сразу обновляем открываемый профиль после загрузки нового аккаунта.
   persist();
   unlockApp();
   startMarketAutoRefresh();
