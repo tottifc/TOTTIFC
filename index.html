@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-159"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-160"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1230,6 +1230,24 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
 .team-modal .squad-player-club span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .team-modal .squad-card .fc-card{display:none!important}
 
+
+/* Pack reveal: rarity on card back, then a 3D flip to the player */
+.pack-cine-card{width:190px;height:270px;perspective:1200px;display:flex;align-items:center;justify-content:center;opacity:0;transform:none;transition:opacity .35s ease;filter:drop-shadow(0 0 24px var(--cine-glow,#e8c66c))}
+.pack-cinematic.card-ready .pack-cine-card{opacity:1}
+.pack-cine-card-inner{position:relative;width:190px;height:270px;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.75,.2,1);transform:rotateY(0)}
+.pack-cine-card-inner.flipped{transform:rotateY(180deg)}
+.pack-cine-card-back,.pack-cine-card-front{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:15px;overflow:hidden}
+.pack-cine-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid var(--cine-glow,#e8c66c);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--cine-glow,#e8c66c) 32%,#17212b),#080d13 72%);box-shadow:inset 0 0 35px #fff2,0 0 28px var(--cine-glow,#e8c66c);color:#fff;text-align:center}
+.pack-cine-card-back:before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--cine-glow,#e8c66c) 70%,transparent);border-radius:10px}
+.pack-cine-card-back span{font-size:30px;font-weight:1000;letter-spacing:5px;color:var(--cine-glow,#e8c66c)}
+.pack-cine-card-back b{font-size:20px;letter-spacing:2px;text-shadow:0 0 15px var(--cine-glow,#e8c66c)}
+.pack-cine-card-back small{font-size:10px;letter-spacing:3px;color:#c5d0dc}
+.pack-cine-card-back i{font-style:normal;font-size:30px;color:var(--cine-glow,#e8c66c)}
+.pack-cine-card-front{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center}
+.pack-cine-card-front .fc-card{width:190px;height:270px;max-width:190px;transform:none;box-shadow:0 0 0 2px var(--cine-glow,#e8c66c),0 0 35px 12px var(--cine-glow,#e8c66c),0 25px 55px #000b}
+.pack-cinematic.card-flipping .pack-cine-title{animation:cinTitle .5s forwards}
+.pack-cinematic.card-flipping .pack-cine-name{animation:cinTitle .55s .45s forwards}
+@media(max-width:600px){.pack-cine-card,.pack-cine-card-inner{width:165px;height:235px}.pack-cine-card-front .fc-card{width:165px;height:235px;max-width:165px}}
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
 <div class="shell">
@@ -2620,14 +2638,14 @@ function openPack(){
  if(packOpening)return;
  if(save.coins<100){notify("Недостаточно монет");return}
  packOpening=true;
- const button=$("openPack"),visual=document.querySelector(".packvisual"),reveal=$("packReveal");
+ const button=$("openPack"),reveal=$("packReveal");
  button.disabled=true;button.style.opacity=".7";reveal.className="pack-reveal-stage";reveal.innerHTML="";
-
- let drawn=drawPlayer();
- let p={...drawn,stats:{...(drawn.stats||{})},baseOvr:Number(drawn.ovr)||0,upgrades:{ovr:0,stats:{}},evolved:false};
+ const drawn=drawPlayer();
+ const p={...drawn,stats:{...(drawn.stats||{})},baseOvr:Number(drawn.ovr)||0,upgrades:{ovr:0,stats:{}},evolved:false};
  const playerName=normalizePlayerName(p&&p.name);
  const isDuplicate=save.cards.some(card=>card&&p&&((card.id&&p.id&&String(card.id)===String(p.id)&&String(card.rarity||"Common")===String(p.rarity||"Common"))||(!card.id&&!p.id&&normalizePlayerName(card.name)===playerName&&String(card.rarity||"Common")===String(p.rarity||"Common"))));
  const rarity=String(p.rarity||"Common").toLowerCase();
+ const rarityLabels={common:"ОБЫЧНАЯ",rare:"РЕДКАЯ",elite:"ЭЛИТНАЯ",legendary:"ЛЕГЕНДАРНАЯ",icon:"ICON",ultimate:"ULTIMATE",limited:"LIMITED"};
  const colors={common:"#a9b5c1",rare:"#7dc3f3",elite:"#c4a0f4",legendary:"#f4d57d",icon:"#ffe7a0",ultimate:"#75f5e8",limited:"#75f5e8"};
  const glow=colors[rarity]||colors.common;
  const overlay=document.createElement("div");
@@ -2636,31 +2654,42 @@ function openPack(){
  overlay.style.setProperty("--cine-glow",glow);
  document.body.appendChild(overlay);
  const cardSlot=overlay.querySelector(".pack-cine-card");
- let finished=false;
- const finish=()=>{
-  if(finished||!overlay.isConnected)return;
-  finished=true;
-  const rarityLabels={common:"ОБЫЧНАЯ",rare:"РЕДКАЯ",elite:"ЭЛИТНАЯ",legendary:"ЛЕГЕНДАРНАЯ",icon:"ICON",ultimate:"ULTIMATE",limited:"LIMITED"};
-  const title=overlay.querySelector(".pack-cine-title");title.textContent=rarityLabels[rarity]||"РЕДКОСТЬ";title.classList.add("rarity-called");
-  overlay.classList.add("revealing");
-  cardSlot.innerHTML=makeCard(p);
-  overlay.querySelector(".pack-cine-name").textContent=p.name+" · "+p.ovr+" OVR";
-  save.coins-=100;save.packs++;
-  save.cards.push(p);
+ let saved=false,closed=false,flipped=false;
+ const savePlayer=()=>{
+  if(saved)return;saved=true;
+  save.coins-=100;save.packs++;save.cards.push(p);
   recordDailyQuest("pack");recordDailyAchievementProgress("pack",1);ensurePermanentAchievements().stats.packs++;persist();
   reveal.className="pack-reveal-stage "+rarity;reveal.innerHTML=makeCard(p);void reveal.offsetWidth;reveal.classList.add("show");
-  $("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);[$("lastCard"),$("storeLast")].forEach(box=>{const card=box.querySelector(".fc-card");if(card)card.classList.add("pack-reveal")});
-
-  const close=()=>{overlay.classList.remove("active");setTimeout(()=>overlay.remove(),350);button.disabled=false;button.style.opacity="";packOpening=false;notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR")};
-  overlay.querySelector(".pack-cine-skip").textContent="Закрыть";
-  overlay.querySelector(".pack-cine-skip").onclick=close;
-  overlay.onclick=e=>{if(e.target===overlay)close()};
+  $("lastCard").innerHTML=makeCard(p);$("storeLast").innerHTML=makeCard(p);
  };
- overlay.querySelector(".pack-cine-skip").onclick=finish;
+ const close=()=>{
+  if(closed)return;closed=true;savePlayer();
+  overlay.classList.remove("active");setTimeout(()=>overlay.remove(),350);
+  button.disabled=false;button.style.opacity="";packOpening=false;
+  notify(isDuplicate?"Дубликат: "+p.name+" уже есть в коллекции":"Получен "+p.name+" · "+p.ovr+" OVR");
+ };
+ const flipCard=()=>{
+  if(flipped)return;flipped=true;
+  overlay.classList.add("card-flipping");
+  const inner=cardSlot.querySelector(".pack-cine-card-inner");
+  if(inner)inner.classList.add("flipped");
+  savePlayer();
+  overlay.querySelector(".pack-cine-name").textContent=p.name+" · "+p.ovr+" OVR";
+  overlay.querySelector(".pack-cine-skip").textContent="ЗАКРЫТЬ";
+  overlay.querySelector(".pack-cine-skip").onclick=close;
+ };
+ const showRarity=()=>{
+  if(!overlay.isConnected||flipped)return;
+  const title=overlay.querySelector(".pack-cine-title");
+  title.textContent=rarityLabels[rarity]||"РЕДКОСТЬ";
+  title.classList.add("rarity-called");
+  cardSlot.innerHTML='<div class="pack-cine-card-inner"><div class="pack-cine-card-back"><span>FC</span><b>'+ (rarityLabels[rarity]||"РЕДКОСТЬ") +'</b><small>PLAYER CARD</small><i>✦</i></div><div class="pack-cine-card-front">'+makeCard(p)+'</div></div>';
+  overlay.classList.add("card-ready");
+  setTimeout(flipCard,1450);
+ };
+ overlay.querySelector(".pack-cine-skip").onclick=()=>{if(!flipped){if(!cardSlot.querySelector(".pack-cine-card-inner"))showRarity();flipCard()}else close()};
  requestAnimationFrame(()=>overlay.classList.add("active"));
- const rarityLabels={common:"ОБЫЧНАЯ",rare:"РЕДКАЯ",elite:"ЭЛИТНАЯ",legendary:"ЛЕГЕНДАРНАЯ",icon:"ICON",ultimate:"ULTIMATE",limited:"LIMITED"};
- setTimeout(()=>{if(!overlay.isConnected||finished)return;const title=overlay.querySelector(".pack-cine-title");title.textContent=rarityLabels[rarity]||"РЕДКОСТЬ";title.classList.add("rarity-called")},1750);
- setTimeout(finish,3300);
+ setTimeout(showRarity,1550);
 }
 $("openPack").onclick=openPack;
 $("dailyReward").onclick=()=>{const today=getLocalDayKey();if(save.lastDailyReward===today){notify("Ежедневная награда уже получена");return}save.coins+=100;save.lastDailyReward=today;persist();notify("Получено 100 FC")};
