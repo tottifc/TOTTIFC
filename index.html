@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-181"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-187"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -4076,7 +4076,7 @@ if("serviceWorker" in navigator){
   const u=new URL(url,location.href);
   u.searchParams.set("_tottifc",Date.now()+"-"+Math.random().toString(36).slice(2));
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),4000);
+  const timeout=setTimeout(()=>controller.abort(),8000);
   try{
    const r=await fetch(u.href,{cache:"no-store",signal:controller.signal});
    if(!r.ok)throw new Error("HTTP "+r.status);
@@ -4108,7 +4108,7 @@ if("serviceWorker" in navigator){
  }
  async function startupCheck(){
   if(busy)return;busy=true;controls.style.display="none";
-  for(let attempt=0;attempt<2;attempt++){
+  for(let attempt=0;attempt<3;attempt++){
    label.textContent=attempt===0?"ПРОВЕРКА ОБНОВЛЕНИЙ…":"ПОВТОРНАЯ ПРОВЕРКА…";
    if(fill)fill.style.width=attempt===0?"82%":"92%";
    try{
@@ -4121,12 +4121,12 @@ if("serviceWorker" in navigator){
     return;
    }catch(error){
     console.warn("Проверка обновлений TOTTIFC:",error);
-    if(attempt===0)await wait(800);
+    if(attempt<2)await wait(attempt===0?700:1400);
    }
   }
   // Update verification is non-blocking: network/CDN failures must not prevent game startup.
   busy=false;bootFinished=true;
-  label.textContent="ИГРА ЗАПУСКАЕТСЯ · ПРОВЕРКА ОБНОВЛЕНИЯ НЕДОСТУПНА";
+  label.textContent="TOTTIFC ГОТОВА";
   setTimeout(hideScreen,500);
  }
  // Скрипт находится в конце body: DOM уже готов. Не ждём window.load,
