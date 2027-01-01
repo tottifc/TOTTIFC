@@ -1861,18 +1861,56 @@ async function syncUser(user){
   unlockApp();
   startMarketAutoRefresh();
 }
-async function telegramAuthRequest(action,accessToken){
+async function telegramAuthRequest(action,accessToken,nonce){
   const tg=window.Telegram&&window.Telegram.WebApp;
   const initData=String(tg?.initData||"");
-  if(!initData)return {ok:false,notTelegram:true};
+  if((action==="login"||action==="link")&&!initData)return {ok:false,notTelegram:true};
   const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
   if(accessToken)headers.Authorization="Bearer "+accessToken;
+  const payload={action};
+  if(initData)payload.initData=initData;
+  if(nonce)payload.nonce=nonce;
   try{
-    const response=await fetch(SUPABASE_URL+"/functions/v1/telegram-auth",{method:"POST",headers,body:JSON.stringify({action,initData})});
+    const response=await fetch(SUPABASE_URL+"/functions/v1/telegram-auth",{method:"POST",headers,body:JSON.stringify(payload)});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||"Ошибка Telegram-авторизации.");
     return data;
   }catch(error){return {ok:false,error:error.message||"Не удалось связаться с Telegram-авторизацией."}}
+}
+async function beginTelegramWebLogin(){
+  if(telegramLoginPending)return;
+  telegramLoginPending=true;refreshTelegramLoginButtons();
+  let telegramWindow=null;
+  try{
+    telegramWindow=window.open("about:blank","_blank");
+    const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+    const nonce=Array.from(bytes).map(x=>x.toString(16).padStart(2,"0")).join("");
+    setAuthStatus("Открываем Telegram для подтверждения входа…");
+    const started=await telegramAuthRequest("start_handoff",null,nonce);
+    if(!started.ok||!started.url)throw new Error(started.error||"Не удалось создать запрос входа.");
+    if(telegramWindow)telegramWindow.location.href=started.url;
+    else window.location.href=started.url;
+    setAuthStatus("Подтверди вход в открывшемся Telegram. После этого сайт войдёт автоматически.");
+    for(let i=0;i<150;i++){
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      const result=await telegramAuthRequest("poll_handoff",null,nonce);
+      if(result.ok&&result.token_hash){
+        const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
+        if(error||!data.user)throw new Error("Telegram подтвердил вход, но сайт не смог завершить авторизацию. Нажми кнопку ещё раз.");
+        await syncUser(data.user);
+        if(currentUser?.id===data.user.id){setAuthStatus("Вход через Telegram выполнен и на сайте.");setTimeout(closeAuth,900);return}
+        throw new Error("Не удалось загрузить аккаунт после входа.");
+      }
+      if(result.expired)throw new Error("Время подтверждения истекло. Нажми кнопку и попробуй снова.");
+      if(document.visibilityState==="visible"&&i>8)setAuthStatus("Ожидаем подтверждение в Telegram…");
+    }
+    throw new Error("Telegram не подтвердил вход за 5 минут. Попробуй ещё раз.");
+  }catch(error){
+    if(telegramWindow&&!telegramWindow.closed)telegramWindow.close();
+    setAuthStatus(error?.message||"Не удалось войти через Telegram.");
+  }finally{
+    telegramLoginPending=false;refreshTelegramLoginButtons();
+  }
 }
 async function linkTelegramAccount(){
   const tg=window.Telegram&&window.Telegram.WebApp;
@@ -1985,7 +2023,7 @@ $("telegramSignInButton").onclick=async()=>{
   if(currentUser){setAuthStatus("Ты уже вошёл в аккаунт TOTTIFC. Повторный вход не требуется.");refreshTelegramLoginButtons();return}
   if(telegramLoginPending)return;
   const tg=window.Telegram&&window.Telegram.WebApp;
-  if(!tg?.initData){setAuthStatus("Открой TOTTIFC через кнопку «Играть» в Telegram-боте.");return}
+  if(!tg?.initData){await beginTelegramWebLogin();return}
   telegramLoginPending=true;refreshTelegramLoginButtons();
   setAuthStatus("Проверяем Telegram...");
   try{
