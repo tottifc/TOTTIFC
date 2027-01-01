@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-168"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-169"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1856,6 +1856,47 @@ async function syncUser(user){
   unlockApp();
   startMarketAutoRefresh();
 }
+async function telegramAuthRequest(action,accessToken){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const initData=String(tg?.initData||"");
+  if(!initData)return {ok:false,notTelegram:true};
+  const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
+  if(accessToken)headers.Authorization="Bearer "+accessToken;
+  try{
+    const response=await fetch(SUPABASE_URL+"/functions/v1/telegram-auth",{method:"POST",headers,body:JSON.stringify({action,initData})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Ошибка Telegram-авторизации.");
+    return data;
+  }catch(error){return {ok:false,error:error.message||"Не удалось связаться с Telegram-авторизацией."}}
+}
+async function linkTelegramAccount(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(!tg?.initData)return true;
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error||!data.session)return false;
+  const result=await telegramAuthRequest("link",data.session.access_token);
+  if(result.ok&&result.linked){notify("Telegram привязан к аккаунту TOTTIFC.");return true}
+  setAuthStatus(result.error||"Не удалось привязать Telegram.");
+  return false;
+}
+async function telegramAutoLogin(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(!tg?.initData)return false;
+  const result=await telegramAuthRequest("login");
+  if(result.notTelegram)return false;
+  if(result.needs_link)return false;
+  if(!result.ok||!result.token_hash){
+    setAuthStatus(result.error||"Не удалось войти через Telegram.");
+    return false;
+  }
+  const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
+  if(error||!data.user){
+    setAuthStatus("Telegram найден, но вход в аккаунт не завершился. Войди по почте и паролю.");
+    return false;
+  }
+  await syncUser(data.user);
+  return currentUser?.id===data.user.id;
+}
 let passwordRecoveryMode=false;
 async function authAction(mode){
   const email=$("authEmail").value.trim(),password=$("authPassword").value;
@@ -1879,7 +1920,11 @@ async function authAction(mode){
     const {error:sessionError}=await supabaseClient.auth.setSession({access_token:result.data.session.access_token,refresh_token:result.data.session.refresh_token});
     if(sessionError){setAuthStatus("Не удалось подтвердить сессию: "+sessionError.message);return}
     await syncUser(result.data.user);
-    if(currentUser?.id===result.data.user.id){setAuthStatus("Вход выполнен. Сохранение синхронизировано.");setTimeout(closeAuth,900)}
+    if(currentUser?.id===result.data.user.id){
+      if(window.Telegram?.WebApp?.initData)await linkTelegramAccount();
+      setAuthStatus(window.Telegram?.WebApp?.initData?"Вход выполнен. Telegram привязан, сохранение синхронизировано.":"Вход выполнен. Сохранение синхронизировано.");
+      setTimeout(closeAuth,900);
+    }
   }
 }
 $("resetPasswordButton").onclick=async()=>{
@@ -1936,8 +1981,17 @@ $("logoutButton").onclick=async()=>{
 $("authOverlay").onclick=e=>{if(e.target===$("authOverlay"))closeAuth()};
 (async()=>{
   const {data}=await supabaseClient.auth.getSession();
-  if(data.session)await syncUser(data.session.user);
-  else{updateAccountButton();openAuth();}
+  if(data.session){
+    await syncUser(data.session.user);
+    if(currentUser?.id===data.session.user.id&&window.Telegram?.WebApp?.initData)await linkTelegramAccount();
+  }else{
+    updateAccountButton();
+    const telegramSignedIn=await telegramAutoLogin();
+    if(!telegramSignedIn){
+      openAuth();
+      if(window.Telegram?.WebApp?.initData)setAuthStatus("Для первого входа войди в существующий аккаунт TOTTIFC по почте и паролю. После этого Telegram будет привязан автоматически.");
+    }
+  }
 })();
 function notify(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2200)}
 
