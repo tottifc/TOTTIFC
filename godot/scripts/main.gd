@@ -24,6 +24,7 @@ func _build_world() -> void:
 	camera.position = Vector3(0, 0.1, 7.8)
 	camera.look_at(Vector3.ZERO)
 	add_child(camera)
+	camera.make_current()
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-38, -25, 0)
 	sun.light_energy = 1.7
