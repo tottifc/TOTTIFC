@@ -2576,6 +2576,7 @@ async function findSportsDBPhoto(name,variant="",cacheKey=name){
    }
    const data=await response.json();
    if(data.error){photoStats.apiErrors++;photoStats.lastError=String(data.error).slice(0,70);updatePhotoStatus();return "";}
+   if(data.temporary){photoStats.lastError="резервный источник временно недоступен — повтор позже";setSportsPhotoCooldown(Math.max(30000,Number(data.retryAfter||60)*1000));sportsPhotoCache.delete(cacheKey);updatePhotoStatus();return "__TOTTIFC_RETRY__";}
    const photo=typeof data.photo==="string"?data.photo:"";
    if(photo){savedSportsPhotos[cacheKey]=photo;delete savedSportsMisses[cacheKey];saveSportsPhotoCache(savedSportsPhotos);saveSportsPhotoMisses(savedSportsMisses);}
    else{savedSportsMisses[cacheKey]=Date.now();saveSportsPhotoMisses(savedSportsMisses);}
