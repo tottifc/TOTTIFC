@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-172"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-173"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1864,7 +1864,7 @@ async function syncUser(user){
 async function telegramAuthRequest(action,accessToken,nonce){
   const tg=window.Telegram&&window.Telegram.WebApp;
   const initData=String(tg?.initData||"");
-  if((action==="login"||action==="link")&&!initData)return {ok:false,notTelegram:true};
+  if((action==="login"||action==="link"||action==="complete_handoff")&&!initData)return {ok:false,notTelegram:true};
   const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
   if(accessToken)headers.Authorization="Bearer "+accessToken;
   const payload={action};
@@ -1933,9 +1933,14 @@ async function telegramAutoLogin(){
     return false;
   }
   const {data,error}=await supabaseClient.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
-  if(error||!data.user){
-    setAuthStatus("Telegram найден, но вход в аккаунт не завершился. Войди по почте и паролю.");
+  if(error||!data.user||!data.session){
+    setAuthStatus("Telegram найден, но вход в аккаунт не завершился: "+(error?.message||"Supabase не вернул сессию."));
     return false;
+  }
+  const startParam=new URLSearchParams(tg.initData).get("start_param")||"";
+  if(startParam){
+    const handoff=await telegramAuthRequest("complete_handoff",data.session.access_token,startParam);
+    if(!handoff.ok){setAuthStatus(handoff.error||"Не удалось передать вход на сайт.");return false}
   }
   await syncUser(data.user);
   return currentUser?.id===data.user.id;
@@ -2059,11 +2064,16 @@ $("saveNicknameButton").onclick=async()=>{
  setAuthStatus("Ник сохранён. В онлайне теперь отображается: "+rankedNickname);
 };
 async function logoutAccount(){
- const {error}=await supabaseClient.auth.signOut();
+ const button=$("profileLogoutButton"),oldText=button?.textContent;
+ if(button){button.disabled=true;button.textContent="ВЫХОД…"}
+ const {error}=await supabaseClient.auth.signOut({scope:"local"});
+ if(button){button.disabled=false;button.textContent=oldText||"ВЫЙТИ ИЗ АККАУНТА"}
  if(error){notify("Не удалось выйти: "+error.message);return}
- currentUser=null;rankedNickname="";updateAccountButton();refreshTelegramLoginButtons();lockApp();
- $("nicknamePanel").style.display="none";notify("Вы вышли из аккаунта.");
- if($("authOverlay").classList.contains("open"))openAuth();
+ currentUser=null;rankedNickname="";playerPublicId="";updateAccountButton();refreshTelegramLoginButtons();lockApp();
+ $("nicknamePanel").style.display="none";
+ openAuth();
+ setAuthStatus("Ты вышел из аккаунта. Чтобы войти снова, используй почту и пароль или Telegram.");
+ notify("Выход выполнен. Аккаунт отключён.");
 }
 $("logoutButton").onclick=logoutAccount;
 $("profileLogoutButton").onclick=logoutAccount;
