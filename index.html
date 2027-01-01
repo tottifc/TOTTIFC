@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-147"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-148"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -694,6 +694,66 @@ input,select,textarea{box-shadow:inset 0 3px 8px #0005,inset 0 1px 0 #ffffff0b;b
 .market-selected-preview .fc-stats,
 .market-history-item .fc-stats,
 .pack-cine-card .fc-stats{display:none!important}
+
+/* TOTTIFC card redesign v148 — premium football Ultimate Team-inspired layout */
+.fc-card{
+ height:258px;max-width:210px;border-radius:7px;padding:0;
+ border:1px solid var(--edge);
+ clip-path:polygon(7% 0,93% 0,100% 6%,100% 94%,93% 100%,7% 100%,0 94%,0 6%);
+ background:
+  linear-gradient(145deg,transparent 0 42%,#07111b 78%),
+  radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--c2) 65%,white 8%),transparent 65%),
+  linear-gradient(155deg,var(--c1),var(--c2) 68%,#101821);
+ box-shadow:0 12px 26px #0009, inset 0 0 0 1px #ffffff35;
+}
+.fc-card:before{
+ inset:5px;border:1px solid color-mix(in srgb,var(--edge) 82%,white 18%);
+ border-radius:3px;clip-path:polygon(7% 0,93% 0,100% 7%,100% 93%,93% 100%,7% 100%,0 93%,0 7%);
+ box-shadow:inset 0 0 18px #ffffff18;
+}
+.fc-card:after{
+ z-index:1;pointer-events:none;inset:0;width:auto;height:auto;left:0;top:0;transform:none;border-radius:0;
+ background:linear-gradient(118deg,transparent 0 35%,#ffffff16 36%,transparent 53%),
+ linear-gradient(180deg,#07111b55 0%,transparent 25%,transparent 56%,#06101ad9 100%);
+}
+.fc-card>*{position:relative;z-index:2}
+.fc-card .fc-top{position:absolute;top:13px;left:13px;right:13px;align-items:flex-start}
+.fc-card .fc-ovr{font-size:35px;line-height:.95;letter-spacing:-1.8px;text-shadow:0 2px 8px #0009}
+.fc-card .fc-pos{font-size:11px;letter-spacing:1.2px;margin-top:3px;text-shadow:0 2px 5px #000}
+.fc-card .fc-card-crest{display:none}
+.fc-card .fc-country{gap:5px}
+.fc-card .fc-flag{width:34px;height:25px;margin:0;filter:drop-shadow(0 2px 4px #0009)}
+.fc-card .fc-watermark{font-size:7px;letter-spacing:2px;text-shadow:0 2px 4px #000}
+.fc-card .fc-player{position:absolute;inset:0 0 43px;height:auto;overflow:hidden;align-items:flex-end}
+.fc-card .fc-player:before{display:none}
+.fc-card .fc-player:after{display:none}
+.fc-card .fc-player .player-photo{object-fit:cover;object-position:center 18%;filter:drop-shadow(0 4px 8px #0008)}
+.fc-card .fc-player.has-photo:before{display:block;background:linear-gradient(180deg,#07111b1a 45%,#07111b25 65%,#07111be8 100%)}
+.fc-card .fc-name{
+ position:absolute;left:11px;right:11px;bottom:27px;padding:0 0 4px;
+ border-bottom:1px solid color-mix(in srgb,var(--edge) 65%,white 10%);
+ font-size:14px;letter-spacing:.65px;text-shadow:0 2px 5px #000;
+}
+.fc-card .fc-club{position:absolute;left:11px;right:11px;bottom:8px;margin:0;font-size:9px;color:#f4f6f8;text-shadow:0 1px 4px #000}
+.fc-card .fc-clubline{gap:5px}
+.fc-card .fc-clubline .fc-clublogo{width:18px;height:18px;flex-basis:18px}
+.fc-card .fc-rarity{position:absolute;left:10px;right:10px;bottom:48px;margin:0;font-size:7px;letter-spacing:1.6px;text-shadow:0 1px 4px #000}
+.fc-card .fc-stats{display:none!important}
+.fc-card.legendary{--edge:#ffe39a;--c1:#4c3515;--c2:#d5a944}
+.fc-card.elite{--edge:#e0c3ff;--c1:#24183f;--c2:#8762c7}
+.fc-card.rare{--edge:#b9e8ff;--c1:#102f50;--c2:#398ac0}
+.fc-card.common{--edge:#d2dbe4;--c1:#263643;--c2:#718596}
+.fc-card.icon{--edge:#fff0bd;--c1:#282014;--c2:#b18a3d;background:radial-gradient(ellipse at 50% 38%,#fff4c455,transparent 60%),linear-gradient(145deg,#211b10,#9d7935 65%,#18150f);box-shadow:0 0 0 1px #e5c779,0 0 18px 3px #f4df9a55,0 12px 26px #0009}
+.fc-card.ultimate{--edge:#a8fff1;--c1:#061e30;--c2:#087b82;background:radial-gradient(ellipse at 50% 38%,#9efff055,transparent 62%),linear-gradient(145deg,#041624,#07545d 52%,#17204a);box-shadow:0 0 0 1px #57e8df,0 0 20px 4px #39e6dc77,0 12px 26px #0009}
+.fc-card.limited{--edge:#ffb6d9;--c1:#3b142c;--c2:#b34f81;background:radial-gradient(ellipse at 50% 38%,#ffb6d955,transparent 62%),linear-gradient(145deg,#210d22,#8d315e 60%,#170e20);box-shadow:0 0 0 1px #ffb6d9,0 0 19px 4px #ff6db855,0 12px 26px #0009}
+.fc-card.ultimate .fc-rarity{color:#c4fff6;text-shadow:0 0 8px #65fff0}
+.fc-card.icon .fc-rarity{color:#fff0bd}
+.fc-card.limited .fc-rarity{color:#ffd4e7}
+@media(max-width:600px){
+ .fc-card{height:238px}
+ .fc-card .fc-ovr{font-size:32px}
+ .fc-card .fc-player{bottom:41px}
+}
 </style></head><body><div id="tottiLoading" aria-label="Загрузка TOTTIFC"><div class="totti-load-ui"><div class="totti-load-crown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="totti-load-brand">TOTTI<span>FC</span></div><div class="totti-load-sub">FOOTBALL CLUB</div><div class="totti-load-track"><div class="totti-load-fill" id="tottiLoadFill"></div></div><div class="totti-load-label" id="tottiLoadLabel">ЗАГРУЗКА TOTTIFC…</div></div></div>
 <button id="sectionHomeButton" type="button" aria-label="Вернуться в главное меню" title="В главное меню" onclick="showTab('home')">×</button>
 <div class="shell">
