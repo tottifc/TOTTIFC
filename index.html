@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-174"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-175"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -1768,7 +1768,13 @@ async function syncUser(user){
   // Проверяем, что JWT уже принадлежит именно тому аккаунту, чей профиль загружаем.
   const {data:verifiedAuth,error:verifyError}=await supabaseClient.auth.getUser();
   if(verifyError||verifiedAuth?.user?.id!==user.id){
-    notify("Сессия ещё переключается. Повтори вход в аккаунт.");
+    const invalid=!!verifyError&&(verifyError.status===401||verifyError.status===403||/invalid refresh token|refresh token not found|session.*not found/i.test(verifyError.message||""));
+    if(invalid)await supabaseClient.auth.signOut({scope:"local"});
+    currentUser=null;rankedNickname="";playerPublicId="";
+    updateAccountButton();refreshTelegramLoginButtons();lockApp();
+    $("nicknamePanel").style.display="none";
+    openAuth();
+    setAuthStatus(invalid?"Сессия завершена на другом устройстве или в другом окне. Войди снова.":"Не удалось проверить сессию. Проверь подключение и войди снова.");
     return;
   }
   currentUser=user;
