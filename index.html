@@ -3552,7 +3552,7 @@ function matchToken(p){
  const initials=name.split(/\s+/).map(x=>x[0]||"").slice(0,2).join("").toUpperCase();
  const photo=VERIFIED_PLAYER_PHOTOS[name]||VERIFIED_PLAYER_PHOTOS[photoKey]||p.photo||savedSportsPhotos[photoKey]||PLAYER_PHOTOS[name]||PLAYER_PHOTOS[photoKey]||"";
  const portrait=photo
-  ? '<img class="match-mini-photo" src="'+playerPhotoProxyUrl(photo)+'" alt="'+escapeHtml(name)+'" loading="eager" referrerpolicy="no-referrer" onload="this.parentElement.classList.add(\'has-photo\')" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">'
+  ? '<img class="match-mini-photo" src="'+playerPhotoProxyUrl(photo)+'" alt="'+escapeHtml(name)+'" loading="eager" referrerpolicy="no-referrer" onload="this.parentElement.classList.add(\'has-photo\')" onerror="handleStaticPhotoError(this)">'
   : '<img class="match-mini-photo wiki-player-photo" data-player="'+escapeHtml(name)+'" data-photo-key="'+escapeHtml(photoKey)+'" data-photo-variant="'+escapeHtml(variant)+'" alt="'+escapeHtml(name)+'" decoding="async">';
  return '<div class="match-player-token"><div class="match-mini-card '+String(p.rarity||"common").toLowerCase()+'"><div class="match-mini-top"><b>'+Number(p.ovr||0)+'</b><span>'+escapeHtml(p.pos||"")+'</span></div><div class="match-mini-portrait"><span class="match-mini-initials">'+initials+'</span>'+portrait+'</div></div><small>'+escapeHtml(name)+'</small></div>';
 }
