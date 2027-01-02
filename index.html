@@ -3625,7 +3625,7 @@ function finishMatch(){
  $("matchLobby").hidden=true;$("matchLive").hidden=true;$("matchHistoryPanel").hidden=true;$("matchFinish").hidden=false;
  const ratingLine=m.training?"Рейтинг не изменился":'Рейтинговые очки: '+(ratingChange>0?"+":"")+ratingChange+' · Новый рейтинг: '+save.rankedRating+' · Дивизион: '+rankedDivision(save.rankedRating);
  const rewardLine=m.training?"За тренировку FC не начисляются.":'Награда за матч: +'+coinReward+' FC'+(streakBonus?' (бонус серии +'+streakBonus+' FC, серия: '+winStreak+')':'')+'.';
- $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><p>'+rewardLine+'</p><button class="match-primary" type="button" class="match-return">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").innerHTML='<div class="kicker">'+(m.training?"ТРЕНИРОВКА ЗАВЕРШЕНА":"МАТЧ ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+m.userGoals+' : '+m.aiGoals+'</strong><p>Сила команды '+m.userPower+' · Сила ИИ '+m.aiPower+'</p><p>'+ratingLine+'</p><p>'+rewardLine+'</p><button type="button" class="match-primary match-return">В МЕНЮ МАТЧЕЙ</button>';
  $("matchFinish").querySelector(".match-return").onclick=()=>{activeMatch=null;$("matchFinish").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=false;renderRankedRating()};
 }
 
