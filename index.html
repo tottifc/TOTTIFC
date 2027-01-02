@@ -2861,7 +2861,9 @@ async function findSportsDBPhoto(name,variant="",cacheKey=name){
  sportsPhotoCache.set(cacheKey,task);return task;
 }
 async function enqueueSportsPhotos(root=document){
- root.querySelectorAll("img.wiki-player-photo:not([data-tried])").forEach(img=>{
+ if(!root)return;
+ const images=root.matches?.("img.wiki-player-photo:not([data-tried])")?[root]:Array.from(root.querySelectorAll?.("img.wiki-player-photo:not([data-tried])")||[]);
+ images.forEach(img=>{
   img.dataset.tried="1";
   sportsPhotoQueue.push(img);
   photoStats.queued++;
@@ -3630,7 +3632,7 @@ function finishMatch(){
 }
 
 async function rankedLineupPayload(team){
- const compact=p=>p?{id:p.id,ovr:Number(p.ovr)||60,stats:Object.fromEntries(["pac","sho","pas","dri","def","phy"].map(k=>[k,Number(p.stats?.[k])||Number(p.ovr)||60])),evolved:!!p.evolved}:null;
+ const compact=p=>{if(!p)return null;const photoKey=p.photoVariant?normalizePlayerName(p.name)+" "+normalizePlayerName(p.photoVariant):p.name;const photo=p.photo||(p.id==="francesco-totti-limited"||p.name==="Francesco Totti"||p.name==="Totti"?"https://cloud.rtl.it/RTLFM/News/Article/600x600/francesco-totti-infinito-mentre-icardi-rilancia-l-inter-sdcs7.jpg":(VERIFIED_PLAYER_PHOTOS[photoKey]||savedSportsPhotos[photoKey]||PLAYER_PHOTOS[photoKey]||""));return {id:p.id,ovr:Number(p.ovr)||60,stats:Object.fromEntries(["pac","sho","pas","dri","def","phy"].map(k=>[k,Number(p.stats?.[k])||Number(p.ovr)||60])),evolved:!!p.evolved,photo:typeof photo==="string"&&/^https:\/\//i.test(photo)?photo.slice(0,1000):"",photoVariant:p.photoVariant||""}};
  let avatar="";
  const source=String(save.profileAvatar||"");
  if(source.startsWith("data:image/")){
@@ -3660,7 +3662,7 @@ function safeRankedPlayer(player){
  const bounded=(value,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.max(1,Math.min(99,Math.round(n))):fallback};
  const stats={};
  for(const key of ["pac","sho","pas","dri","def","phy"])stats[key]=bounded(player.stats?.[key],base.stats?.[key]??base.ovr);
- return {...base,ovr:bounded(player.ovr,base.ovr),stats,evolved:!!player.evolved};
+ const photo=typeof player.photo==="string"&&/^https:\/\//i.test(player.photo)?player.photo:typeof base.photo==="string"?base.photo:"";return {...base,ovr:bounded(player.ovr,base.ovr),stats,evolved:!!player.evolved,photo,photoVariant:typeof player.photoVariant==="string"?player.photoVariant:(base.photoVariant||"")};
 }
 function normalizedRankedLineup(value){
  const x=value&&typeof value==="object"?value:{};
