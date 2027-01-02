@@ -2666,6 +2666,14 @@ function drawPlayer(){
 const PLAYER_PHOTOS={};
 // Проверенный портрет Pedri: фиксированный источник вместо неоднозначного поиска.
 const VERIFIED_PLAYER_PHOTOS={"Gavi":"https://upload.wikimedia.org/wikipedia/commons/a/ad/Gavi_France_v_Spain_7.24.26-276_%28cropped%29.jpg?v=20261230gavi2","Antony":"https://upload.wikimedia.org/wikipedia/commons/5/58/Antony_%28cropped%29.jpg","Pedri":"https://commons.wikimedia.org/wiki/Special:FilePath/Pedri_Argentina_v_Spain_19_July_2026-197_(cropped).jpg","Radja Nainggolan":"https://editorial.uefa.com/resources/023f-0e9c9eccc995-5a255da2958b-1000/radja_nainggolan_as_roma_.jpeg","Neymar Jr":"https://upload.wikimedia.org/wikipedia/commons/a/a2/Neymar_Junior_Brazil_V_Morocco_13_June_2026-145.jpg","Gabriel Magalhaes":"https://cdn.media.amplience.net/i/ArsenalDirect/Gabriel_2024_sbp?%24sbp-page-heroimage-small-6024%24=&fmt=jpg","Martin Odegaard":"https://commons.wikimedia.org/wiki/Special:FilePath/Martin_Odegaard_France_v_Norway_26_June_26-011.jpg","Pele":"https://commons.wikimedia.org/wiki/Special:FilePath/Pel%C3%A9.jpg","Ronaldo Nazario":"https://commons.wikimedia.org/wiki/Special:FilePath/Ronaldo_2002_cropped.jpg","Bruno Guimaraes":"https://upload.wikimedia.org/wikipedia/commons/7/70/Bruno_Guimaraes_Brazil_V_Morocco_13_June_2026-78_%28cropped%29.jpg","Dani Carvajal":"https://upload.wikimedia.org/wikipedia/commons/b/b6/UEFA_EURO_qualifiers_Sweden_vs_Spain_20191015_Dani_Carvajal_10_%28cropped%29.jpg","Rodri":"https://upload.wikimedia.org/wikipedia/commons/9/96/Rodri_France_v_Spain_7.24.26-096_%28cropped%29.jpg","Son Heung-min":"https://upload.wikimedia.org/wikipedia/commons/b/b0/BFA_2023_-2_Heung-Min_Son_%28cropped%29.jpg","Mohamed Salah":"https://upload.wikimedia.org/wikipedia/commons/9/97/Mohamed_Salah_Argentina_v_Egypt_7_July_2026-161_%28cropped%29.jpg","Rasmus Hojlund":"https://upload.wikimedia.org/wikipedia/commons/d/d3/Rasmus_H%C3%B8jlund_with_a_fan.jpg"};
+// Фиксированные портреты для игроков, часто попадающих в составы.
+Object.assign(VERIFIED_PLAYER_PHOTOS,{
+ "Oliver Kahn":"https://commons.wikimedia.org/wiki/Special:FilePath/Oliver_Kahn_2006.jpg",
+ "Vinicius Junior":"https://assets.laliga.com/squad/2026/t186/p246333/2048x2048/p246333_t186_2026_0_003_000.png",
+ "Vinícius Júnior":"https://assets.laliga.com/squad/2026/t186/p246333/2048x2048/p246333_t186_2026_0_003_000.png",
+ "Thierry Henry":"https://cdn-img.zerozero.pt/img/planteis/new/51/96/65196_thierry_henry_20240503141911.jpg",
+ "Diego Maradona":"https://commons.wikimedia.org/wiki/Special:FilePath/DiegoMaradona.jpg"
+});
 // Сразу подключаем проверенные портреты к карточкам, не ожидая очереди API.
 Object.assign(VERIFIED_PLAYER_PHOTOS,{"zinedine zidane real madrid 2003":"https://cdn-img.zerozero.pt/img/planteis/new/16/29/41629_zinedine_zidane_20250416050730.jpg","thierry henry arsenal 2006":"https://cdn-img.zerozero.pt/img/planteis/new/51/96/65196_thierry_henry_20240503141911.jpg",
  "Reece James":"https://img.chelseafc.com/image/upload/f_auto%2Ch_390%2Cdpr_2.0%2Cq_90/editorial/people/first-team/2025-26/Reece_James_2025-26_profile_with_patch_headshot-removebg.png",
@@ -3542,9 +3550,9 @@ function matchToken(p){
  if(!p)return '<div class="match-player-token"><div class="match-mini-card"><span class="match-mini-empty">—</span></div><small>Игрок</small></div>';
  const name=String(p.name||"Игрок"),variant=String(p.photoVariant||""),photoKey=variant?normalizePlayerName(name)+" "+normalizePlayerName(variant):name;
  const initials=name.split(/\s+/).map(x=>x[0]||"").slice(0,2).join("").toUpperCase();
- const photo=p.photo||(VERIFIED_PLAYER_PHOTOS[photoKey]||savedSportsPhotos[photoKey]||PLAYER_PHOTOS[photoKey]||"");
+ const photo=VERIFIED_PLAYER_PHOTOS[name]||VERIFIED_PLAYER_PHOTOS[photoKey]||p.photo||savedSportsPhotos[photoKey]||PLAYER_PHOTOS[name]||PLAYER_PHOTOS[photoKey]||"";
  const portrait=photo
-  ? '<img class="match-mini-photo" src="'+playerPhotoProxyUrl(photo)+'" alt="'+escapeHtml(name)+'" loading="eager" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">'
+  ? '<img class="match-mini-photo" src="'+playerPhotoProxyUrl(photo)+'" alt="'+escapeHtml(name)+'" loading="eager" referrerpolicy="no-referrer" onload="this.parentElement.classList.add(\'has-photo\')" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">'
   : '<img class="match-mini-photo wiki-player-photo" data-player="'+escapeHtml(name)+'" data-photo-key="'+escapeHtml(photoKey)+'" data-photo-variant="'+escapeHtml(variant)+'" alt="'+escapeHtml(name)+'" decoding="async">';
  return '<div class="match-player-token"><div class="match-mini-card '+String(p.rarity||"common").toLowerCase()+'"><div class="match-mini-top"><b>'+Number(p.ovr||0)+'</b><span>'+escapeHtml(p.pos||"")+'</span></div><div class="match-mini-portrait"><span class="match-mini-initials">'+initials+'</span>'+portrait+'</div></div><small>'+escapeHtml(name)+'</small></div>';
 }
