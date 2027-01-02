@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270101-188"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="app-version" content="20270102-190"><link rel="preload" as="image" href="https://r2.thesportsdb.com/images/media/player/render/j2cnrd1668541943.png" fetchpriority="high"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><script src="https://telegram.org/js/telegram-web-app.js?65"></script><title>FOOTBALL CARDS | Ultimate Club</title>
 <style>
 :root{--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#273646;--muted:#91a1b3;--white:#f5f8fc;--gold:#e8c66c;--green:#b9ef55}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#23364b 0,transparent 35%),linear-gradient(180deg,#0b1119,#080c11 65%);color:var(--white);font:14px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
@@ -3553,6 +3553,8 @@ function renderMatch(){
  const phaseLabel=m.online?(m.phase==="attack"?(attacking?"ВАША АТАКА":"АТАКА СОПЕРНИКА"):(attacking?"ЗАЩИТА СОПЕРНИКА":"ВАША ЗАЩИТА")):(m.training?"ТРЕНИРОВКА · ":"")+(m.phase==="defense"?"ВАША ЗАЩИТА · ПОСТРОЕНИЕ":m.progress>=2?"ВАША АТАКА · ЗАВЕРШЕНИЕ":"ВАША АТАКА · ПОСТРОЕНИЕ");
  $("matchSceneLabel").textContent=phaseLabel;
  matchScenePlayers().forEach((p,i)=>{$("matchCard"+i).innerHTML=matchToken(p)});
+ // Re-scan the live match after every render so online lineup portraits are queued too.
+ enqueueSportsPhotos($("matchLive"));
  const danger=m.phase==="defense"?(m.danger>1?"Очень высокая":m.danger===1?"Высокая":"Средняя"):(m.progress>=2?"Очень высокая":"Средняя");
  $("matchDangerText").textContent=danger;$("matchDanger").textContent="Опасность: "+danger.toLowerCase();$("matchFormation").textContent="Построение 4-3-3";
  const actions=m.phase==="defense"?[["press","Прессинг","Давление на игрока с мячом"],["intercept","Перехват","Закрыть линию передачи"],["cover","Прикрыть ворота","Не дать пробить"]]:[["pass","Пас","Найти свободного партнёра"],["dribble","Обводка","Пройти защитника"],["shoot","Удар","Завершить атаку"]];
@@ -3852,7 +3854,7 @@ async function finishOnlineMatch(row){
  $("matchHistoryPanel").hidden=true;$("matchLive").hidden=true;$("matchLobby").hidden=true;$("matchFinish").hidden=false;
  let rewardLine=row.is_friendly?"За дружеский матч FC не начисляются.":rewardError?"Награда пока не начислена. Попробуй повторить.":'Награда за рейтинговый матч: +'+(Number(rewardData?.total)||0)+' FC'+(Number(rewardData?.streak_bonus)>0?' (бонус серии +'+rewardData.streak_bonus+' FC)':'')+(rewardData?.already_claimed?' · уже была начислена':'')+'.';
  const retryButton=rewardError?'<button class="match-secondary" type="button" id="matchRewardRetry">ПОВТОРИТЬ НАЧИСЛЕНИЕ</button>':'';
- $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<p id="matchRewardLine">'+escapeHtml(rewardLine)+'</p>'+retryButton+'<button class="match-primary" type="button" class="match-return">В МЕНЮ МАТЧЕЙ</button>';
+ $("matchFinish").innerHTML='<div class="kicker">'+(row.is_friendly?"ДРУЖЕСКИЙ МАТЧ ЗАВЕРШЁН":"РЕЙТИНГОВЫЙ ОНЛАЙН ЗАВЕРШЁН")+'</div><h2>'+result+'</h2><strong>'+myScore+' : '+oppScore+'</strong><p>Соперник: '+escapeHtml(isP1?row.player2_name:row.player1_name)+'</p>'+(row.is_friendly?'<p>Рейтинг не изменился.</p>':'<p>Рейтинг: '+oldRating+' → '+save.rankedRating+' ('+(myDelta>0?"+":"")+myDelta+')</p><p>Дивизион: '+rankedDivision(save.rankedRating)+'</p>')+'<p id="matchRewardLine">'+escapeHtml(rewardLine)+'</p>'+retryButton+'<button type="button" class="match-primary match-return">В МЕНЮ МАТЧЕЙ</button>';
  if(rewardError){
   $("matchRewardRetry").onclick=async()=>{
    const button=$("matchRewardRetry");button.disabled=true;
